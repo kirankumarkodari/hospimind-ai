@@ -24,6 +24,24 @@ Notes for the screens:
 - Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan, roster), Open roster, Plan field visits. "See orders" has the action target `comingSoon`.
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
 
+## Sessions
+One fresh Claude Code session per row. Each ends with a local commit, a plain explanation and Kiran's check, before the next one starts. New to the tools? Read [frontend-guide.md](frontend-guide.md).
+
+| Session | Work |
+|---|---|
+| 1 | Web app setup, app shell, and the Occupancy tile on the Command dashboard, explained step by step |
+| 2 | Rest of the Command dashboard |
+| 3 | Beds & patient flow |
+| 4 | Approvals centre |
+| 5 | Revenue & claims |
+| 6 | Workforce |
+| 7 | Referral CRM |
+| 8 | Ask panel on web, export buttons |
+| 9 | Mobile setup and Home |
+| 10 | Mobile Ask AI |
+| 11 | Mobile approvals, Me, alert notification |
+| 12 | Polish, deployment, demo script |
+
 ## 2. Web app (`apps/web`)
 - [ ] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
 - [ ] `packages/ui-web`: Card, StatTile (+ Sparkline), Badge/Pill, Button variants, DataTable, ProgressBar, RiskDot, AiInsightCard (orange glow), BedTile, Ring gauge, SectionHeader, Toast
