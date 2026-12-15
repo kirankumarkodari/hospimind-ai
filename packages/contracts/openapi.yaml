@@ -1,0 +1,937 @@
+openapi: 3.0.3
+info:
+  title: Hospimind API
+  version: 0.1.0
+  description: |
+    Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
+    and the Phase 1 .NET / Python services.
+    Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
+    tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
+servers:
+  - url: /api/v1
+tags:
+  - { name: me } 
+  - { name: briefing }
+  - { name: dashboard }
+  - { name: beds }
+  - { name: revenue }
+  - { name: workforce }
+  - { name: approvals }
+  - { name: referrals }
+  - { name: ai }
+  - { name: exports }
+paths:
+  /me:
+    get:
+      tags: [me]
+      operationId: getMe
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /branches:
+    get:
+      tags: [me]
+      operationId: getBranches
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Branch' } } } } }
+  /notifications:
+    get:
+      tags: [me]
+      operationId: getNotifications
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/NotificationList' } } } }
+  /briefing:
+    get:
+      tags: [briefing]
+      operationId: getBriefing
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Briefing' } } } }
+  /dashboard/summary:
+    get:
+      tags: [dashboard]
+      operationId: getDashboardSummary
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
+  /dashboard/network-health:
+    get:
+      tags: [dashboard]
+      operationId: getNetworkHealth
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/NetworkHealth' } } } }
+  /dashboard/branches:
+    get:
+      tags: [dashboard]
+      operationId: getBranchTable
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/BranchRow' } } } } }
+  /forecasts/beds:
+    get:
+      tags: [dashboard]
+      operationId: getBedForecast
+      parameters:
+        - { $ref: '#/components/parameters/Branch' }
+        - { name: days, in: query, schema: { type: integer, default: 7, minimum: 1, maximum: 14 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Forecast' } } } }
+  /alerts:
+    get:
+      tags: [dashboard]
+      operationId: getAlerts
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AlertList' } } } }
+  /beds/board:
+    get:
+      tags: [beds]
+      operationId: getBedBoard
+      parameters: [{ $ref: '#/components/parameters/BranchRequired' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BedBoard' } } } }
+  /beds/plan:
+    get:
+      tags: [beds]
+      operationId: getBedPlan
+      parameters: [{ $ref: '#/components/parameters/BranchRequired' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BedPlanResponse' } } } }
+  /beds/plan/{planId}/accept:
+    post:
+      tags: [beds]
+      operationId: acceptBedPlan
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BedPlan' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /beds/icu-forecast:
+    get:
+      tags: [beds]
+      operationId: getIcuForecast
+      parameters:
+        - { $ref: '#/components/parameters/BranchRequired' }
+        - { name: hours, in: query, schema: { type: integer, default: 24 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/IcuForecast' } } } }
+  /discharges/likely:
+    get:
+      tags: [beds]
+      operationId: getLikelyDischarges
+      parameters: [{ $ref: '#/components/parameters/BranchRequired' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/LikelyDischarges' } } } }
+  /revenue/summary:
+    get:
+      tags: [revenue]
+      operationId: getRevenueSummary
+      parameters: [{ $ref: '#/components/parameters/Period' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
+  /revenue/projection:
+    get:
+      tags: [revenue]
+      operationId: getRevenueProjection
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RevenueProjection' } } } }
+  /revenue/leakage:
+    get:
+      tags: [revenue]
+      operationId: getRevenueLeakage
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/LeakageItem' } } } } }
+  /claims/at-risk:
+    get:
+      tags: [revenue]
+      operationId: getClaimsAtRisk
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ClaimRisk' } } } } }
+  /claims/{claimId}/actions:
+    post:
+      tags: [revenue]
+      operationId: applyClaimAction
+      parameters:
+        - { name: claimId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/ClaimActionRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ClaimRisk' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /claims/payer-summary:
+    get:
+      tags: [revenue]
+      operationId: getPayerSummary
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
+  /workforce/summary:
+    get:
+      tags: [workforce]
+      operationId: getWorkforceSummary
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
+  /workforce/staffing-forecast:
+    get:
+      tags: [workforce]
+      operationId: getStaffingForecast
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/StaffingForecast' } } } }
+  /workforce/attendance-by-category:
+    get:
+      tags: [workforce]
+      operationId: getAttendanceByCategory
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AttendanceByCategory' } } } }
+  /workforce/roster-suggestions:
+    get:
+      tags: [workforce]
+      operationId: getRosterSuggestions
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/RosterSuggestion' } } } } }
+  /workforce/roster-suggestions/{suggestionId}/send:
+    post:
+      tags: [workforce]
+      operationId: sendRosterSuggestion
+      parameters:
+        - { name: suggestionId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/RosterSuggestion' } } } }
+  /workforce/attention:
+    get:
+      tags: [workforce]
+      operationId: getWorkforceAttention
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/AttentionItem' } } } } }
+  /approvals:
+    get:
+      tags: [approvals]
+      operationId: listApprovals
+      parameters:
+        - { name: type, in: query, schema: { $ref: '#/components/schemas/ApprovalTypeFilter' } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, declined, all], default: pending } }
+        - { name: needsOwner, in: query, schema: { type: boolean } }
+        - { name: cursor, in: query, schema: { type: string } }
+        - { name: limit, in: query, schema: { type: integer, default: 50, maximum: 200 } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalPage' } } } }
+  /approvals/summary:
+    get:
+      tags: [approvals]
+      operationId: getApprovalsSummary
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/ApprovalsSummary' } } } }
+  /approvals/{approvalId}/decision:
+    post:
+      tags: [approvals]
+      operationId: decideApproval
+      parameters:
+        - { name: approvalId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/DecisionRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Approval' } } } }
+        default: { $ref: '#/components/responses/Problem' }
+  /approvals/bulk-approve:
+    post:
+      tags: [approvals]
+      operationId: bulkApprove
+      parameters: [{ $ref: '#/components/parameters/IdempotencyKey' }]
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/BulkApproveRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/BulkApproveResult' } } } }
+  /approvals/rules:
+    get:
+      tags: [approvals]
+      operationId: getApprovalRules
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/ApprovalRule' } } } } }
+  /approvals/patterns:
+    get:
+      tags: [approvals]
+      operationId: getApprovalPatterns
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Insight' } } } } }
+  /referrals/summary:
+    get:
+      tags: [referrals]
+      operationId: getReferralSummary
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
+  /referrals/top:
+    get:
+      tags: [referrals]
+      operationId: getTopReferrers
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Referrer' } } } } }
+  /referrals/drift-risk:
+    get:
+      tags: [referrals]
+      operationId: getDriftRisk
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/DriftRisk' } } } } }
+  /referrals/weekly:
+    get:
+      tags: [referrals]
+      operationId: getWeeklyReferrals
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/WeekCount' } } } } }
+  /referrals/visit-plan:
+    get:
+      tags: [referrals]
+      operationId: getVisitPlan
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VisitPlan' } } } }
+  /referrals/visit-plan/{planId}/send:
+    post:
+      tags: [referrals]
+      operationId: sendVisitPlan
+      parameters:
+        - { name: planId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VisitPlan' } } } }
+  /ai/ask:
+    post:
+      tags: [ai]
+      operationId: askAi
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/AskRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AskResponse' } } } }
+  /exports/{kind}:
+    post:
+      tags: [exports]
+      operationId: requestExport
+      parameters:
+        - { name: kind, in: path, required: true, schema: { type: string, enum: [board-pack, mis] } }
+      responses:
+        '202': { description: Accepted, content: { application/json: { schema: { $ref: '#/components/schemas/ExportJob' } } } }
+
+components:
+  parameters:
+    Branch:
+      name: branch
+      in: query
+      description: Branch id or "all"
+      schema: { type: string, default: all }
+    BranchRequired:
+      name: branch
+      in: query
+      required: true
+      schema: { type: string }
+    Period:
+      name: period
+      in: query
+      schema: { type: string, enum: [today, week, month], default: month }
+    IdempotencyKey:
+      name: Idempotency-Key
+      in: header
+      required: false
+      schema: { type: string }
+  responses:
+    Problem:
+      description: Error
+      content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } }
+  schemas:
+    Problem:
+      type: object
+      required: [title, status]
+      properties:
+        type: { type: string }
+        title: { type: string }
+        status: { type: integer }
+        detail: { type: string }
+        traceId: { type: string }
+    Paise:
+      type: integer
+      format: int64
+      description: Amount in paise (1 rupee = 100 paise)
+    Tone:
+      type: string
+      enum: [default, good, warning, caution, info]
+    Severity:
+      type: string
+      enum: [urgent, watch, info]
+    KpiUnit:
+      type: string
+      enum: [count, percent, paise, minutes]
+    Kpi:
+      type: object
+      required: [id, label, value, unit, caption, tone, ai]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        value: { type: number }
+        total: { type: number, description: 'Shown as value / total' }
+        previousValue: { type: number, description: 'Shown as previous → value' }
+        unit: { $ref: '#/components/schemas/KpiUnit' }
+        prefix: { type: string, description: 'e.g. "+" for deltas' }
+        caption: { type: string }
+        trend: { type: array, items: { type: number } }
+        tone: { $ref: '#/components/schemas/Tone' }
+        ai: { type: boolean, description: 'Value is a prediction or AI output' }
+    KpiSet:
+      type: object
+      required: [asOf, kpis]
+      properties:
+        asOf: { type: string, format: date-time }
+        scopeLabel: { type: string }
+        kpis: { type: array, items: { $ref: '#/components/schemas/Kpi' } }
+    RichSegment:
+      type: object
+      required: [text]
+      properties:
+        text: { type: string }
+        emphasis: { type: string, enum: [none, strong, highlight], default: none }
+    Action:
+      type: object
+      required: [id, label, kind, target]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        kind: { type: string, enum: [navigate, command] }
+        target: { type: string, description: 'App route for navigate; command key for command' }
+        style: { type: string, enum: [primary, secondary, link], default: secondary }
+    Me:
+      type: object
+      required: [userId, name, initials, title, role, tenantId, tenantName, branchScope, permissions]
+      properties:
+        userId: { type: string }
+        name: { type: string }
+        greetingName: { type: string }
+        initials: { type: string }
+        title: { type: string }
+        role: { type: string, enum: [group_ceo, branch_manager, nursing_head, billing_head, hr] }
+        tenantId: { type: string }
+        tenantName: { type: string }
+        branchScope: { type: array, items: { type: string }, description: 'Branch ids, or ["*"] for all' }
+        permissions: { type: array, items: { type: string } }
+    Branch:
+      type: object
+      required: [id, name, bedCapacity, hasIcu, isPilot]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        city: { type: string }
+        bedCapacity: { type: integer }
+        hasIcu: { type: boolean }
+        isPilot: { type: boolean }
+    Notification:
+      type: object
+      required: [id, title, body, createdAt, read]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        body: { type: string }
+        createdAt: { type: string, format: date-time }
+        read: { type: boolean }
+        link: { type: string }
+        severity: { $ref: '#/components/schemas/Severity' }
+    NotificationList:
+      type: object
+      required: [unreadCount, items]
+      properties:
+        unreadCount: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/Notification' } }
+    BriefingItem:
+      type: object
+      required: [id, category, title, detail, summary]
+      properties:
+        id: { type: string }
+        category: { type: string, enum: [beds, money, approvals, staff] }
+        title: { type: string }
+        detail: { type: string }
+        summary: { type: string, description: 'One-line version for mobile' }
+        action: { $ref: '#/components/schemas/Action' }
+    Briefing:
+      type: object
+      required: [generatedAt, greeting, headline, headlineShort, items, sentOnWhatsApp]
+      properties:
+        generatedAt: { type: string, format: date-time }
+        greeting: { type: string }
+        headline: { type: array, items: { $ref: '#/components/schemas/RichSegment' } }
+        headlineShort: { type: array, items: { $ref: '#/components/schemas/RichSegment' } }
+        items: { type: array, items: { $ref: '#/components/schemas/BriefingItem' } }
+        audio:
+          type: object
+          required: [language, durationSeconds, url]
+          properties:
+            language: { type: string }
+            languageLabel: { type: string }
+            durationSeconds: { type: integer }
+            url: { type: string }
+        sentOnWhatsApp: { type: boolean }
+    NetworkHealth:
+      type: object
+      required: [branches, lastSyncMinutesAgo, modelsLive]
+      properties:
+        lastSyncMinutesAgo: { type: integer }
+        modelsLive: { type: integer }
+        branches:
+          type: array
+          items:
+            type: object
+            required: [branchId, name, occupancyPct, tone]
+            properties:
+              branchId: { type: string }
+              name: { type: string }
+              occupancyPct: { type: number }
+              tone: { $ref: '#/components/schemas/Tone' }
+    RiskLevel:
+      type: string
+      enum: [low, medium, high]
+    BranchRow:
+      type: object
+      required: [branchId, name, isPilot, beds, occupancyPct, critical, revenueTodayPaise, risk, mainReason]
+      properties:
+        branchId: { type: string }
+        name: { type: string }
+        isPilot: { type: boolean }
+        beds: { type: integer }
+        occupied: { type: integer }
+        occupancyPct: { type: number }
+        icuFree: { type: integer, nullable: true }
+        critical: { type: integer }
+        erWaiting: { type: integer, nullable: true }
+        revenueTodayPaise: { $ref: '#/components/schemas/Paise' }
+        risk: { $ref: '#/components/schemas/RiskLevel' }
+        mainReason: { type: string }
+    ForecastPoint:
+      type: object
+      required: [label, value, low, high]
+      properties:
+        label: { type: string }
+        date: { type: string, format: date }
+        value: { type: number }
+        low: { type: number }
+        high: { type: number }
+        isPeak: { type: boolean }
+    Forecast:
+      type: object
+      required: [title, points, note]
+      properties:
+        title: { type: string }
+        subtitle: { type: string }
+        safeLimit: { type: number }
+        safeLimitLabel: { type: string }
+        points: { type: array, items: { $ref: '#/components/schemas/ForecastPoint' } }
+        note: { type: string }
+    Alert:
+      type: object
+      required: [id, title, why, severity]
+      properties:
+        id: { type: string }
+        branchId: { type: string }
+        title: { type: string }
+        why: { type: string }
+        confidenceLabel: { type: string }
+        severity: { $ref: '#/components/schemas/Severity' }
+        action: { $ref: '#/components/schemas/Action' }
+    AlertList:
+      type: object
+      required: [urgentCount, items]
+      properties:
+        urgentCount: { type: integer }
+        items: { type: array, items: { $ref: '#/components/schemas/Alert' } }
+    BedStatus:
+      type: string
+      enum: [occupied, critical, dischargeDue, cleaning, free, reserved]
+    Bed:
+      type: object
+      required: [id, label, status]
+      properties:
+        id: { type: string }
+        label: { type: string }
+        status: { $ref: '#/components/schemas/BedStatus' }
+        dischargeProbabilityPct: { type: number, nullable: true }
+        note: { type: string }
+    BedUnit:
+      type: object
+      required: [id, name, kind, capacity, occupied, critical, beds]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        kind: { type: string, enum: [icu, ward, private, other] }
+        capacity: { type: integer }
+        occupied: { type: integer }
+        critical: { type: integer }
+        beds: { type: array, items: { $ref: '#/components/schemas/Bed' } }
+    BedBoard:
+      type: object
+      required: [branchId, branchName, totalBeds, sourceLabel, kpis, units]
+      properties:
+        branchId: { type: string }
+        branchName: { type: string }
+        totalBeds: { type: integer }
+        sourceLabel: { type: string }
+        kpis: { type: array, items: { $ref: '#/components/schemas/Kpi' } }
+        units: { type: array, items: { $ref: '#/components/schemas/BedUnit' } }
+    PlanStep:
+      type: object
+      required: [order, text]
+      properties:
+        order: { type: integer }
+        text: { type: string }
+        target: { type: string }
+    BedPlan:
+      type: object
+      required: [id, status, title, steps, why]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [suggested, accepted] }
+        title: { type: string }
+        steps: { type: array, items: { $ref: '#/components/schemas/PlanStep' } }
+        why: { type: string }
+    BedPlanResponse:
+      type: object
+      properties:
+        plan: { allOf: [{ $ref: '#/components/schemas/BedPlan' }], nullable: true }
+    IcuForecast:
+      type: object
+      required: [points, note]
+      properties:
+        points:
+          type: array
+          items:
+            type: object
+            required: [label, occupied, capacity]
+            properties:
+              label: { type: string }
+              occupied: { type: integer }
+              capacity: { type: integer }
+        note: { type: string }
+    LikelyDischarges:
+      type: object
+      required: [items]
+      properties:
+        items:
+          type: array
+          items:
+            type: object
+            required: [bedLabel, summary, probabilityPct, blocker]
+            properties:
+              bedLabel: { type: string }
+              summary: { type: string }
+              probabilityPct: { type: number }
+              blocker: { type: string }
+        mainBlocker: { type: string }
+    RevenueProjection:
+      type: object
+      required: [title, targetPaise, projectedPaise, rangePaise, points, note]
+      properties:
+        title: { type: string }
+        targetPaise: { $ref: '#/components/schemas/Paise' }
+        projectedPaise: { $ref: '#/components/schemas/Paise' }
+        rangePaise: { $ref: '#/components/schemas/Paise' }
+        points:
+          type: array
+          items:
+            type: object
+            required: [label]
+            properties:
+              label: { type: string }
+              actualPaise: { type: integer, format: int64, nullable: true }
+              forecastPaise: { type: integer, format: int64, nullable: true }
+        note: { type: string }
+    LeakageItem:
+      type: object
+      required: [id, title, detail, amountPaise, severity]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        amountPaise: { $ref: '#/components/schemas/Paise' }
+        severity: { $ref: '#/components/schemas/Severity' }
+    ClaimRisk:
+      type: object
+      required: [id, claimNo, caseLabel, branchName, payer, amountPaise, riskPct, reason, fix, status]
+      properties:
+        id: { type: string }
+        claimNo: { type: string }
+        caseLabel: { type: string }
+        branchName: { type: string }
+        payer: { type: string }
+        amountPaise: { $ref: '#/components/schemas/Paise' }
+        riskPct: { type: number }
+        reason: { type: string }
+        fix:
+          type: object
+          required: [key, label]
+          properties:
+            key: { type: string }
+            label: { type: string }
+        status: { type: string, enum: [open, fixed, submitted] }
+    ClaimActionRequest:
+      type: object
+      required: [fixKey]
+      properties:
+        fixKey: { type: string }
+    StaffingForecast:
+      type: object
+      required: [branchId, branchName, columns, rows]
+      properties:
+        branchId: { type: string }
+        branchName: { type: string }
+        columns: { type: array, items: { type: object, required: [id, label], properties: { id: { type: string }, label: { type: string } } } }
+        rows:
+          type: array
+          items:
+            type: object
+            required: [unit, deltas]
+            properties:
+              unit: { type: string }
+              deltas: { type: array, items: { type: integer }, description: 'Per column: negative = short, positive = extra, 0 = OK' }
+    AttendanceByCategory:
+      type: object
+      required: [shiftLabel, items]
+      properties:
+        shiftLabel: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [category, present, rostered]
+            properties:
+              category: { type: string }
+              present: { type: integer }
+              rostered: { type: integer }
+    RosterSuggestion:
+      type: object
+      required: [id, status, title, steps, why, sendToLabel]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [ready, sent] }
+        title: { type: string }
+        steps: { type: array, items: { type: string } }
+        why: { type: string }
+        sendToLabel: { type: string }
+    AttentionItem:
+      type: object
+      required: [id, name, context, note, severity]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        context: { type: string }
+        note: { type: string }
+        severity: { $ref: '#/components/schemas/Severity' }
+    ApprovalType:
+      type: string
+      enum: [leave, discount, purchase, refund, overtime]
+    ApprovalTypeFilter:
+      type: string
+      enum: [all, leave, discount, purchase, refund, overtime]
+      default: all
+    Verdict:
+      type: string
+      enum: [approve, approve_then_fix, your_call, hold]
+    Approval:
+      type: object
+      required: [id, type, title, subtitle, branchName, recommendation, passesPolicy, needsOwner, status]
+      properties:
+        id: { type: string }
+        type: { $ref: '#/components/schemas/ApprovalType' }
+        title: { type: string }
+        subtitle: { type: string }
+        branchId: { type: string, nullable: true }
+        branchName: { type: string }
+        amountPaise: { type: integer, format: int64, nullable: true }
+        recommendation:
+          type: object
+          required: [verdict, scorePct, reason]
+          properties:
+            verdict: { $ref: '#/components/schemas/Verdict' }
+            scorePct: { type: number }
+            reason: { type: string }
+        passesPolicy: { type: boolean }
+        needsOwner: { type: boolean }
+        status: { type: string, enum: [pending, approved, declined] }
+        decidedAt: { type: string, format: date-time, nullable: true }
+    ApprovalPage:
+      type: object
+      required: [items, total]
+      properties:
+        items: { type: array, items: { $ref: '#/components/schemas/Approval' } }
+        total: { type: integer }
+        nextCursor: { type: string, nullable: true }
+    ApprovalsSummary:
+      type: object
+      required: [kpis, counts, owner]
+      properties:
+        kpis: { type: array, items: { $ref: '#/components/schemas/Kpi' } }
+        counts:
+          type: object
+          required: [all, leave, discount, purchase, refund, overtime]
+          properties:
+            all: { type: integer }
+            leave: { type: integer }
+            discount: { type: integer }
+            purchase: { type: integer }
+            refund: { type: integer }
+            overtime: { type: integer }
+        passPolicyCount: { type: integer }
+        owner:
+          type: object
+          required: [pending, passPolicy, passPolicyAmountPaise]
+          properties:
+            pending: { type: integer }
+            passPolicy: { type: integer }
+            passPolicyAmountPaise: { $ref: '#/components/schemas/Paise' }
+    DecisionRequest:
+      type: object
+      required: [decision]
+      properties:
+        decision: { type: string, enum: [approve, decline] }
+        note: { type: string }
+    BulkApproveRequest:
+      type: object
+      required: [scope]
+      properties:
+        scope: { type: string, enum: [owner, all] }
+    BulkApproveResult:
+      type: object
+      required: [approvedCount, amountPaise]
+      properties:
+        approvedCount: { type: integer }
+        amountPaise: { $ref: '#/components/schemas/Paise' }
+    ApprovalRule:
+      type: object
+      required: [id, text]
+      properties:
+        id: { type: string }
+        text: { type: string }
+    Insight:
+      type: object
+      required: [id, eyebrow, title, detail, actions]
+      properties:
+        id: { type: string }
+        eyebrow: { type: string }
+        title: { type: string }
+        detail: { type: string }
+        actions: { type: array, items: { $ref: '#/components/schemas/Action' } }
+    Referrer:
+      type: object
+      required: [id, name, type, area, referrals, admitted, revenuePaise, trend]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        type: { type: string }
+        area: { type: string }
+        referrals: { type: integer }
+        admitted: { type: integer }
+        revenuePaise: { $ref: '#/components/schemas/Paise' }
+        trend:
+          type: object
+          required: [direction]
+          properties:
+            direction: { type: string, enum: [up, down, flat, new] }
+            pct: { type: number }
+    DriftRisk:
+      type: object
+      required: [id, name, area, note, riskPct]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        area: { type: string }
+        note: { type: string }
+        riskPct: { type: number }
+    WeekCount:
+      type: object
+      required: [label, count]
+      properties:
+        label: { type: string }
+        count: { type: integer }
+    VisitPlan:
+      type: object
+      required: [id, status, eyebrow, title, stops, sendLabel]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [ready, sent] }
+        eyebrow: { type: string }
+        title: { type: string }
+        stops: { type: array, items: { type: object, required: [time, text], properties: { time: { type: string }, text: { type: string } } } }
+        sendLabel: { type: string }
+    AskRequest:
+      type: object
+      required: [question]
+      properties:
+        question: { type: string, maxLength: 500 }
+        conversationId: { type: string }
+    TextBlock:
+      type: object
+      required: [type, segments]
+      properties:
+        type: { type: string, enum: [text] }
+        segments: { type: array, items: { $ref: '#/components/schemas/RichSegment' } }
+    BarListBlock:
+      type: object
+      required: [type, title, items]
+      properties:
+        type: { type: string, enum: [barList] }
+        title: { type: string }
+        items:
+          type: array
+          items:
+            type: object
+            required: [label, valuePct, tone]
+            properties:
+              label: { type: string }
+              valuePct: { type: number }
+              tone: { $ref: '#/components/schemas/Tone' }
+    NoteBlock:
+      type: object
+      required: [type, text]
+      properties:
+        type: { type: string, enum: [note] }
+        text: { type: string }
+    ActionsBlock:
+      type: object
+      required: [type, actions]
+      properties:
+        type: { type: string, enum: [actions] }
+        actions: { type: array, items: { $ref: '#/components/schemas/Action' } }
+    AnswerBlock:
+      oneOf:
+        - $ref: '#/components/schemas/TextBlock'
+        - $ref: '#/components/schemas/BarListBlock'
+        - $ref: '#/components/schemas/NoteBlock'
+        - $ref: '#/components/schemas/ActionsBlock'
+      discriminator:
+        propertyName: type
+        mapping:
+          text: '#/components/schemas/TextBlock'
+          barList: '#/components/schemas/BarListBlock'
+          note: '#/components/schemas/NoteBlock'
+          actions: '#/components/schemas/ActionsBlock'
+    AskResponse:
+      type: object
+      required: [id, question, language, blocks, followUps, source]
+      properties:
+        id: { type: string }
+        question: { type: string }
+        language: { type: string, enum: [en, te] }
+        blocks: { type: array, items: { $ref: '#/components/schemas/AnswerBlock' } }
+        followUps: { type: array, items: { type: string } }
+        source: { type: string, enum: [scripted, llm] }
+    ExportJob:
+      type: object
+      required: [id, status, message]
+      properties:
+        id: { type: string }
+        status: { type: string, enum: [queued, ready] }
+        message: { type: string }

@@ -1,0 +1,10 @@
+node_modules
+dist
+.turbo
+.expo
+*.log
+.env*
+!.env.example
+coverage
+ios
+android
