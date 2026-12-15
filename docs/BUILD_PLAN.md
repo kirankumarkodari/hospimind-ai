@@ -10,7 +10,7 @@ Tick items as they're done. Definition of done for every screen: matches its PNG
 - [x] orval config; `pnpm codegen` ran successfully (output in `src/generated`, **not yet reviewed**)
 - [x] Docs: architecture, decisions, mock-world spec, this plan, screens
 
-## 1. Foundation (done 15 Dec, branch `feat/foundation`)
+## 1. Foundation (done 15 Dec)
 - [x] Reviewed the generated code. Hooks now return the response body, and every failure is an `ApiError`. `BedPlanResponse.plan` is always present. Contract is v0.2.0 (42 paths) with action endpoints for alerts and approval patterns.
 - [x] `packages/contracts/src/index.ts`: re-exports hooks, models, `configureApi`, `ApiError`
 - [x] `packages/domain`: money, count, percent, duration and KPI formatters; `clock`; `createCan` → `can(permission, branch)`; approval policy and status rules
@@ -25,7 +25,7 @@ Notes for the screens:
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
 
 ## Sessions
-One fresh Claude Code session per row. Each ends with a local commit, a plain explanation and Kiran's check, before the next one starts. New to the tools? Read [frontend-guide.md](frontend-guide.md).
+One fresh Claude Code session per row, working on the `main` branch. Each ends with a local commit, a plain explanation and Kiran's check, before the next one starts. New to the tools? Read [frontend-guide.md](frontend-guide.md).
 
 | Session | Work |
 |---|---|
