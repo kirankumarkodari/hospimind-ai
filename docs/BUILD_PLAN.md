@@ -10,13 +10,19 @@ Tick items as they're done. Definition of done for every screen: matches its PNG
 - [x] orval config; `pnpm codegen` ran successfully (output in `src/generated`, **not yet reviewed**)
 - [x] Docs: architecture, decisions, mock-world spec, this plan, screens
 
-## 1. Foundation
-- [ ] Review generated code: check `apiFetch` return shape matches what orval's fetch client expects (`{ data, status, headers }`); check the `AnswerBlock` union and nullable `BedPlanResponse.plan`. Fix the spec or mutator if needed.
-- [ ] `packages/contracts/src/index.ts`: re-export generated hooks, models, `configureApi`, `ApiError`
-- [ ] `packages/domain`: `formatInr(paise)` (₹1,45,000), `formatLakhCrore(paise)` (₹62.5 L, ₹4.96 Cr), percent, duration; `clock`; `can(permission, branch)`; approval policy helpers. Vitest tests.
-- [ ] `packages/mock`: seeded world (see `docs/mock-world.md`), selectors, MSW handlers for every path, mutations, tick simulator, scripted Ask AI. Vitest invariants (720 beds, 583 occupied, ₹62.5 L, 1,243 / 1,326, approval counts 52 / 37 / 14 / 9).
-- [ ] GitHub Actions CI: install → codegen (fail if diff) → typecheck → lint → test → build web
-- [ ] ADRs in `docs/adr/` for: two apps in one monorepo; contract-first + MSW; modular monolith + 2 services; PostgreSQL + multi-tenant; OIDC/Keycloak; Azure Central India
+## 1. Foundation (done 15 Dec, branch `feat/foundation`)
+- [x] Reviewed the generated code. Hooks now return the response body, and every failure is an `ApiError`. `BedPlanResponse.plan` is always present. Contract is v0.2.0 (42 paths) with action endpoints for alerts and approval patterns.
+- [x] `packages/contracts/src/index.ts`: re-exports hooks, models, `configureApi`, `ApiError`
+- [x] `packages/domain`: money, count, percent, duration and KPI formatters; `clock`; `createCan` → `can(permission, branch)`; approval policy and status rules
+- [x] `packages/mock`: seeded world, selectors, handlers for every path, mutations, ticks, scripted Ask AI, and tests for totals and for every reply against the contract
+- [x] GitHub Actions CI (first run happens on the first push)
+- [x] ADRs in `docs/adr/`
+
+Notes for the screens:
+- Start mocks with `startMockApi()` from `@hospimind/mock/browser`. On mobile, use `createMockFetch` if `msw/native` misbehaves. Neither has been run in a real browser or phone yet.
+- After any mutation or tick, invalidate all queries: one action changes several screens.
+- Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan, roster), Open roster, Plan field visits. "See orders" has the action target `comingSoon`.
+- The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
 
 ## 2. Web app (`apps/web`)
 - [ ] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
