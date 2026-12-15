@@ -32,9 +32,15 @@ export function formatLakhCrore(paise: number): string {
   // Checked after rounding, so 99.96 L reads "₹1 Cr" and never "₹100 L".
   if (lakh < LAKH_PER_CRORE) return `${sign}₹${lakh} L`;
 
+  return formatCrore(paise);
+}
+
+/** Always in crore, for sentences that compare crore figures: "₹0.9 Cr short of ₹20.5 Cr". */
+export function formatCrore(paise: number): string {
+  const rupees = Math.abs(paise) / PAISE_PER_RUPEE;
   const crore = roundTo(rupees / RUPEES_PER_LAKH / LAKH_PER_CRORE, 2);
   const [whole = '0', decimals] = crore.toString().split('.');
-  return `${sign}₹${formatCount(Number(whole))}${decimals ? `.${decimals}` : ''} Cr`;
+  return `${paise < 0 ? '-' : ''}₹${formatCount(Number(whole))}${decimals ? `.${decimals}` : ''} Cr`;
 }
 
 /** 93.74 → "94%"; with digits = 1 → "93.7%". Trailing zeros are dropped. */

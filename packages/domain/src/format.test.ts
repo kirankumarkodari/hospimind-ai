@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   formatClipLength,
   formatCount,
+  formatCrore,
   formatDuration,
   formatInr,
   formatKpi,
@@ -48,6 +49,11 @@ describe('formatLakhCrore', () => {
     [1234.5e7, '₹1,234.5 Cr'],
     [-2.3e5, '-₹2.3 L'],
   ])('%d rupees → %s', (value, text) => expect(formatLakhCrore(rupees(value))).toBe(text));
+});
+
+it('formatCrore keeps small amounts in crore', () => {
+  expect(formatCrore(rupees(90e5))).toBe('₹0.9 Cr');
+  expect(formatCrore(rupees(-19.6e7))).toBe('-₹19.6 Cr');
 });
 
 describe('other formats', () => {
