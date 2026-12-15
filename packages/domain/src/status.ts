@@ -1,0 +1,26 @@
+/** Status rules shared by the screens and the mock world. */
+
+/** A claim at or above this rejection risk is flagged. */
+export const CLAIM_FLAG_PCT = 40;
+/** A bed at or above this chance counts towards "discharges today". */
+export const DISCHARGE_LIKELY_PCT = 60;
+/** At or above this chance the discharge is "very likely". */
+export const DISCHARGE_VERY_LIKELY_PCT = 75;
+/** Share of beds a branch or the group should stay under. */
+export const SAFE_OCCUPANCY_PCT = 90;
+
+/** Command target for buttons that are designed but not built in Phase 0: show a toast, call nothing. */
+export const COMING_SOON = 'comingSoon';
+
+export type BedState = 'occupied' | 'critical' | 'dischargeDue' | 'cleaning' | 'free' | 'reserved';
+
+/** Beds with a patient in them. Reserved and cleaning beds are neither occupied nor free. */
+export function isOccupied(status: BedState): boolean {
+  return status === 'occupied' || status === 'critical' || status === 'dischargeDue';
+}
+
+/** Bar and ring colour for a "higher is worse" percentage. */
+export function riskTone(pct: number): 'good' | 'caution' | 'warning' {
+  if (pct >= 70) return 'warning';
+  return pct >= CLAIM_FLAG_PCT ? 'caution' : 'good';
+}

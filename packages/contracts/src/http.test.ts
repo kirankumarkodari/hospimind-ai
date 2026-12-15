@@ -64,6 +64,8 @@ describe('apiFetch', () => {
     const controller = new AbortController();
     controller.abort();
     fetchImpl.mockRejectedValueOnce(new DOMException('Aborted', 'AbortError'));
-    await expect(apiFetch('/me', { signal: controller.signal })).rejects.toMatchObject({ name: 'AbortError' });
+    await expect(apiFetch('/me', { signal: controller.signal })).rejects.toMatchObject({
+      name: 'AbortError',
+    });
   });
 });

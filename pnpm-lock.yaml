@@ -51,6 +51,12 @@ importers:
         specifier: 3.2.4
         version: 3.2.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
+  packages/domain:
+    devDependencies:
+      vitest:
+        specifier: 3.2.4
+        version: 3.2.4(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
+
   packages/tokens: {}
 
 packages:
