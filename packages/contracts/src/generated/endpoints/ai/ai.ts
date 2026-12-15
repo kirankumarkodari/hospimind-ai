@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import {
   useMutation
@@ -25,6 +25,7 @@ import type {
 } from '../../model';
 
 import { apiFetch } from '../../../http';
+import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -35,18 +36,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
-export type askAiResponse200 = {
-  data: AskResponse
-  status: 200
-}
-    
-export type askAiResponseSuccess = (askAiResponse200) & {
-  headers: Headers;
-};
-;
-
-export type askAiResponse = (askAiResponseSuccess)
-
 export const getAskAiUrl = () => {
 
 
@@ -55,9 +44,9 @@ export const getAskAiUrl = () => {
   return `/ai/ask`
 }
 
-export const askAi = async (askRequest: AskRequest, options?: RequestInit): Promise<askAiResponse> => {
+export const askAi = async (askRequest: AskRequest, options?: RequestInit): Promise<AskResponse> => {
   
-  return apiFetch<askAiResponse>(getAskAiUrl(),
+  return apiFetch<AskResponse>(getAskAiUrl(),
   {      
     ...options,
     method: 'POST',
@@ -70,7 +59,7 @@ export const askAi = async (askRequest: AskRequest, options?: RequestInit): Prom
 
 
 
-export const getAskAiMutationOptions = <TError = unknown,
+export const getAskAiMutationOptions = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAi>>, TError,{data: AskRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof askAi>>, TError,{data: AskRequest}, TContext> => {
 
@@ -97,9 +86,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type AskAiMutationResult = NonNullable<Awaited<ReturnType<typeof askAi>>>
     export type AskAiMutationBody = AskRequest
-    export type AskAiMutationError = unknown
+    export type AskAiMutationError = ErrorType<unknown>
 
-    export const useAskAi = <TError = unknown,
+    export const useAskAi = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof askAi>>, TError,{data: AskRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof askAi>>,

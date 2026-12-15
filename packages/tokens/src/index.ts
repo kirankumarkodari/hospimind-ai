@@ -40,6 +40,7 @@ export const colors = {
     dischargeDue: { bg: '#1B2E4D', border: '#3E5F96', text: '#D5E2F7' },
     cleaning: { bg: '#3A3418', border: '#8B7A33', text: '#F5C84B' },
     free: { bg: 'transparent', border: 'rgba(255,255,255,0.28)', text: '#A3B6B4' },
+    reserved: { bg: '#0A1D20', border: '#2DD4BF', text: '#5EEAD4' },
   },
   tone: {
     good: '#2DD4BF',

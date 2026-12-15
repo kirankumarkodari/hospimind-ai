@@ -7,24 +7,29 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import {
+  useMutation,
   useQuery
 } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
   DefinedUseQueryResult,
+  MutationFunction,
   QueryClient,
   QueryFunction,
   QueryKey,
   UndefinedInitialDataOptions,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult
 } from '@tanstack/react-query';
 
 import type {
+  Alert,
   AlertList,
   BranchRow,
   Forecast,
@@ -32,10 +37,13 @@ import type {
   GetBedForecastParams,
   GetDashboardSummaryParams,
   KpiSet,
-  NetworkHealth
+  NetworkHealth,
+  ProblemResponse,
+  RunActionRequest
 } from '../../model';
 
 import { apiFetch } from '../../../http';
+import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -45,18 +53,6 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-
-export type getDashboardSummaryResponse200 = {
-  data: KpiSet
-  status: 200
-}
-    
-export type getDashboardSummaryResponseSuccess = (getDashboardSummaryResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getDashboardSummaryResponse = (getDashboardSummaryResponseSuccess)
 
 export const getGetDashboardSummaryUrl = (params?: GetDashboardSummaryParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -73,9 +69,9 @@ export const getGetDashboardSummaryUrl = (params?: GetDashboardSummaryParams,) =
   return stringifiedParams.length > 0 ? `/dashboard/summary?${stringifiedParams}` : `/dashboard/summary`
 }
 
-export const getDashboardSummary = async (params?: GetDashboardSummaryParams, options?: RequestInit): Promise<getDashboardSummaryResponse> => {
+export const getDashboardSummary = async (params?: GetDashboardSummaryParams, options?: RequestInit): Promise<KpiSet> => {
   
-  return apiFetch<getDashboardSummaryResponse>(getGetDashboardSummaryUrl(params),
+  return apiFetch<KpiSet>(getGetDashboardSummaryUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -95,7 +91,7 @@ export const getGetDashboardSummaryQueryKey = (params?: GetDashboardSummaryParam
     }
 
     
-export const getGetDashboardSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = unknown>(params?: GetDashboardSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetDashboardSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(params?: GetDashboardSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -114,10 +110,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetDashboardSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getDashboardSummary>>>
-export type GetDashboardSummaryQueryError = unknown
+export type GetDashboardSummaryQueryError = ErrorType<unknown>
 
 
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = unknown>(
+export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
  params: undefined |  GetDashboardSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDashboardSummary>>,
@@ -127,7 +123,7 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = unknown>(
+export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
  params?: GetDashboardSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDashboardSummary>>,
@@ -137,12 +133,12 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = unknown>(
+export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
  params?: GetDashboardSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = unknown>(
+export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDashboardSummary>>, TError = ErrorType<unknown>>(
  params?: GetDashboardSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDashboardSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -159,18 +155,6 @@ export function useGetDashboardSummary<TData = Awaited<ReturnType<typeof getDash
 
 
 
-export type getNetworkHealthResponse200 = {
-  data: NetworkHealth
-  status: 200
-}
-    
-export type getNetworkHealthResponseSuccess = (getNetworkHealthResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getNetworkHealthResponse = (getNetworkHealthResponseSuccess)
-
 export const getGetNetworkHealthUrl = () => {
 
 
@@ -179,9 +163,9 @@ export const getGetNetworkHealthUrl = () => {
   return `/dashboard/network-health`
 }
 
-export const getNetworkHealth = async ( options?: RequestInit): Promise<getNetworkHealthResponse> => {
+export const getNetworkHealth = async ( options?: RequestInit): Promise<NetworkHealth> => {
   
-  return apiFetch<getNetworkHealthResponse>(getGetNetworkHealthUrl(),
+  return apiFetch<NetworkHealth>(getGetNetworkHealthUrl(),
   {      
     ...options,
     method: 'GET'
@@ -201,7 +185,7 @@ export const getGetNetworkHealthQueryKey = () => {
     }
 
     
-export const getGetNetworkHealthQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetNetworkHealthQueryOptions = <TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -220,10 +204,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetNetworkHealthQueryResult = NonNullable<Awaited<ReturnType<typeof getNetworkHealth>>>
-export type GetNetworkHealthQueryError = unknown
+export type GetNetworkHealthQueryError = ErrorType<unknown>
 
 
-export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = unknown>(
+export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNetworkHealth>>,
@@ -233,7 +217,7 @@ export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetwork
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = unknown>(
+export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getNetworkHealth>>,
@@ -243,12 +227,12 @@ export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetwork
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = unknown>(
+export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = unknown>(
+export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetworkHealth>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getNetworkHealth>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -265,18 +249,6 @@ export function useGetNetworkHealth<TData = Awaited<ReturnType<typeof getNetwork
 
 
 
-export type getBranchTableResponse200 = {
-  data: BranchRow[]
-  status: 200
-}
-    
-export type getBranchTableResponseSuccess = (getBranchTableResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getBranchTableResponse = (getBranchTableResponseSuccess)
-
 export const getGetBranchTableUrl = () => {
 
 
@@ -285,9 +257,9 @@ export const getGetBranchTableUrl = () => {
   return `/dashboard/branches`
 }
 
-export const getBranchTable = async ( options?: RequestInit): Promise<getBranchTableResponse> => {
+export const getBranchTable = async ( options?: RequestInit): Promise<BranchRow[]> => {
   
-  return apiFetch<getBranchTableResponse>(getGetBranchTableUrl(),
+  return apiFetch<BranchRow[]>(getGetBranchTableUrl(),
   {      
     ...options,
     method: 'GET'
@@ -307,7 +279,7 @@ export const getGetBranchTableQueryKey = () => {
     }
 
     
-export const getGetBranchTableQueryOptions = <TData = Awaited<ReturnType<typeof getBranchTable>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetBranchTableQueryOptions = <TData = Awaited<ReturnType<typeof getBranchTable>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -326,10 +298,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetBranchTableQueryResult = NonNullable<Awaited<ReturnType<typeof getBranchTable>>>
-export type GetBranchTableQueryError = unknown
+export type GetBranchTableQueryError = ErrorType<unknown>
 
 
-export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = unknown>(
+export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBranchTable>>,
@@ -339,7 +311,7 @@ export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTab
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = unknown>(
+export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBranchTable>>,
@@ -349,12 +321,12 @@ export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTab
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = unknown>(
+export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = unknown>(
+export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTable>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBranchTable>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -371,18 +343,6 @@ export function useGetBranchTable<TData = Awaited<ReturnType<typeof getBranchTab
 
 
 
-export type getBedForecastResponse200 = {
-  data: Forecast
-  status: 200
-}
-    
-export type getBedForecastResponseSuccess = (getBedForecastResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getBedForecastResponse = (getBedForecastResponseSuccess)
-
 export const getGetBedForecastUrl = (params?: GetBedForecastParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -398,9 +358,9 @@ export const getGetBedForecastUrl = (params?: GetBedForecastParams,) => {
   return stringifiedParams.length > 0 ? `/forecasts/beds?${stringifiedParams}` : `/forecasts/beds`
 }
 
-export const getBedForecast = async (params?: GetBedForecastParams, options?: RequestInit): Promise<getBedForecastResponse> => {
+export const getBedForecast = async (params?: GetBedForecastParams, options?: RequestInit): Promise<Forecast> => {
   
-  return apiFetch<getBedForecastResponse>(getGetBedForecastUrl(params),
+  return apiFetch<Forecast>(getGetBedForecastUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -420,7 +380,7 @@ export const getGetBedForecastQueryKey = (params?: GetBedForecastParams,) => {
     }
 
     
-export const getGetBedForecastQueryOptions = <TData = Awaited<ReturnType<typeof getBedForecast>>, TError = unknown>(params?: GetBedForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetBedForecastQueryOptions = <TData = Awaited<ReturnType<typeof getBedForecast>>, TError = ErrorType<unknown>>(params?: GetBedForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -439,10 +399,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetBedForecastQueryResult = NonNullable<Awaited<ReturnType<typeof getBedForecast>>>
-export type GetBedForecastQueryError = unknown
+export type GetBedForecastQueryError = ErrorType<unknown>
 
 
-export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = unknown>(
+export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = ErrorType<unknown>>(
  params: undefined |  GetBedForecastParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBedForecast>>,
@@ -452,7 +412,7 @@ export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForeca
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = unknown>(
+export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = ErrorType<unknown>>(
  params?: GetBedForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBedForecast>>,
@@ -462,12 +422,12 @@ export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForeca
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = unknown>(
+export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = ErrorType<unknown>>(
  params?: GetBedForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = unknown>(
+export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForecast>>, TError = ErrorType<unknown>>(
  params?: GetBedForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBedForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -484,18 +444,6 @@ export function useGetBedForecast<TData = Awaited<ReturnType<typeof getBedForeca
 
 
 
-export type getAlertsResponse200 = {
-  data: AlertList
-  status: 200
-}
-    
-export type getAlertsResponseSuccess = (getAlertsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getAlertsResponse = (getAlertsResponseSuccess)
-
 export const getGetAlertsUrl = (params?: GetAlertsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -511,9 +459,9 @@ export const getGetAlertsUrl = (params?: GetAlertsParams,) => {
   return stringifiedParams.length > 0 ? `/alerts?${stringifiedParams}` : `/alerts`
 }
 
-export const getAlerts = async (params?: GetAlertsParams, options?: RequestInit): Promise<getAlertsResponse> => {
+export const getAlerts = async (params?: GetAlertsParams, options?: RequestInit): Promise<AlertList> => {
   
-  return apiFetch<getAlertsResponse>(getGetAlertsUrl(params),
+  return apiFetch<AlertList>(getGetAlertsUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -533,7 +481,7 @@ export const getGetAlertsQueryKey = (params?: GetAlertsParams,) => {
     }
 
     
-export const getGetAlertsQueryOptions = <TData = Awaited<ReturnType<typeof getAlerts>>, TError = unknown>(params?: GetAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetAlertsQueryOptions = <TData = Awaited<ReturnType<typeof getAlerts>>, TError = ErrorType<unknown>>(params?: GetAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -552,10 +500,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetAlertsQueryResult = NonNullable<Awaited<ReturnType<typeof getAlerts>>>
-export type GetAlertsQueryError = unknown
+export type GetAlertsQueryError = ErrorType<unknown>
 
 
-export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = unknown>(
+export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = ErrorType<unknown>>(
  params: undefined |  GetAlertsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAlerts>>,
@@ -565,7 +513,7 @@ export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = unknown>(
+export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = ErrorType<unknown>>(
  params?: GetAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAlerts>>,
@@ -575,12 +523,12 @@ export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TErr
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = unknown>(
+export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = ErrorType<unknown>>(
  params?: GetAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = unknown>(
+export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TError = ErrorType<unknown>>(
  params?: GetAlertsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAlerts>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -597,3 +545,73 @@ export function useGetAlerts<TData = Awaited<ReturnType<typeof getAlerts>>, TErr
 
 
 
+/**
+ * Runs the command attached to an alert (e.g. alert the bed desk, call the doctor).
+ */
+export const getRunAlertActionUrl = (alertId: string,) => {
+
+
+  
+
+  return `/alerts/${alertId}/actions`
+}
+
+export const runAlertAction = async (alertId: string,
+    runActionRequest: RunActionRequest, options?: RequestInit): Promise<Alert> => {
+  
+  return apiFetch<Alert>(getRunAlertActionUrl(alertId),
+  {      
+    ...options,
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', ...options?.headers },
+    body: JSON.stringify(
+      runActionRequest,)
+  }
+);}
+
+
+
+
+export const getRunAlertActionMutationOptions = <TError = ErrorType<ProblemResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAlertAction>>, TError,{alertId: string;data: RunActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
+): UseMutationOptions<Awaited<ReturnType<typeof runAlertAction>>, TError,{alertId: string;data: RunActionRequest}, TContext> => {
+
+const mutationKey = ['runAlertAction'];
+const {mutation: mutationOptions, request: requestOptions} = options ?
+      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
+      options
+      : {...options, mutation: {...options.mutation, mutationKey}}
+      : {mutation: { mutationKey, }, request: undefined};
+
+      
+
+
+      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runAlertAction>>, {alertId: string;data: RunActionRequest}> = (props) => {
+          const {alertId,data} = props ?? {};
+
+          return  runAlertAction(alertId,data,requestOptions)
+        }
+
+        
+
+
+  return  { mutationFn, ...mutationOptions }}
+
+    export type RunAlertActionMutationResult = NonNullable<Awaited<ReturnType<typeof runAlertAction>>>
+    export type RunAlertActionMutationBody = RunActionRequest
+    export type RunAlertActionMutationError = ErrorType<ProblemResponse>
+
+    export const useRunAlertAction = <TError = ErrorType<ProblemResponse>,
+    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runAlertAction>>, TError,{alertId: string;data: RunActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
+ , queryClient?: QueryClient): UseMutationResult<
+        Awaited<ReturnType<typeof runAlertAction>>,
+        TError,
+        {alertId: string;data: RunActionRequest},
+        TContext
+      > => {
+
+      const mutationOptions = getRunAlertActionMutationOptions(options);
+
+      return useMutation(mutationOptions, queryClient);
+    }
+    

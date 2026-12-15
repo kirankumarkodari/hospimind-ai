@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import {
   useMutation,
@@ -42,6 +42,7 @@ import type {
 } from '../../model';
 
 import { apiFetch } from '../../../http';
+import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -51,18 +52,6 @@ type AwaitedInput<T> = PromiseLike<T> | T;
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
-
-export type getWorkforceSummaryResponse200 = {
-  data: KpiSet
-  status: 200
-}
-    
-export type getWorkforceSummaryResponseSuccess = (getWorkforceSummaryResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getWorkforceSummaryResponse = (getWorkforceSummaryResponseSuccess)
 
 export const getGetWorkforceSummaryUrl = (params?: GetWorkforceSummaryParams,) => {
   const normalizedParams = new URLSearchParams();
@@ -79,9 +68,9 @@ export const getGetWorkforceSummaryUrl = (params?: GetWorkforceSummaryParams,) =
   return stringifiedParams.length > 0 ? `/workforce/summary?${stringifiedParams}` : `/workforce/summary`
 }
 
-export const getWorkforceSummary = async (params?: GetWorkforceSummaryParams, options?: RequestInit): Promise<getWorkforceSummaryResponse> => {
+export const getWorkforceSummary = async (params?: GetWorkforceSummaryParams, options?: RequestInit): Promise<KpiSet> => {
   
-  return apiFetch<getWorkforceSummaryResponse>(getGetWorkforceSummaryUrl(params),
+  return apiFetch<KpiSet>(getGetWorkforceSummaryUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -101,7 +90,7 @@ export const getGetWorkforceSummaryQueryKey = (params?: GetWorkforceSummaryParam
     }
 
     
-export const getGetWorkforceSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = unknown>(params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetWorkforceSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -120,10 +109,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetWorkforceSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceSummary>>>
-export type GetWorkforceSummaryQueryError = unknown
+export type GetWorkforceSummaryQueryError = ErrorType<unknown>
 
 
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = unknown>(
+export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
  params: undefined |  GetWorkforceSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceSummary>>,
@@ -133,7 +122,7 @@ export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWork
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = unknown>(
+export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceSummary>>,
@@ -143,12 +132,12 @@ export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWork
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = unknown>(
+export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = unknown>(
+export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -165,18 +154,6 @@ export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWork
 
 
 
-export type getStaffingForecastResponse200 = {
-  data: StaffingForecast
-  status: 200
-}
-    
-export type getStaffingForecastResponseSuccess = (getStaffingForecastResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getStaffingForecastResponse = (getStaffingForecastResponseSuccess)
-
 export const getGetStaffingForecastUrl = (params?: GetStaffingForecastParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -192,9 +169,9 @@ export const getGetStaffingForecastUrl = (params?: GetStaffingForecastParams,) =
   return stringifiedParams.length > 0 ? `/workforce/staffing-forecast?${stringifiedParams}` : `/workforce/staffing-forecast`
 }
 
-export const getStaffingForecast = async (params?: GetStaffingForecastParams, options?: RequestInit): Promise<getStaffingForecastResponse> => {
+export const getStaffingForecast = async (params?: GetStaffingForecastParams, options?: RequestInit): Promise<StaffingForecast> => {
   
-  return apiFetch<getStaffingForecastResponse>(getGetStaffingForecastUrl(params),
+  return apiFetch<StaffingForecast>(getGetStaffingForecastUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -214,7 +191,7 @@ export const getGetStaffingForecastQueryKey = (params?: GetStaffingForecastParam
     }
 
     
-export const getGetStaffingForecastQueryOptions = <TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = unknown>(params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetStaffingForecastQueryOptions = <TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -233,10 +210,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetStaffingForecastQueryResult = NonNullable<Awaited<ReturnType<typeof getStaffingForecast>>>
-export type GetStaffingForecastQueryError = unknown
+export type GetStaffingForecastQueryError = ErrorType<unknown>
 
 
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = unknown>(
+export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
  params: undefined |  GetStaffingForecastParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStaffingForecast>>,
@@ -246,7 +223,7 @@ export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaf
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = unknown>(
+export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
  params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStaffingForecast>>,
@@ -256,12 +233,12 @@ export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaf
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = unknown>(
+export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
  params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = unknown>(
+export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
  params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -278,18 +255,6 @@ export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaf
 
 
 
-export type getAttendanceByCategoryResponse200 = {
-  data: AttendanceByCategory
-  status: 200
-}
-    
-export type getAttendanceByCategoryResponseSuccess = (getAttendanceByCategoryResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getAttendanceByCategoryResponse = (getAttendanceByCategoryResponseSuccess)
-
 export const getGetAttendanceByCategoryUrl = (params?: GetAttendanceByCategoryParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -305,9 +270,9 @@ export const getGetAttendanceByCategoryUrl = (params?: GetAttendanceByCategoryPa
   return stringifiedParams.length > 0 ? `/workforce/attendance-by-category?${stringifiedParams}` : `/workforce/attendance-by-category`
 }
 
-export const getAttendanceByCategory = async (params?: GetAttendanceByCategoryParams, options?: RequestInit): Promise<getAttendanceByCategoryResponse> => {
+export const getAttendanceByCategory = async (params?: GetAttendanceByCategoryParams, options?: RequestInit): Promise<AttendanceByCategory> => {
   
-  return apiFetch<getAttendanceByCategoryResponse>(getGetAttendanceByCategoryUrl(params),
+  return apiFetch<AttendanceByCategory>(getGetAttendanceByCategoryUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -327,7 +292,7 @@ export const getGetAttendanceByCategoryQueryKey = (params?: GetAttendanceByCateg
     }
 
     
-export const getGetAttendanceByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = unknown>(params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetAttendanceByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -346,10 +311,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetAttendanceByCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof getAttendanceByCategory>>>
-export type GetAttendanceByCategoryQueryError = unknown
+export type GetAttendanceByCategoryQueryError = ErrorType<unknown>
 
 
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = unknown>(
+export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
  params: undefined |  GetAttendanceByCategoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAttendanceByCategory>>,
@@ -359,7 +324,7 @@ export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = unknown>(
+export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
  params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAttendanceByCategory>>,
@@ -369,12 +334,12 @@ export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof get
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = unknown>(
+export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
  params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = unknown>(
+export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
  params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -391,18 +356,6 @@ export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof get
 
 
 
-export type getRosterSuggestionsResponse200 = {
-  data: RosterSuggestion[]
-  status: 200
-}
-    
-export type getRosterSuggestionsResponseSuccess = (getRosterSuggestionsResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getRosterSuggestionsResponse = (getRosterSuggestionsResponseSuccess)
-
 export const getGetRosterSuggestionsUrl = (params?: GetRosterSuggestionsParams,) => {
   const normalizedParams = new URLSearchParams();
 
@@ -418,9 +371,9 @@ export const getGetRosterSuggestionsUrl = (params?: GetRosterSuggestionsParams,)
   return stringifiedParams.length > 0 ? `/workforce/roster-suggestions?${stringifiedParams}` : `/workforce/roster-suggestions`
 }
 
-export const getRosterSuggestions = async (params?: GetRosterSuggestionsParams, options?: RequestInit): Promise<getRosterSuggestionsResponse> => {
+export const getRosterSuggestions = async (params?: GetRosterSuggestionsParams, options?: RequestInit): Promise<RosterSuggestion[]> => {
   
-  return apiFetch<getRosterSuggestionsResponse>(getGetRosterSuggestionsUrl(params),
+  return apiFetch<RosterSuggestion[]>(getGetRosterSuggestionsUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -440,7 +393,7 @@ export const getGetRosterSuggestionsQueryKey = (params?: GetRosterSuggestionsPar
     }
 
     
-export const getGetRosterSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = unknown>(params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetRosterSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -459,10 +412,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetRosterSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getRosterSuggestions>>>
-export type GetRosterSuggestionsQueryError = unknown
+export type GetRosterSuggestionsQueryError = ErrorType<unknown>
 
 
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = unknown>(
+export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
  params: undefined |  GetRosterSuggestionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRosterSuggestions>>,
@@ -472,7 +425,7 @@ export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRos
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = unknown>(
+export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
  params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRosterSuggestions>>,
@@ -482,12 +435,12 @@ export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRos
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = unknown>(
+export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
  params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = unknown>(
+export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
  params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
@@ -504,18 +457,6 @@ export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRos
 
 
 
-export type sendRosterSuggestionResponse200 = {
-  data: RosterSuggestion
-  status: 200
-}
-    
-export type sendRosterSuggestionResponseSuccess = (sendRosterSuggestionResponse200) & {
-  headers: Headers;
-};
-;
-
-export type sendRosterSuggestionResponse = (sendRosterSuggestionResponseSuccess)
-
 export const getSendRosterSuggestionUrl = (suggestionId: string,) => {
 
 
@@ -524,9 +465,9 @@ export const getSendRosterSuggestionUrl = (suggestionId: string,) => {
   return `/workforce/roster-suggestions/${suggestionId}/send`
 }
 
-export const sendRosterSuggestion = async (suggestionId: string, options?: RequestInit): Promise<sendRosterSuggestionResponse> => {
+export const sendRosterSuggestion = async (suggestionId: string, options?: RequestInit): Promise<RosterSuggestion> => {
   
-  return apiFetch<sendRosterSuggestionResponse>(getSendRosterSuggestionUrl(suggestionId),
+  return apiFetch<RosterSuggestion>(getSendRosterSuggestionUrl(suggestionId),
   {      
     ...options,
     method: 'POST'
@@ -538,7 +479,7 @@ export const sendRosterSuggestion = async (suggestionId: string, options?: Reque
 
 
 
-export const getSendRosterSuggestionMutationOptions = <TError = unknown,
+export const getSendRosterSuggestionMutationOptions = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext> => {
 
@@ -565,9 +506,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type SendRosterSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof sendRosterSuggestion>>>
     
-    export type SendRosterSuggestionMutationError = unknown
+    export type SendRosterSuggestionMutationError = ErrorType<unknown>
 
-    export const useSendRosterSuggestion = <TError = unknown,
+    export const useSendRosterSuggestion = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof sendRosterSuggestion>>,
@@ -580,19 +521,7 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
       return useMutation(mutationOptions, queryClient);
     }
-    export type getWorkforceAttentionResponse200 = {
-  data: AttentionItem[]
-  status: 200
-}
-    
-export type getWorkforceAttentionResponseSuccess = (getWorkforceAttentionResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getWorkforceAttentionResponse = (getWorkforceAttentionResponseSuccess)
-
-export const getGetWorkforceAttentionUrl = (params?: GetWorkforceAttentionParams,) => {
+    export const getGetWorkforceAttentionUrl = (params?: GetWorkforceAttentionParams,) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
@@ -607,9 +536,9 @@ export const getGetWorkforceAttentionUrl = (params?: GetWorkforceAttentionParams
   return stringifiedParams.length > 0 ? `/workforce/attention?${stringifiedParams}` : `/workforce/attention`
 }
 
-export const getWorkforceAttention = async (params?: GetWorkforceAttentionParams, options?: RequestInit): Promise<getWorkforceAttentionResponse> => {
+export const getWorkforceAttention = async (params?: GetWorkforceAttentionParams, options?: RequestInit): Promise<AttentionItem[]> => {
   
-  return apiFetch<getWorkforceAttentionResponse>(getGetWorkforceAttentionUrl(params),
+  return apiFetch<AttentionItem[]>(getGetWorkforceAttentionUrl(params),
   {      
     ...options,
     method: 'GET'
@@ -629,7 +558,7 @@ export const getGetWorkforceAttentionQueryKey = (params?: GetWorkforceAttentionP
     }
 
     
-export const getGetWorkforceAttentionQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = unknown>(params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetWorkforceAttentionQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -648,10 +577,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetWorkforceAttentionQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceAttention>>>
-export type GetWorkforceAttentionQueryError = unknown
+export type GetWorkforceAttentionQueryError = ErrorType<unknown>
 
 
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = unknown>(
+export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
  params: undefined |  GetWorkforceAttentionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceAttention>>,
@@ -661,7 +590,7 @@ export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWo
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = unknown>(
+export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceAttention>>,
@@ -671,12 +600,12 @@ export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWo
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = unknown>(
+export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = unknown>(
+export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
  params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

@@ -12,6 +12,8 @@ export default defineConfig({
       clean: true,
       prettier: false,
       override: {
+        // Hooks return the body itself; apiFetch throws ApiError for every non-2xx response.
+        fetch: { includeHttpResponseReturnType: false },
         mutator: { path: './src/http.ts', name: 'apiFetch' },
         query: { useQuery: true, useSuspenseQuery: false, signal: true },
       },

@@ -57,16 +57,42 @@ export async function apiFetch<T>(url: string, init: RequestInit = {}): Promise<
   }
 
   const doFetch = config.fetchImpl ?? fetch;
-  const res = await doFetch(`${config.baseUrl}${path}`, { ...init, headers });
+  let res: Response;
+  try {
+    res = await doFetch(`${config.baseUrl}${path}`, { ...init, headers });
+  } catch (cause) {
+    // Cancelled queries must stay AbortErrors so TanStack Query can ignore them.
+    if (init.signal?.aborted) throw cause;
+    throw new ApiError({ title: 'Could not reach the server', status: 0 });
+  }
   const text = await res.text();
-  const body: unknown = text ? JSON.parse(text) : undefined;
+  const body = parseJson(text);
 
   if (!res.ok) {
-    const problem = (body as ProblemDetails | undefined) ?? { title: res.statusText, status: res.status };
+    const problem = isProblem(body) ? body : { title: res.statusText || `HTTP ${res.status}` };
     throw new ApiError({ ...problem, status: res.status });
   }
-  // Orval's fetch client expects { data, status, headers }.
-  return { data: body, status: res.status, headers: res.headers } as T;
+  if (body === undefined && text) {
+    throw new ApiError({ title: 'The server sent a reply that is not JSON', status: res.status });
+  }
+  return body as T;
+}
+
+/** Orval picks this up by name: every generated hook types its `error` as ApiError. */
+export type ErrorType<_Problem = unknown> = ApiError;
+
+/** Returns undefined for an empty or non-JSON body (e.g. an HTML error page from a proxy). */
+function parseJson(text: string): unknown {
+  if (!text) return undefined;
+  try {
+    return JSON.parse(text) as unknown;
+  } catch {
+    return undefined;
+  }
+}
+
+function isProblem(body: unknown): body is ProblemDetails {
+  return typeof body === 'object' && body !== null && 'title' in body;
 }
 
 function makeId(): string {

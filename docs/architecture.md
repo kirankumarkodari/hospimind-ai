@@ -153,17 +153,17 @@ Web / Mobile
 - AI outputs always carry a confidence/score and a reason, and are labelled as suggestions ("AI suggests, people decide").
 
 ### 4.5 Phase 0 endpoints
-See `packages/contracts/openapi.yaml` (40 paths). Summary:
+See `packages/contracts/openapi.yaml` (42 paths). Summary:
 
 | Area | Endpoints |
 |---|---|
 | Me & org | `GET /me`, `GET /branches`, `GET /notifications` |
 | Briefing | `GET /briefing` |
-| Command | `GET /dashboard/summary`, `GET /dashboard/network-health`, `GET /dashboard/branches`, `GET /forecasts/beds`, `GET /alerts` |
+| Command | `GET /dashboard/summary`, `GET /dashboard/network-health`, `GET /dashboard/branches`, `GET /forecasts/beds`, `GET /alerts`, `POST /alerts/{id}/actions` |
 | Beds | `GET /beds/board`, `GET /beds/plan`, `POST /beds/plan/{id}/accept`, `GET /beds/icu-forecast`, `GET /discharges/likely` |
 | Revenue | `GET /revenue/summary`, `GET /revenue/projection`, `GET /revenue/leakage`, `GET /claims/at-risk`, `POST /claims/{id}/actions`, `GET /claims/payer-summary` |
 | Workforce | `GET /workforce/summary`, `GET /workforce/staffing-forecast`, `GET /workforce/attendance-by-category`, `GET /workforce/roster-suggestions`, `POST /workforce/roster-suggestions/{id}/send`, `GET /workforce/attention` |
-| Approvals | `GET /approvals`, `GET /approvals/summary`, `POST /approvals/{id}/decision`, `POST /approvals/bulk-approve`, `GET /approvals/rules`, `GET /approvals/patterns` |
+| Approvals | `GET /approvals`, `GET /approvals/summary`, `POST /approvals/{id}/decision`, `POST /approvals/bulk-approve`, `GET /approvals/rules`, `GET /approvals/patterns`, `POST /approvals/patterns/{id}/actions` |
 | Referrals | `GET /referrals/summary`, `GET /referrals/top`, `GET /referrals/drift-risk`, `GET /referrals/weekly`, `GET /referrals/visit-plan`, `POST /referrals/visit-plan/{id}/send` |
 | AI | `POST /ai/ask` |
 | Exports | `POST /exports/{board-pack|mis}` (stub) |

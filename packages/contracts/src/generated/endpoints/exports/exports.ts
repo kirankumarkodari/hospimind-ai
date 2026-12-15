@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import {
   useMutation
@@ -24,6 +24,7 @@ import type {
 } from '../../model';
 
 import { apiFetch } from '../../../http';
+import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -34,18 +35,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
-export type requestExportResponse202 = {
-  data: ExportJob
-  status: 202
-}
-    
-export type requestExportResponseSuccess = (requestExportResponse202) & {
-  headers: Headers;
-};
-;
-
-export type requestExportResponse = (requestExportResponseSuccess)
-
 export const getRequestExportUrl = (kind: 'board-pack' | 'mis',) => {
 
 
@@ -54,9 +43,9 @@ export const getRequestExportUrl = (kind: 'board-pack' | 'mis',) => {
   return `/exports/${kind}`
 }
 
-export const requestExport = async (kind: 'board-pack' | 'mis', options?: RequestInit): Promise<requestExportResponse> => {
+export const requestExport = async (kind: 'board-pack' | 'mis', options?: RequestInit): Promise<ExportJob> => {
   
-  return apiFetch<requestExportResponse>(getRequestExportUrl(kind),
+  return apiFetch<ExportJob>(getRequestExportUrl(kind),
   {      
     ...options,
     method: 'POST'
@@ -68,7 +57,7 @@ export const requestExport = async (kind: 'board-pack' | 'mis', options?: Reques
 
 
 
-export const getRequestExportMutationOptions = <TError = unknown,
+export const getRequestExportMutationOptions = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext>, request?: SecondParameter<typeof apiFetch>}
 ): UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext> => {
 
@@ -95,9 +84,9 @@ const {mutation: mutationOptions, request: requestOptions} = options ?
 
     export type RequestExportMutationResult = NonNullable<Awaited<ReturnType<typeof requestExport>>>
     
-    export type RequestExportMutationError = unknown
+    export type RequestExportMutationError = ErrorType<unknown>
 
-    export const useRequestExport = <TError = unknown,
+    export const useRequestExport = <TError = ErrorType<unknown>,
     TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient): UseMutationResult<
         Awaited<ReturnType<typeof requestExport>>,

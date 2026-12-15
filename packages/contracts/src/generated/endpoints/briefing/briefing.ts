@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.1.0
+ * OpenAPI spec version: 0.2.0
  */
 import {
   useQuery
@@ -29,6 +29,7 @@ import type {
 } from '../../model';
 
 import { apiFetch } from '../../../http';
+import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
@@ -39,18 +40,6 @@ type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
 
 
-export type getBriefingResponse200 = {
-  data: Briefing
-  status: 200
-}
-    
-export type getBriefingResponseSuccess = (getBriefingResponse200) & {
-  headers: Headers;
-};
-;
-
-export type getBriefingResponse = (getBriefingResponseSuccess)
-
 export const getGetBriefingUrl = () => {
 
 
@@ -59,9 +48,9 @@ export const getGetBriefingUrl = () => {
   return `/briefing`
 }
 
-export const getBriefing = async ( options?: RequestInit): Promise<getBriefingResponse> => {
+export const getBriefing = async ( options?: RequestInit): Promise<Briefing> => {
   
-  return apiFetch<getBriefingResponse>(getGetBriefingUrl(),
+  return apiFetch<Briefing>(getGetBriefingUrl(),
   {      
     ...options,
     method: 'GET'
@@ -81,7 +70,7 @@ export const getGetBriefingQueryKey = () => {
     }
 
     
-export const getGetBriefingQueryOptions = <TData = Awaited<ReturnType<typeof getBriefing>>, TError = unknown>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetBriefingQueryOptions = <TData = Awaited<ReturnType<typeof getBriefing>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
 ) => {
 
 const {query: queryOptions, request: requestOptions} = options ?? {};
@@ -100,10 +89,10 @@ const {query: queryOptions, request: requestOptions} = options ?? {};
 }
 
 export type GetBriefingQueryResult = NonNullable<Awaited<ReturnType<typeof getBriefing>>>
-export type GetBriefingQueryError = unknown
+export type GetBriefingQueryError = ErrorType<unknown>
 
 
-export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = unknown>(
+export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = ErrorType<unknown>>(
   options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>> & Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBriefing>>,
@@ -113,7 +102,7 @@ export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = unknown>(
+export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>> & Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getBriefing>>,
@@ -123,12 +112,12 @@ export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, 
       >, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = unknown>(
+export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient
   ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
 
-export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = unknown>(
+export function useGetBriefing<TData = Awaited<ReturnType<typeof getBriefing>>, TError = ErrorType<unknown>>(
   options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getBriefing>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
  , queryClient?: QueryClient 
  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {

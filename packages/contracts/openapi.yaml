@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.1.0
+  version: 0.2.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -81,6 +81,20 @@ paths:
       parameters: [{ $ref: '#/components/parameters/Branch' }]
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/AlertList' } } } }
+  /alerts/{alertId}/actions:
+    post:
+      tags: [dashboard]
+      operationId: runAlertAction
+      description: Runs the command attached to an alert (e.g. alert the bed desk, call the doctor).
+      parameters:
+        - { name: alertId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RunActionRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Alert' } } } }
+        default: { $ref: '#/components/responses/Problem' }
   /beds/board:
     get:
       tags: [beds]
@@ -262,6 +276,20 @@ paths:
       operationId: getApprovalPatterns
       responses:
         '200': { description: OK, content: { application/json: { schema: { type: array, items: { $ref: '#/components/schemas/Insight' } } } } }
+  /approvals/patterns/{patternId}/actions:
+    post:
+      tags: [approvals]
+      operationId: runPatternAction
+      description: Runs a command attached to a spotted pattern (e.g. ask vendors for quotes).
+      parameters:
+        - { name: patternId, in: path, required: true, schema: { type: string } }
+        - { $ref: '#/components/parameters/IdempotencyKey' }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: '#/components/schemas/RunActionRequest' } } }
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Insight' } } } }
+        default: { $ref: '#/components/responses/Problem' }
   /referrals/summary:
     get:
       tags: [referrals]
@@ -408,6 +436,14 @@ components:
         kind: { type: string, enum: [navigate, command] }
         target: { type: string, description: 'App route for navigate; command key for command' }
         style: { type: string, enum: [primary, secondary, link], default: secondary }
+    ActionStatus:
+      type: string
+      enum: [open, done]
+    RunActionRequest:
+      type: object
+      required: [actionId]
+      properties:
+        actionId: { type: string, description: 'Id of one of the actions listed on the item' }
     Me:
       type: object
       required: [userId, name, initials, title, role, tenantId, tenantName, branchScope, permissions]
@@ -534,13 +570,14 @@ components:
         note: { type: string }
     Alert:
       type: object
-      required: [id, title, why, severity]
+      required: [id, title, why, severity, status]
       properties:
         id: { type: string }
         branchId: { type: string }
         title: { type: string }
         why: { type: string }
         confidenceLabel: { type: string }
+        status: { $ref: '#/components/schemas/ActionStatus' }
         severity: { $ref: '#/components/schemas/Severity' }
         action: { $ref: '#/components/schemas/Action' }
     AlertList:
@@ -600,6 +637,7 @@ components:
         why: { type: string }
     BedPlanResponse:
       type: object
+      required: [plan]
       properties:
         plan: { allOf: [{ $ref: '#/components/schemas/BedPlan' }], nullable: true }
     IcuForecast:
@@ -817,12 +855,13 @@ components:
         text: { type: string }
     Insight:
       type: object
-      required: [id, eyebrow, title, detail, actions]
+      required: [id, eyebrow, title, detail, actions, status]
       properties:
         id: { type: string }
         eyebrow: { type: string }
         title: { type: string }
         detail: { type: string }
+        status: { $ref: '#/components/schemas/ActionStatus' }
         actions: { type: array, items: { $ref: '#/components/schemas/Action' } }
     Referrer:
       type: object
