@@ -1,4 +1,5 @@
 /** Status rules shared by the screens and the mock world. */
+import { percentOf } from './format';
 
 /** A claim at or above this rejection risk is flagged. */
 export const CLAIM_FLAG_PCT = 40;
@@ -8,6 +9,11 @@ export const DISCHARGE_LIKELY_PCT = 60;
 export const DISCHARGE_VERY_LIKELY_PCT = 75;
 /** Share of beds a branch or the group should stay under. */
 export const SAFE_OCCUPANCY_PCT = 90;
+
+/** True when a unit is at or above the safe limit, so its numbers are shown in orange. */
+export function isNearlyFull(occupied: number, capacity: number): boolean {
+  return percentOf(occupied, capacity) >= SAFE_OCCUPANCY_PCT;
+}
 
 /** Command target for buttons that are designed but not built in Phase 0: show a toast, call nothing. */
 export const COMING_SOON = 'comingSoon';

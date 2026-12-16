@@ -108,6 +108,82 @@ describe('Command dashboard', () => {
   });
 });
 
+describe('Beds & patient flow', () => {
+  const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
+
+  it('opens on the pilot branch with its key numbers', async () => {
+    open('/beds');
+    expect(await screen.findByText(/Kukatpally · 150 beds · from HIS ADT, 2 min ago/)).toBeTruthy();
+    const text = await tiles();
+    for (const value of ['123 / 150', '6 more being cleaned', 'AI · Discharges today16', '+3', '38 min']) {
+      expect(text).toContain(value);
+    }
+  });
+
+  it('draws every bed of the branch, described in words', async () => {
+    open('/beds');
+    const icu = await screen.findByRole('region', { name: 'ICU-1 · Critical care' });
+    expect(within(icu).getAllByRole('listitem')).toHaveLength(12);
+    expect(within(icu).getByText('10 / 12 · 2 critical')).toBeTruthy();
+    expect(within(icu).getByText('IC-08, Discharge due, 88% chance of discharge today')).toBeTruthy();
+    expect(screen.getAllByText(/^[A-Z0-9]{2}-\d\d, /)).toHaveLength(150);
+  });
+
+  it('opens the branch in the address, and changes it from the selector', async () => {
+    const router = open('/beds?branch=nizampet');
+    expect(await screen.findByText(/Move 2 stable patients to Kondapur/)).toBeTruthy();
+    fireEvent.change(screen.getByRole('combobox', { name: 'Branch' }), {
+      target: { value: 'sri-sri-prema' },
+    });
+    expect(router.state.location.search).toBe('?branch=sri-sri-prema');
+    expect(await screen.findByText('Sri Sri Prema has no ICU.')).toBeTruthy();
+    expect(await screen.findByText('No bed moves suggested for this branch right now.')).toBeTruthy();
+    expect(await screen.findByText(/Sri Sri Prema · 110 beds/)).toBeTruthy();
+  });
+
+  it('shows the pilot branch when the address names an unknown one', async () => {
+    open('/beds?branch=nowhere');
+    expect(await screen.findByText(/Kukatpally · 150 beds/)).toBeTruthy();
+  });
+
+  it('accepts the plan and updates the board, the tiles and the Command dashboard', async () => {
+    open('/beds');
+    fireEvent.click(await screen.findByRole('button', { name: 'Accept plan' }));
+    expect(await screen.findByText('Plan accepted. The bed board is up to date.')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Accept plan' })).toBeNull();
+    expect(screen.getByText('IC-11, Occupied')).toBeTruthy();
+    expect(screen.getByText('IC-07, Being cleaned')).toBeTruthy();
+    expect(screen.getByText('3B-13, Occupied')).toBeTruthy();
+    expect(screen.getByText('2A-09, Reserved')).toBeTruthy();
+    expect(await tiles()).toContain('124 / 150');
+
+    fireEvent.click(screen.getByRole('link', { name: 'Command dashboard' }));
+    expect(await screen.findByText('584 of 720 beds')).toBeTruthy();
+  });
+
+  it('hides the plan buttons from someone who may not accept plans', async () => {
+    open(
+      '/beds',
+      withWorld((world) => {
+        world.me.permissions = ['beds.view'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(await screen.findByText(/ER chest-pain patient needs ICU/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Accept plan' })).toBeNull();
+  });
+
+  it('offers a retry when the branch list cannot be loaded, and recovers', async () => {
+    const working = createMockFetch(createWorld());
+    let online = false;
+    open('/beds', (input, init) => (online ? working(input, init) : Promise.reject(new Error('offline'))));
+    const alert = await screen.findByRole('alert');
+    online = true;
+    fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByText(/Kukatpally · 150 beds/)).toBeTruthy();
+  });
+});
+
 describe('Top bar', () => {
   it('shows the frozen demo time and the unread count', async () => {
     open('/command');

@@ -6,6 +6,7 @@ import {
   formatLakhCrore,
   formatCount,
   formatWeekday,
+  isNearlyFull,
   isOccupied,
   percentOf,
   SAFE_OCCUPANCY_PCT,
@@ -222,7 +223,7 @@ export function getAlerts(world: World, branch?: string): AlertList {
 export function allAlerts(world: World): Alert[] {
   const icu = countIcu(world, 'nizampet');
   const icuPct = icu ? percentOf(icu.occupied, icu.total) : 0;
-  const icuTight = icuPct >= SAFE_OCCUPANCY_PCT;
+  const icuTight = icu !== null && isNearlyFull(icu.occupied, icu.total);
   const status = (id: string): Alert['status'] => (world.handled.has(id) ? 'done' : 'open');
   return [
     {

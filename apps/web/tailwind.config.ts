@@ -22,6 +22,7 @@ export default {
       yellow: colors.yellow,
       blue: colors.blue,
       red: colors.red,
+      bed: colors.status,
     },
     extend: {
       borderRadius: mapValues(radii, (px) => `${px}px`),

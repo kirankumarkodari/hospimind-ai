@@ -6,6 +6,7 @@ import {
   fixedClock,
   formatDateTime,
   formatTime,
+  isNearlyFull,
   isOccupied,
   riskTone,
   toIstDate,
@@ -115,6 +116,12 @@ describe('status rules', () => {
     expect(isOccupied('dischargeDue')).toBe(true);
     expect(isOccupied('reserved')).toBe(false);
     expect(isOccupied('cleaning')).toBe(false);
+  });
+
+  it('calls a unit nearly full from 90%', () => {
+    expect(isNearlyFull(9, 10)).toBe(true);
+    expect(isNearlyFull(10, 12)).toBe(false);
+    expect(isNearlyFull(0, 0)).toBe(false);
   });
 
   it('matches the claim risk colours in the design', () => {

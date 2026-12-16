@@ -45,13 +45,17 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 ## 2. Web app (`apps/web`)
 - [x] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
 - [ ] `packages/ui-web`: Card, StatTile (+ Sparkline), Badge/Pill, Button variants, DataTable, ProgressBar, RiskDot, AiInsightCard (orange glow), BedTile, Ring gauge, SectionHeader, Toast
-  - Still to do, when a screen first needs them: BedTile, Ring gauge, AiInsightCard (for now `Card variant="ai"`).
+  - Still to do, when a screen first needs them: Ring gauge, AiInsightCard (for now `Card variant="ai"`).
 - [ ] App shell: sidebar (6 live entries + 3 disabled "Coming soon"), "Hospimind is watching" card, user footer; top bar with Ask (Ctrl K → chat panel), Live clock, notifications; "Illustrative data" badge
   - Still to do: the Ask panel itself. Until session 8 the Ask bar and Ctrl K show "Coming soon (demo)".
 - [x] 04 Command dashboard
   - The branch filter changes the tiles, forecast and alerts. The briefing, network map and table always show the whole group.
   - The tiles' small trend lines have the same shape for every branch, because the mock has one set of trend values.
-- [ ] 05 Beds & patient flow (branch selector; Accept plan mutation)
+- [x] 05 Beds & patient flow (branch selector; Accept plan mutation)
+  - Opens on the pilot branch when the address names no branch. One branch at a time, so no "All branches".
+  - Shows every ward of the branch, not only the four in the design, so the beds on screen add up to the total.
+  - The plan shows its reason but no confidence score: the design and the contract have none. To decide.
+  - `BranchSelect` and `KpiRow` in `apps/web/src/shell` are shared with Command. Use them for the next screens.
 - [ ] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
 - [ ] 06 Revenue & claims (claim fix actions)
 - [ ] 07 Workforce (send roster fix)

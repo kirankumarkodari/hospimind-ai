@@ -83,7 +83,7 @@ The mock data lives in memory. `createWorld()` builds it when the app starts, so
 
 Example: **Accept plan** on the Beds screen.
 
-1. The screen calls `useAcceptBedPlan`, which sends a POST.
+1. The screen ([BedPlanCard.tsx](../apps/web/src/screens/beds/BedPlanCard.tsx)) calls `useAcceptBedPlan`, which sends a POST.
 2. The mock changes four beds in memory ([mutations.ts](../packages/mock/src/mutations.ts)).
 3. The app tells TanStack Query that its data is out of date ("invalidate"). [queryClient.ts](../apps/web/src/queryClient.ts) does this after every action.
 4. Open screens fetch again. Others fetch when they are opened.
