@@ -1,0 +1,17 @@
+@import 'tailwindcss';
+@config '../tailwind.config.ts';
+@source '../../../packages/ui-web/src';
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+
+  body {
+    @apply bg-surface-base font-sans text-sm text-ink-primary antialiased;
+  }
+
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-teal-400;
+  }
+}

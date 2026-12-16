@@ -1,0 +1,24 @@
+import { Navigate, type RouteObject } from 'react-router';
+import { CommandScreen } from './screens/command/CommandScreen';
+import { MessageScreen } from './screens/MessageScreen';
+import { AppShell } from './shell/AppShell';
+import { strings } from './strings';
+
+const { nav, notBuilt, notFound } = strings;
+
+/** AppShell draws the sidebar; the matching child is drawn next to it. */
+export const routes: RouteObject[] = [
+  {
+    element: <AppShell />,
+    children: [
+      { index: true, element: <Navigate to="/command" replace /> },
+      { path: 'command', element: <CommandScreen /> },
+      { path: 'beds', element: <MessageScreen title={nav.beds} body={notBuilt} /> },
+      { path: 'revenue', element: <MessageScreen title={nav.revenue} body={notBuilt} /> },
+      { path: 'workforce', element: <MessageScreen title={nav.workforce} body={notBuilt} /> },
+      { path: 'approvals', element: <MessageScreen title={nav.approvals} body={notBuilt} /> },
+      { path: 'referrals', element: <MessageScreen title={nav.referrals} body={notBuilt} /> },
+      { path: '*', element: <MessageScreen title={notFound.title} body={notFound.body} /> },
+    ],
+  },
+];

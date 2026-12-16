@@ -5,6 +5,7 @@ dist
 *.log
 .env*
 !.env.example
+!.env.development
 coverage
 ios
 android
