@@ -62,7 +62,7 @@ export function seedRosterFixes(): RosterFixState[] {
       id: 'roster-kukatpally-icu',
       branchId: 'kukatpally',
       status: 'ready',
-      title: "Cover tonight's ICU gap without agency cost.",
+      title: "Cover tonight's ICU gap without agency nurses.",
       steps: [
         '2 float nurses from Kondapur (ICU trained) → ICU-1',
         'Move 1 ICU-trained nurse from Ward 3B (fully staffed tonight)',

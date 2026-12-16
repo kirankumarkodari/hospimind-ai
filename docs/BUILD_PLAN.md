@@ -75,6 +75,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - Shows attendance data but never changes it. The design's "Open roster" and roster "Edit" buttons are left out. "Send to nursing head" stays, because it only messages a person. After sending, the gaps stay on screen, because the roster has not changed.
   - The branch list filters every card. For "All branches" the staffing forecast shows the branch with the most gaps (Kukatpally), as in the design.
   - The roster fix shows its confidence score, which the design does not have. Contract v0.10.0 adds `RosterSuggestion.branchId`, for the permission check.
+  - "People to talk to" has no AI badge, unlike the design (Kiran, 16 Dec): the notes are facts from records, and the badge next to a named person would look like a judgement.
   - An attendance bar turns orange below 90% (`attendanceTone` in `packages/domain`).
   - `AiEyebrow` in `packages/ui-web` is the small orange line on AI suggestion cards. Use it for the visit plan.
 - [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)

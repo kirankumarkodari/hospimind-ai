@@ -283,7 +283,6 @@ export const strings = {
   },
   attention: {
     title: 'People to talk to',
-    badge: 'AI',
     /** Read out by screen readers, because the orange box alone does not tell them. */
     first: 'Talk to first:',
     person: (name: string, context: string) => `${name} · ${context}`,

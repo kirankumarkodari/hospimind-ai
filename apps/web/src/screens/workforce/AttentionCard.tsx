@@ -1,16 +1,19 @@
 import { useGetWorkforceAttention } from '@hospimind/contracts';
-import { AiBadge, Card, SectionHeader } from '@hospimind/ui-web';
+import { Card, SectionHeader } from '@hospimind/ui-web';
 import { keepPreviousData } from '@tanstack/react-query';
 import { CardFallback } from '../../shell/CardFallback';
 import { strings } from '../../strings';
 
-/** Facts from attendance records, for a manager to follow up. Never a guess about the reason. */
+/**
+ * Facts from attendance records, for a manager to follow up. Never a guess about the reason.
+ * No AI badge, unlike the design: next to a named person it would look like a judgement.
+ */
 export function AttentionCard({ branch }: { branch: string }) {
   const query = useGetWorkforceAttention({ branch }, { query: { placeholderData: keepPreviousData } });
   if (!query.data) return <CardFallback query={query} className="min-h-72" />;
   return (
     <Card className={query.isPlaceholderData ? 'opacity-60' : ''}>
-      <SectionHeader title={strings.attention.title} badge={<AiBadge>{strings.attention.badge}</AiBadge>} />
+      <SectionHeader title={strings.attention.title} />
       {query.data.length === 0 && <p className="mt-3 text-ink-secondary">{strings.attention.none}</p>}
       <ul className="mt-3 flex flex-col gap-2.5">
         {query.data.map(({ id, name, context, note, severity }) => {

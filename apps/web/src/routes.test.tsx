@@ -356,6 +356,8 @@ describe('Workforce', () => {
     expect(people.textContent).toContain('S. Ramesh · GDA, Kukatpally3 absences in 5 weeks, all on Mondays.');
     expect(people.textContent).not.toMatch(/burnout|second job/i);
     expect(within(people).queryByRole('button')).toBeNull();
+    // These are facts from records, so they are not marked as AI.
+    expect(within(people).queryByText('AI')).toBeNull();
     expect(screen.queryByRole('button', { name: /roster|^Edit$/i })).toBeNull();
   });
 
@@ -382,7 +384,7 @@ describe('Workforce', () => {
 
   it('sends the roster fix to the nursing head, and the forecast stays the same', async () => {
     open('/workforce');
-    const card = await around("Cover tonight's ICU gap without agency cost.", 'section');
+    const card = await around("Cover tonight's ICU gap without agency nurses.", 'section');
     expect(within(card).getByText('Confidence 90%')).toBeTruthy();
     expect(within(card).getAllByRole('listitem')).toHaveLength(3);
     fireEvent.click(await within(card).findByRole('button', { name: 'Send to nursing head' }));
@@ -402,7 +404,7 @@ describe('Workforce', () => {
       }),
     );
     expect(await screen.findByText('Mohan Rao')).toBeTruthy();
-    expect(await screen.findByText("Cover tonight's ICU gap without agency cost.")).toBeTruthy();
+    expect(await screen.findByText("Cover tonight's ICU gap without agency nurses.")).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send to nursing head' })).toBeNull();
   });
 });
