@@ -6,7 +6,7 @@ const HEIGHT = 24;
 const PAD = 3;
 
 /** A tiny trend line with no axis. Hidden from screen readers: the number beside it is the information. */
-export function Sparkline({ values }: { values: readonly number[] }) {
+export function Sparkline({ values, tone }: { values: readonly number[]; tone: 'good' | 'warning' }) {
   const gradientId = useId();
   if (values.length < 2) return null;
 
@@ -25,7 +25,7 @@ export function Sparkline({ values }: { values: readonly number[] }) {
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
       width={WIDTH}
       height={HEIGHT}
-      className="min-w-0 text-teal-400"
+      className={`min-w-0 ${tone === 'warning' ? 'text-orange-400' : 'text-teal-400'}`}
       aria-hidden="true"
     >
       <defs>

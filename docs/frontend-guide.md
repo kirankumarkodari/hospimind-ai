@@ -69,7 +69,7 @@ Screen shows 81%    the reply has the same shape either way
 
 | Step | Where to look |
 |---|---|
-| The tile on the screen | [OccupancyTile.tsx](../apps/web/src/screens/command/OccupancyTile.tsx) |
+| The tiles on the screen | [KpiTiles.tsx](../apps/web/src/screens/command/KpiTiles.tsx) |
 | Shape of the data | [openapi.yaml](../packages/contracts/openapi.yaml), search for `/dashboard/summary` |
 | Generated hook | [dashboard.ts](../packages/contracts/src/generated/endpoints/dashboard/dashboard.ts) |
 | Wrapper around `fetch` | [http.ts](../packages/contracts/src/http.ts) |
@@ -85,7 +85,7 @@ Example: **Accept plan** on the Beds screen.
 
 1. The screen calls `useAcceptBedPlan`, which sends a POST.
 2. The mock changes four beds in memory ([mutations.ts](../packages/mock/src/mutations.ts)).
-3. The screen tells TanStack Query that its data is out of date ("invalidate").
+3. The app tells TanStack Query that its data is out of date ("invalidate"). [queryClient.ts](../apps/web/src/queryClient.ts) does this after every action.
 4. Open screens fetch again. Others fetch when they are opened.
 5. Totals are counted from the beds, so every screen now agrees: 584 occupied, not 583.
 

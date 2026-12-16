@@ -13,9 +13,15 @@ const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', '
 /** The Phase 0 snapshot: Tue 8 Dec 2026, 9:12 AM IST. */
 export const SNAPSHOT_ISO = '2026-12-08T09:12:00+05:30';
 
-export function fixedClock(iso: string = SNAPSHOT_ISO): Clock {
+/** Reads a time or date sent by the API. */
+export function parseIso(iso: string): Date {
   const time = Date.parse(iso);
   if (Number.isNaN(time)) throw new Error(`Not a valid ISO time: ${iso}`);
+  return new Date(time);
+}
+
+export function fixedClock(iso: string = SNAPSHOT_ISO): Clock {
+  const time = parseIso(iso).getTime();
   return { now: () => new Date(time) };
 }
 

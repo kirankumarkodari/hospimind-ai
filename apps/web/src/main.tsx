@@ -5,11 +5,12 @@ import '@fontsource/inter/700.css';
 import '@fontsource/sora/600.css';
 import '@fontsource/sora/700.css';
 import './index.css';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router';
 import { connectApi } from './apiMode';
+import { createQueryClient } from './queryClient';
 import { routes } from './routes';
 import { strings } from './strings';
 
@@ -19,11 +20,9 @@ const root = createRoot(container);
 
 try {
   await connectApi();
-  // One retry: the default three keep the user waiting about 7 seconds before an error shows.
-  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1 } } });
   root.render(
     <StrictMode>
-      <QueryClientProvider client={queryClient}>
+      <QueryClientProvider client={createQueryClient()}>
         <RouterProvider router={createBrowserRouter(routes)} />
       </QueryClientProvider>
     </StrictMode>,

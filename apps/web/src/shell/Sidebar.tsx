@@ -83,7 +83,7 @@ function WatchingCard() {
   const { data } = useGetNetworkHealth();
   if (!data) return null;
   return (
-    <section className="rounded-lg border border-line-ai bg-linear-to-br from-orange-900 to-surface-raised to-60% p-3">
+    <section className="rounded-lg border border-line-ai bg-linear-to-br from-orange-900 to-surface-ai to-60% p-3">
       <h2 className="flex items-center gap-1.5 text-sm font-semibold whitespace-nowrap text-orange-300">
         <Sparkle className="size-3.5 fill-current" aria-hidden="true" />
         {strings.watching.title}

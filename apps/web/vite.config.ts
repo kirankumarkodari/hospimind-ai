@@ -4,5 +4,5 @@ import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
   plugins: [react(), tailwindcss()],
-  test: { environment: './vitest.environment.ts' },
+  test: { environment: './vitest.environment.ts', env: { VITE_API_MODE: 'mock' } },
 });
