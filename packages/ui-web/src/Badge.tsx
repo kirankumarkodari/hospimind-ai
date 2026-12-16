@@ -5,7 +5,6 @@ const TONES = {
   grey: 'border-line-strong bg-line-strong text-ink-primary',
   teal: 'border-teal-600 bg-teal-900 text-teal-300',
   blue: 'border-blue-400/60 bg-blue-900 text-blue-300',
-  yellow: 'border-yellow-400/40 bg-yellow-900 text-yellow-400',
 } as const;
 
 export interface BadgeProps {

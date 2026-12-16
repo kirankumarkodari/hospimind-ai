@@ -8,21 +8,21 @@ export const APPROVAL_POLICY = {
   ownerRefundAbovePaise: 10_000 * 100,
   /** A purchase priced further above the last order than this is flagged. */
   priceRiseFlagPct: 5,
-  /** Overtime over the cap for this many months in a row is flagged as a pattern. */
-  overtimePatternMonths: 3,
 } as const;
 
-/** What the policy check needs to know about a request. Leave is handled in the attendance system. */
+/**
+ * What the policy check needs to know about a request.
+ * Leave and overtime are not here: they belong to the attendance system.
+ */
 export type ApprovalFacts =
   | { type: 'discount'; discountPct: number }
   | { type: 'purchase'; amountPaise: number; quotes: number; priceChangePct: number }
-  | { type: 'refund'; amountPaise: number; verified: boolean }
-  | { type: 'overtime'; hoursOverCap: number; monthsOverCap: number; groupWide: boolean };
+  | { type: 'refund'; amountPaise: number; verified: boolean };
 
 export interface PolicyResult {
   /** Meets every rule, so it can be approved in one tap. */
   passesPolicy: boolean;
-  /** Has a price, pattern or missing-quote problem. Never true when passesPolicy is true. */
+  /** Has a price or missing-quote problem. Never true when passesPolicy is true. */
   flagged: boolean;
   needsOwner: boolean;
 }
@@ -47,13 +47,5 @@ export function checkPolicy(facts: ApprovalFacts): PolicyResult {
         flagged: false,
         needsOwner: facts.amountPaise > policy.ownerRefundAbovePaise,
       };
-    case 'overtime': {
-      const overCap = facts.hoursOverCap > 0;
-      return {
-        passesPolicy: !overCap,
-        flagged: overCap && facts.monthsOverCap >= policy.overtimePatternMonths,
-        needsOwner: facts.groupWide,
-      };
-    }
   }
 }

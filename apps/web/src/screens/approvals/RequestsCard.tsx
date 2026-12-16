@@ -37,11 +37,9 @@ const TYPE_TONE: Record<ApprovalType, BadgeProps['tone']> = {
   discount: 'teal',
   purchase: 'blue',
   refund: 'grey',
-  overtime: 'yellow',
 };
 const VERDICT_TEXT: Record<Verdict, string> = {
   approve: 'text-teal-300',
-  approve_then_fix: 'text-yellow-400',
   your_call: 'text-yellow-400',
   hold: 'text-orange-400',
 };

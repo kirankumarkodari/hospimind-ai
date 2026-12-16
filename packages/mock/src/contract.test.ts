@@ -149,6 +149,7 @@ describe('errors and retries', () => {
     ['an unknown branch', () => apiFetch('/beds/board?branch=mars'), 404],
     ['a missing branch', () => apiFetch('/beds/board'), 400],
     ['a bad filter', () => apiFetch('/approvals?type=gifts'), 400],
+    ['overtime, which belongs to attendance', () => apiFetch('/approvals?type=overtime'), 400],
     ['an unknown claim', () => post('/claims/CL-1/actions', { fixKey: 'submit' }), 404],
     ['the wrong fix', () => post('/claims/CL-88412/actions', { fixKey: 'submit' }), 422],
     ['a missing body', () => post('/approvals/bulk-approve'), 400],
@@ -160,7 +161,7 @@ describe('errors and retries', () => {
 
   it('replays the first reply when a POST is retried with the same key', async () => {
     const first = await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-1');
-    expect(first).toMatchObject({ approvedCount: 4 });
+    expect(first).toMatchObject({ approvedCount: 3 });
     expect(await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-1')).toEqual(first);
     expect(await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-2')).toMatchObject({
       approvedCount: 0,

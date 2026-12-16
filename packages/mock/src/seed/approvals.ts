@@ -1,7 +1,6 @@
 import { checkPolicy, type ApprovalFacts } from '@hospimind/domain';
 import type { ApprovalStatus, ApprovalType, Verdict } from '@hospimind/contracts';
 import { rupees } from '../money';
-import { dayMonth } from '../story';
 import type { BranchId } from './branches';
 
 export interface ApprovalState {
@@ -21,9 +20,6 @@ export interface ApprovalState {
   decidedAt: string | null;
 }
 
-/** Text that may mention a date, worked out when the world is created. */
-type DatedText = string | ((openedAt: Date) => string);
-
 interface Draft {
   title: string;
   subtitle: string;
@@ -32,7 +28,7 @@ interface Draft {
   amountPaise?: number;
   verdict?: Verdict;
   scorePct: number;
-  reason: DatedText;
+  reason: string;
   facts: ApprovalFacts;
 }
 
@@ -55,16 +51,6 @@ const DESIGNED: Draft[] = [
     scorePct: 91,
     reason: 'Lowest quote, price 4% under last order',
     facts: { type: 'purchase', amountPaise: rupees(180_000), quotes: 3, priceChangePct: -4 },
-  },
-  {
-    title: 'ICU-1 nurses · 6 people',
-    subtitle: 'Kukatpally',
-    branchId: 'kukatpally',
-    amountPaise: rupees(21_600),
-    verdict: 'approve_then_fix',
-    scorePct: 72,
-    reason: '18 h over cap, 3rd month in a row',
-    facts: { type: 'overtime', hoursOverCap: 18, monthsOverCap: 3, groupWide: false },
   },
   {
     title: 'Cardiac package · 15%',
@@ -103,7 +89,7 @@ type Common = [
   branchId: BranchId,
   rupees: number,
   scorePct: number,
-  reason: DatedText,
+  reason: string,
 ];
 
 const purchase = (row: Common, quotes: number, priceChangePct: number): Draft => {
@@ -117,10 +103,6 @@ const discount = (row: Common, discountPct: number): Draft => ({
 const refund = (row: Common): Draft => ({
   ...common(row),
   facts: { type: 'refund', amountPaise: rupees(row[3]), verified: true },
-});
-const overtime = (row: Common, hoursOverCap = 0): Draft => ({
-  ...common(row),
-  facts: { type: 'overtime', hoursOverCap, monthsOverCap: hoursOverCap > 0 ? 1 : 0, groupWide: false },
 });
 
 function common([title, subtitle, branchId, amount, scorePct, reason]: Common): Omit<Draft, 'facts'> {
@@ -267,63 +249,14 @@ const GENERATED: Draft[] = [
     98,
     'Paid twice, matched with the bank record',
   ]),
-
-  {
-    title: 'Central pharmacy · festival cover',
-    subtitle: 'Pharmacy · all',
-    branchId: null,
-    amountPaise: rupees(15_500),
-    scorePct: 90,
-    reason: 'Within cap, planned in advance',
-    facts: { type: 'overtime', hoursOverCap: 0, monthsOverCap: 0, groupWide: true },
-  },
-  overtime(['ER nurses · 3 people', 'Nizampet', 'nizampet', 9600, 66, '6 h over cap this month'], 6),
-  overtime(['Lab technicians · 2 people', 'Kadapa', 'kadapa', 5400, 68, '4 h over cap this month'], 4),
-  overtime(['Ward boys · 4 people', 'Kondapur', 'kondapur', 6200, 64, '5 h over cap this month'], 5),
-  overtime([
-    'OT nurses · 2 people',
-    'Kukatpally',
-    'kukatpally',
-    7200,
-    94,
-    (openedAt) => `Within cap, late surgery on ${dayMonth(openedAt, -3)}`,
-  ]),
-  overtime(['Radiology technician', 'Kondapur', 'kondapur', 2800, 95, 'Within cap, covered a colleague']),
-  overtime([
-    'Dialysis nurses · 2 people',
-    'Kadapa',
-    'kadapa',
-    5600,
-    92,
-    (openedAt) => `Within cap, extra session on ${dayMonth(openedAt, -2)}`,
-  ]),
-  overtime(['Security · 3 people', 'Proddutur', 'proddutur', 4100, 93, 'Within cap, night cover']),
-  overtime([
-    'Ambulance drivers · 2 people',
-    'Nizampet',
-    'nizampet',
-    3900,
-    91,
-    'Within cap, two long transfers',
-  ]),
-  overtime([
-    'Rehab aides · 2 people',
-    'Sri Sri Prema',
-    'sri-sri-prema',
-    2600,
-    94,
-    'Within cap, weekend sessions',
-  ]),
 ];
 
-export function seedApprovals(openedAt: Date): ApprovalState[] {
-  return [...DESIGNED, ...GENERATED].map(({ facts, amountPaise, verdict, reason, ...rest }, index) => {
+export function seedApprovals(): ApprovalState[] {
+  return [...DESIGNED, ...GENERATED].map(({ facts, amountPaise, verdict, ...rest }, index) => {
     const policy = checkPolicy(facts);
-    const write = (text: DatedText): string => (typeof text === 'string' ? text : text(openedAt));
     return {
       ...rest,
       ...policy,
-      reason: write(reason),
       id: `AP-${2052 - index}`,
       type: facts.type,
       amountPaise: amountPaise ?? null,

@@ -246,7 +246,7 @@ function fields<T extends object>(body: unknown, name: keyof T & string): T {
 function approvalFilters(query: URLSearchParams): ListApprovalsParams {
   const needsOwner = oneOf(query, 'needsOwner', ['true', 'false']);
   return {
-    type: oneOf(query, 'type', ['all', 'discount', 'purchase', 'refund', 'overtime']),
+    type: oneOf(query, 'type', ['all', 'discount', 'purchase', 'refund']),
     status: oneOf(query, 'status', ['pending', 'approved', 'declined', 'all']),
     needsOwner: needsOwner === undefined ? undefined : needsOwner === 'true',
     cursor: optional(query, 'cursor'),

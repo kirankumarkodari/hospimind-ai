@@ -199,16 +199,16 @@ describe('the snapshot', () => {
 
   it('matches approvals (08, 03)', () => {
     const { kpis, counts, owner, passPolicyCount, passPolicyAmountPaise } = getApprovalsSummary(world);
-    expect(counts).toEqual({ all: 29, discount: 6, purchase: 9, refund: 3, overtime: 11 });
-    expect(passPolicyCount).toBe(20);
+    expect(counts).toEqual({ all: 18, discount: 6, purchase: 9, refund: 3 });
+    expect(passPolicyCount).toBe(13);
     expect(passPolicyAmountPaise).toBe(
       sumBy(
         listApprovals(world).items.filter((item) => item.passesPolicy),
         (item) => item.amountPaise ?? 0,
       ),
     );
-    expect(owner).toEqual({ pending: 9, passPolicy: 4, passPolicyAmountPaise: rupees(230_000) });
-    expect(tile(kpis, 'flagged')).toBe('4 | price, pattern or missing quote');
+    expect(owner).toEqual({ pending: 8, passPolicy: 3, passPolicyAmountPaise: rupees(214_500) });
+    expect(tile(kpis, 'flagged')).toBe('3 | price or missing quote');
     expect(tile(kpis, 'decisionTime')).toBe('3 h 20 m | was 2.5 days on paper');
     expect(
       listApprovals(world, { needsOwner: true })
@@ -233,7 +233,7 @@ describe('the snapshot', () => {
     expect(getBriefing(world).items.map((item) => item.summary)).toEqual([
       'Approve ICU transfer to Kondapur',
       '11 claims (₹38 L) at rejection risk',
-      '4 approvals pass policy, one tap',
+      '3 approvals pass policy, one tap',
     ]);
     const { generatedAt, headline } = getBriefing(world);
     expect(generatedAt).toBe('2026-12-08T07:00:00+05:30');
@@ -253,8 +253,6 @@ describe('the snapshot', () => {
     expect(getLikelyDischarges(world, 'kukatpally').items[2]?.blocker).toBe('doctor round 11 AM');
     expect(getDriftRisk(world)[1]?.note).toBe('Complained about a bill delay on 2 Nov.');
     expect(world.visitPlan.eyebrow).toBe('AI visit plan · Ravi · Wednesday');
-    const overtime = listApprovals(world, { type: 'overtime' }).items;
-    expect(overtime.map((item) => item.recommendation.reason)).toContain('Within cap, late surgery on 5 Dec');
   });
 
   it('matches the scripted answers (02)', () => {
@@ -327,7 +325,7 @@ describe('opened at another time', () => {
       getDriftRisk(world),
       world.visitPlan,
       world.bedPlans,
-      listApprovals(world, { limit: 100 }).items.map((item) => [item.subtitle, item.recommendation.reason]),
+      listApprovals(world, { limit: 70 }).items.map((item) => [item.subtitle, item.recommendation.reason]),
       branches.map((id) => [getBedBoard(world, id).kpis, getIcuForecast(world, id)]),
       ['Which ICU fills first?', 'Will revenue reach the target?', 'How many referrals?'].map(answer),
     ]);
@@ -433,30 +431,30 @@ describe('accepting the Nizampet transfer', () => {
 describe('approvals', () => {
   it('approving the owner queue clears only what passes policy in the owner queue', () => {
     expect(bulkApprove(world, { scope: 'owner' })).toEqual({
-      approvedCount: 4,
-      amountPaise: rupees(230_000),
+      approvedCount: 3,
+      amountPaise: rupees(214_500),
     });
     expect(getApprovalsSummary(world)).toMatchObject({
-      counts: { all: 25 },
-      passPolicyCount: 16,
+      counts: { all: 15 },
+      passPolicyCount: 10,
       owner: { pending: 5, passPolicy: 0, passPolicyAmountPaise: 0 },
     });
     expect(getBriefing(world).items[2]?.summary).toBe('5 approvals need your decision');
   });
 
   it('"Approve all that pass" leaves every flagged and unclear request', () => {
-    expect(bulkApprove(world, { scope: 'all' }).approvedCount).toBe(20);
+    expect(bulkApprove(world, { scope: 'all' }).approvedCount).toBe(13);
     const left = listApprovals(world).items;
-    expect(left).toHaveLength(9);
+    expect(left).toHaveLength(5);
     expect(left.some((item) => item.passesPolicy)).toBe(false);
   });
 
   it('pages through everything once, even if an item is decided on the way', () => {
-    const first = listApprovals(world, { limit: 10 });
+    const first = listApprovals(world, { limit: 7 });
     decideApproval(world, first.nextCursor ?? '', { decision: 'approve' });
-    const second = listApprovals(world, { limit: 10, cursor: first.nextCursor ?? '' });
-    const third = listApprovals(world, { limit: 10, cursor: second.nextCursor ?? '' });
-    expect(new Set([...first.items, ...second.items, ...third.items].map((item) => item.id)).size).toBe(29);
+    const second = listApprovals(world, { limit: 7, cursor: first.nextCursor ?? '' });
+    const third = listApprovals(world, { limit: 7, cursor: second.nextCursor ?? '' });
+    expect(new Set([...first.items, ...second.items, ...third.items].map((item) => item.id)).size).toBe(18);
     expect(third.nextCursor).toBeNull();
   });
 });

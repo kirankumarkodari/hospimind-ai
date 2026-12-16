@@ -24,6 +24,7 @@ Owner/developer: **Kiran** (lead full-stack engineer: React/Angular, .NET Web AP
 - **Business logic in `packages/domain`** (formatters, policy rules, permissions). Screens stay thin.
 - **Design tokens from `packages/tokens`** only; no ad-hoc hex colours in components.
 - **Role-ready:** check `can(permission, branch)` from `packages/domain` for actions, even though Phase 0 has only the Group CEO.
+- **The hospital's attendance system is read only.** Show its data and insights, but never add an action that would have to change it (leave, overtime, rosters). Sending a suggestion to a person is fine.
 - **Privacy and copy rules:** fictional people only; no speculative labels about staff (no "burnout or second job risk"); show an "Illustrative data" badge in mock mode; AI outputs always show a score/confidence and a reason, and read as suggestions.
 - English UI. Telugu appears only as sample content (one Ask AI exchange, the briefing audio button). Keep UI strings in one place per app so i18n can be added.
 - Strict TypeScript, no `any`, no disabled lint rules without a comment saying why.

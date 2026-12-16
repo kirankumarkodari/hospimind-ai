@@ -22,7 +22,7 @@ Notes for the screens:
 - Start mocks with `startMockApi()` from `@hospimind/mock/browser`. On mobile, use `createMockFetch` if `msw/native` misbehaves. The browser version works in Chrome (16 Dec). The phone version has not been run yet.
 - The app runs on the real date and time (Kiran, 16 Dec). On mobile, start the mock with `createWorld(systemClock)`, as `browser.ts` does. Open screens refresh every minute.
 - After any mutation or tick, invalidate all queries: one action changes several screens. On web, `queryClient.ts` does this for every mutation.
-- Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan, roster), Open roster, Plan field visits. "See orders" has the action target `comingSoon`.
+- Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan), Plan field visits. "See orders" has the action target `comingSoon`.
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
 
 ## Sessions
@@ -60,12 +60,13 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [x] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
   - Shows the first 7 requests, as in the design. "Show all" opens the rest.
   - The chips filter only the list. "Approve all that pass" always covers every type, because the API has no type filter for it. It asks for confirmation first (Kiran, 16 Dec), with `ConfirmDialog` from `packages/ui-web`.
-  - No leave requests (Kiran, 16 Dec): the hospital handles leave in its own attendance system. The counts are lower than in the design; see `mock-world.md`. Contract v0.6.0 removes the `leave` type.
-  - The briefing counts only the owner's 9 requests, so a decision on any other request does not change it.
+  - No leave or overtime requests (Kiran, 16 Dec): they belong to the hospital's attendance system, which Hospimind reads but cannot update. The counts are lower than in the design; see `mock-world.md`. Contract v0.7.0 has only discounts, purchases and refunds.
+  - The briefing counts only the owner's 8 requests, so a decision on any other request does not change it.
   - The pattern card shows a confidence score, which the design does not have. Contract v0.5.0 adds `Insight.confidencePct`.
   - "Approval rules" jumps to the Rules in force card. There is no screen for editing rules.
 - [ ] 06 Revenue & claims (claim fix actions)
 - [ ] 07 Workforce (send roster fix; show its `confidencePct`, which the design does not have)
+  - Shows attendance data but never changes it. Leave out the design's "Open roster" and roster "Edit" buttons. "Send to nursing head" stays, because it only messages a person.
 - [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)
 - [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
 - [ ] Export board pack / Download MIS → toast "Queued (demo)"
@@ -76,7 +77,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [ ] Tabs: Home, Ask AI, Approvals, Me
 - [ ] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
 - [ ] 02 Ask AI (blocks renderer, suggested chips, mic button)
-- [ ] 03 Owner approvals ("Approve 4", approve / decline; no leave requests)
+- [ ] 03 Owner approvals ("Approve 3", approve / decline; no leave or overtime requests)
 - [ ] Me (profile, sign-out placeholder, "Illustrative data" note)
 - [ ] Local alert notification (Nizampet ICU) deep-linking to the app
 - [ ] Voice input on Ask AI (on-device speech-to-text; test English and Telugu on Android and iOS)

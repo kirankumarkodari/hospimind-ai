@@ -64,7 +64,7 @@ export function createWorld(clock: Clock = fixedClock()): World {
     beds,
     bedPlans: seedBedPlans(beds, openedAt),
     claims: seedClaims(),
-    approvals: seedApprovals(openedAt),
+    approvals: seedApprovals(),
     rosterFixes: seedRosterFixes(),
     visitPlan: seedVisitPlan(openedAt),
     handled: new Set(),

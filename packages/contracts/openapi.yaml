@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.6.0
+  version: 0.7.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -211,6 +211,7 @@ paths:
     post:
       tags: [workforce]
       operationId: sendRosterSuggestion
+      description: Sends the suggestion to the nursing head as a message. It never changes the roster, which is kept in the hospital's own system.
       parameters:
         - { name: suggestionId, in: path, required: true, schema: { type: string } }
         - { $ref: '#/components/parameters/IdempotencyKey' }
@@ -772,15 +773,15 @@ components:
         severity: { $ref: '#/components/schemas/Severity' }
     ApprovalType:
       type: string
-      enum: [discount, purchase, refund, overtime]
-      description: Leave is not here. The hospital handles it in its own attendance system.
+      enum: [discount, purchase, refund]
+      description: No leave or overtime. They belong to the hospital's attendance system, which Hospimind only reads.
     ApprovalTypeFilter:
       type: string
-      enum: [all, discount, purchase, refund, overtime]
+      enum: [all, discount, purchase, refund]
       default: all
     Verdict:
       type: string
-      enum: [approve, approve_then_fix, your_call, hold]
+      enum: [approve, your_call, hold]
     Approval:
       type: object
       required: [id, type, title, subtitle, branchName, recommendation, passesPolicy, needsOwner, status]
@@ -817,13 +818,12 @@ components:
         kpis: { type: array, items: { $ref: '#/components/schemas/Kpi' } }
         counts:
           type: object
-          required: [all, discount, purchase, refund, overtime]
+          required: [all, discount, purchase, refund]
           properties:
             all: { type: integer }
             discount: { type: integer }
             purchase: { type: integer }
             refund: { type: integer }
-            overtime: { type: integer }
         passPolicyCount: { type: integer }
         passPolicyAmountPaise: { $ref: '#/components/schemas/Paise' }
         owner:

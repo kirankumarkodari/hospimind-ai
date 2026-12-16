@@ -101,12 +101,6 @@ describe('checkPolicy', () => {
     ).toBe(true);
   });
 
-  it('flags overtime only when it repeats', () => {
-    const base = { type: 'overtime', hoursOverCap: 18, groupWide: false } as const;
-    expect(checkPolicy({ ...base, monthsOverCap: 1 })).toMatchObject({ passesPolicy: false, flagged: false });
-    expect(checkPolicy({ ...base, monthsOverCap: 3 })).toMatchObject({ passesPolicy: false, flagged: true });
-  });
-
   it('sends refunds above ₹10,000 to the owner', () => {
     expect(checkPolicy({ type: 'refund', amountPaise: 6_500_00, verified: true }).needsOwner).toBe(false);
     expect(checkPolicy({ type: 'refund', amountPaise: 12_500_00, verified: true }).needsOwner).toBe(true);

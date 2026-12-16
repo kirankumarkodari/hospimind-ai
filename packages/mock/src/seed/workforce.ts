@@ -1,6 +1,8 @@
 import type { AttentionItem, RosterSuggestion } from '@hospimind/contracts';
 import type { BranchId } from './branches';
 
+// Attendance data is read from the hospital's own system. Nothing in the app may change it.
+
 /** Morning shift, all branches. Split across branches by bed count. */
 export const ATTENDANCE = [
   { category: 'Doctors', present: 212, rostered: 220 },
@@ -13,7 +15,6 @@ export const ATTENDANCE = [
   { category: 'Admin, laundry, drivers', present: 99, rostered: 126 },
 ];
 export const LATE_TODAY = 38;
-/** Both come from the hospital's attendance system, where leave is asked for and approved. */
 export const ON_LEAVE = 52;
 export const LEAVE_REQUESTS_PENDING = 23;
 
@@ -97,7 +98,7 @@ export const ATTENTION: (AttentionItem & { branchId: BranchId })[] = [
     branchId: 'kadapa',
     name: 'CleanPro Services',
     context: 'Agency, Kadapa',
-    note: 'Sent 11 of 15 at Kadapa. Shortfall ₹40,500 auto-added to their bill.',
+    note: 'Sent 11 of 15 at Kadapa. Shortfall worth ₹40,500. Check it against their bill.',
     severity: 'info',
   },
 ];

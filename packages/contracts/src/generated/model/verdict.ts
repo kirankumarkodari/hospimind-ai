@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.6.0
+ * OpenAPI spec version: 0.7.0
  */
 
 export type Verdict = (typeof Verdict)[keyof typeof Verdict];
@@ -15,7 +15,6 @@ export type Verdict = (typeof Verdict)[keyof typeof Verdict];
 // eslint-disable-next-line @typescript-eslint/no-redeclare
 export const Verdict = {
   approve: 'approve',
-  approve_then_fix: 'approve_then_fix',
   your_call: 'your_call',
   hold: 'hold',
 } as const;

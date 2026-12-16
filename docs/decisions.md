@@ -27,7 +27,7 @@ All designed screens except 10, 11, 12, built as UI with **mock data** (no real 
 - **Web:** 04 Command dashboard, 05 Beds & patient flow, 06 Revenue & claims, 07 Workforce, 08 Approvals centre, 09 Referral CRM
 - Out: 10 OP token, 11 after-care, 12 housekeeping (sidebar shows them as "Coming soon")
 - Persona: Group CEO only; code role-ready. Clickable with live state (approve, accept plan etc. update all screens). Real date and time, with the sample story moving along (changed 16 Dec 2026; it was a fixed snapshot of Tue 8 Dec, 9:12 AM), and small simulated live ticks.
-- Leave requests are not in Hospimind (decided 16 Dec 2026): the hospital handles leave in its own attendance system. Approvals cover discounts, purchases, refunds and overtime.
+- The attendance system is read only (decided 16 Dec 2026): it is a separate system that Hospimind can pull from but not update. So leave and overtime requests are not in Approvals, which covers discounts, purchases and refunds. Screens that only show attendance data stay.
 - Ask AI: scripted answers first; live LLM over mock data as a stretch. Telugu as sample content only.
 - Mobile native features: local alert notifications, voice input on Ask AI. Biometric unlock and real push at pilot.
 - Target: all screens + final architecture by ~22 Dec 2026. Detail in `docs/architecture.md`.
@@ -60,6 +60,7 @@ All designed screens except 10, 11, 12, built as UI with **mock data** (no real 
 - Tight Phase 0 timeline: freeze contracts and tokens early
 
 ## Open questions
+- Which actions may write to the HIS or billing system (accept a bed plan, fix a claim, approve a discount), and how? For attendance the answer is none.
 - Which HIS does SSHH run? Will they share a data export?
 - Is "Hospimind" free to use (domain, trademark, app stores)?
 - Which LLM provider for Ask AI (live stretch), with data kept in India?

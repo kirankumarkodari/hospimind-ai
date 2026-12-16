@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 01 | Owner home (AI briefing, 4 tiles, Ask bar) | Mobile | `docs/screens/01_Owner_App_Home.png` |
 | 02 | Ask Hospimind (chat, English + Telugu sample) | Mobile (+ Ctrl K panel on web) | `docs/screens/02_Owner_App_Ask_AI.png` |
-| 03 | Owner approvals (owner queue, "Approve 4") | Mobile | `docs/screens/03_Owner_App_Approvals.png` |
+| 03 | Owner approvals (owner queue, "Approve 3") | Mobile | `docs/screens/03_Owner_App_Approvals.png` |
 | 04 | Command dashboard | Web | `docs/screens/04_Command_Dashboard.png` |
 | 05 | Beds & patient flow | Web | `docs/screens/05_Beds_Patient_Flow.png` |
 | 06 | Revenue & claims | Web | `docs/screens/06_Revenue_Claims.png` |
@@ -173,7 +173,7 @@ See `packages/contracts/openapi.yaml` (42 paths). Summary:
 ## 5. Risks seen in the screens
 
 1. **Workforce "People to talk to"** labels a named employee with "burnout or second job risk". That is a guess about a person (DPDP, HR, reputational risk). Phase 0 shows factual signals only ("3rd absence this month, all Mondays"). Real version: HR/nursing-head role only.
-2. **Face scan + geo-fence attendance** is biometric and location data. Only consume present/absent from SSHH's attendance system; never store face data.
+2. **Face scan + geo-fence attendance** is biometric and location data. Only consume present/absent from SSHH's attendance system; never store face data. The connection is one way: Hospimind reads from that system and never writes to it, so leave, overtime and roster changes stay there.
 3. **Patient health data on screens** (diagnosis next to bed, "staff parent" on a discount): role-gated in the real system; mock uses fictional people only.
 4. **Unbacked AI claims** ("35 AI models live", "Confidence 91%", "denial rate 7.4% → 4.9%"): show an "Illustrative data" badge in the demo.
 5. **Referral CRM revenue per doctor** can read as tracking referral payments. Keep the framing on relationships; per-referrer revenue owner-only, or drop that column for the pilot.
