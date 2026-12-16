@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.11.0
+ * OpenAPI spec version: 0.12.0
  */
 import type { AskResponseLanguage } from './askResponseLanguage';
 import type { AnswerBlock } from './answerBlock';
@@ -18,6 +18,8 @@ export interface AskResponse {
   question: string;
   language: AskResponseLanguage;
   blocks: AnswerBlock[];
+  /** How sure the AI is. Only for a prediction; left out when the answer is read from live data. */
+  confidencePct?: number;
   followUps: string[];
   source: AskResponseSource;
 }

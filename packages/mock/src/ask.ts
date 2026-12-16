@@ -11,6 +11,7 @@ import {
   formatMonthLong,
   formatPercent,
   formatWeekdayLong,
+  istCalendar,
   percentOf,
 } from '@hospimind/domain';
 import type {
@@ -22,6 +23,7 @@ import type {
 } from '@hospimind/contracts';
 import { MockApiError } from './errors';
 import { sumBy } from './money';
+import { REVENUE } from './seed/revenue';
 import { ON_LEAVE } from './seed/workforce';
 import { getApprovalsSummary } from './selectors/approvals';
 import { getBranchTable, isTransferAccepted } from './selectors/operations';
@@ -55,9 +57,17 @@ const open = (label: string, target: string, primary = true): AnswerBlock => ({
   ],
 });
 
+interface Topic {
+  pattern: RegExp;
+  answer: (world: World) => AnswerBlock[];
+  /** For predictions only. The other answers are counted from live data. */
+  confidencePct?: number;
+}
+
 /** Checked in order, so the narrower topics come first. */
-const TOPICS: { pattern: RegExp; answer: (world: World) => AnswerBlock[] }[] = [
-  { pattern: /\bicu\b|ఐసీయూ/, answer: icuAnswer },
+const TOPICS: Topic[] = [
+  // The same score as the Nizampet ICU alert and transfer plan.
+  { pattern: /\bicu\b|ఐసీయూ/, answer: icuAnswer, confidencePct: 91 },
   { pattern: /\bclaims?\b|unpaid|క్లెయిమ్/, answer: claimsAnswer },
   { pattern: /referr|doctors? who send/, answer: referralsAnswer },
   { pattern: /approv|pending request/, answer: approvalsAnswer },
@@ -75,6 +85,7 @@ export function askAi(world: World, { question }: AskRequest): AskResponse {
     question: asked,
     language: /[ఀ-౿]/.test(asked) ? 'te' : 'en',
     blocks: topic ? topic.answer(world) : [text(FALLBACK_TEXT)],
+    confidencePct: topic?.confidencePct,
     followUps: SUGGESTED_QUESTIONS.filter((item) => item !== asked),
     source: 'scripted',
   };
@@ -150,6 +161,9 @@ function icuAnswer(world: World): AnswerBlock[] {
 
 function revenueAnswer(world: World): AnswerBlock[] {
   const { projected, gap } = projectedMonth(world);
+  const { day, daysInMonth } = istCalendar(world.clock.now());
+  const daysLeft = daysInMonth - day;
+  const range = REVENUE.forecastRangePaise;
   const flagged = flaggedClaims(world);
   const amount = formatLakhCrore(sumBy(flagged, (claim) => claim.amountPaise));
   return [
@@ -161,6 +175,12 @@ function revenueAnswer(world: World): AnswerBlock[] {
         ? ` Fixing ${flagged.length} risky ${flagged.length === 1 ? 'claim' : 'claims'} closes ${amount} of it.`
         : '',
     ),
+    note(
+      daysLeft > 0
+        ? `Why: billing so far plus the usual amount for the ${daysLeft} ${daysLeft === 1 ? 'day' : 'days'} left. Likely between ${formatCrore(projected - range)} and ${formatCrore(projected + range)}.`
+        : 'Why: this is the billing up to today, the last day of the month.',
+    ),
+    open('Open revenue', '/revenue'),
   ];
 }
 

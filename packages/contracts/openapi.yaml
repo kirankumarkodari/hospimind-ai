@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.11.0
+  version: 0.12.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -982,6 +982,7 @@ components:
         question: { type: string }
         language: { type: string, enum: [en, te] }
         blocks: { type: array, items: { $ref: '#/components/schemas/AnswerBlock' } }
+        confidencePct: { type: number, description: How sure the AI is. Only for a prediction; left out when the answer is read from live data. }
         followUps: { type: array, items: { type: string } }
         source: { type: string, enum: [scripted, llm] }
     ExportJob:

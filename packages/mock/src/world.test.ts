@@ -293,6 +293,10 @@ describe('the snapshot', () => {
     ]);
     const telugu = askAi(world, { question: 'ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?' });
     expect(telugu.language).toBe('te');
+    expect(icu.confidencePct).toBe(91);
+    // Its uncertainty is the range, as on the Revenue screen.
+    expect(telugu.confidencePct).toBeUndefined();
+    expect(JSON.stringify(telugu.blocks)).toContain('Likely between ₹18.8 Cr and ₹20.4 Cr.');
     expect(JSON.stringify(telugu.blocks)).toContain('about ₹0.9 Cr short of target.');
     expect(JSON.stringify(telugu.blocks)).toContain('Fixing 11 risky claims closes ₹38 L of it.');
     expect(answer('Who is absent today?')).toContain('83 of 1,326');
