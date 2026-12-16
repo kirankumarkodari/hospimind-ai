@@ -38,10 +38,11 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 | 6 | Workforce |
 | 7 | Referral CRM |
 | 8 | Ask panel on web, export buttons |
+| 8b | Web polish: live numbers, loading on demand, error page, accessibility, empty and failed states |
 | 9 | Mobile setup and Home |
 | 10 | Mobile Ask AI |
 | 11 | Mobile approvals, Me, alert notification |
-| 12 | Polish, deployment, demo script |
+| 12 | Mobile polish, deployment, demo script |
 
 ## 2. Web app (`apps/web`)
 - [x] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
@@ -93,6 +94,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [x] Export board pack / Download MIS → toast "Queued (demo)" (built with Command and Revenue)
 
 ## 3. Mobile app (`apps/mobile`)
+- Orange buttons use dark text (`text-ink-inverse`), as on web (Kiran, 16 Dec). The designs show white, which is too faint on orange.
 - [ ] Expo + Expo Router + NativeWind (tokens → theme) + TanStack Query; MSW via `msw/native` (fallback: `configureApi({ fetchImpl })` mock transport)
 - [ ] `packages/ui-native`: same component names/props as web where possible
 - [ ] Tabs: Home, Ask AI, Approvals, Me
@@ -105,11 +107,15 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [ ] EAS development build profile (`eas.json`)
 
 ## 4. Polish & demo
-- [ ] Live ticks (ER waiting, revenue today, last sync) every 30–60 s
-- [ ] Empty, loading and error states for every query
-- [ ] Accessibility pass (contrast, focus, labels)
-- [ ] Load each web screen only when it is opened (the app is one 790 kB file now, mostly the chart library)
-- [ ] Deploy web to Azure Static Web Apps (mock mode)
+Web is done (16 Dec). Do the same for mobile in session 12.
+- [x] Live ticks (ER waiting, revenue today, last sync) every 45 s. Only in mock mode: with a real backend, the open screen asks again every 60 s.
+- [x] Empty, loading and error states for every query. A test opens every screen with the API down and checks that "Try again" recovers it.
+- [x] Accessibility pass (contrast, focus, labels)
+  - `axe-core` runs in the tests on every screen and the Ask panel. A new screen must be added to that list in `routes.test.tsx`.
+  - The test browser cannot measure colours. After a colour change, check the contrast in real Chrome (for example with Lighthouse).
+- [x] Load each web screen only when it is opened (`React.lazy` in `routes.tsx`). The chart library is now a separate file.
+- [x] A screen that crashes shows "Something went wrong on this page", and the menu still works (`ErrorScreen.tsx`)
+- [ ] Deploy web to Azure Static Web Apps (mock mode). Build it with `VITE_API_MODE=mock`: without it the app stops with a settings error on purpose.
 - [ ] Demo script (`docs/demo-script.md`): morning story across mobile → web
 
 ## Stretch

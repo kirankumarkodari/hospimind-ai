@@ -12,6 +12,8 @@ The apps run on the real date and time. The story below is written for **Tue 8 D
 
 Values below are taken from the designs in `docs/screens/` and checked for consistency. Where the designs disagree, the resolution is noted.
 
+- **Different from the designs on every screen:** text on orange buttons and Critical beds is dark, not white (Kiran, 16 Dec). White on that orange is too faint to read easily.
+
 ## Tenant & user
 - Tenant: `sshh` · "SSHH Group" · 6 branches
 - User: Mohan Rao, Group CEO, initials MR, greeting "Mohan garu", branchScope `["*"]`
