@@ -38,7 +38,8 @@ export const colors = {
   red: { 400: '#F87171' },
   status: {
     occupied: { bg: '#0F3B38', border: '#1E5A55', text: '#CFE9E5' },
-    critical: { bg: '#F97316', border: '#FB923C', text: '#FFFFFF' },
+    /** Dark text, unlike the designs: white on this orange is too hard to read. */
+    critical: { bg: '#F97316', border: '#FB923C', text: '#05221F' },
     dischargeDue: { bg: '#1B2E4D', border: '#3E5F96', text: '#D5E2F7' },
     cleaning: { bg: '#3A3418', border: '#8B7A33', text: '#FCD34D' },
     free: { bg: 'transparent', border: 'rgba(255,255,255,0.28)', text: '#A3C2BD' },

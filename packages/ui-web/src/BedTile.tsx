@@ -4,7 +4,7 @@ import { Sparkle } from 'lucide-react';
 const STATUSES: Record<BedStatus, string> = {
   occupied: 'border-bed-occupied-border bg-bed-occupied-bg text-bed-occupied-text',
   critical:
-    'border-bed-critical-border bg-linear-to-b from-bed-critical-bg to-orange-700 text-bed-critical-text',
+    'border-bed-critical-border bg-linear-to-b from-orange-400 to-bed-critical-bg text-bed-critical-text',
   dischargeDue: 'border-bed-dischargeDue-border bg-bed-dischargeDue-bg text-bed-dischargeDue-text',
   cleaning: 'border-bed-cleaning-border bg-bed-cleaning-bg text-bed-cleaning-text',
   free: 'border-dashed border-bed-free-border bg-bed-free-bg text-bed-free-text',

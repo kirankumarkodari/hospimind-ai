@@ -2,6 +2,7 @@ import { configureApi } from '@hospimind/contracts';
 import { createMockFetch, createWorld, type World } from '@hospimind/mock';
 import { QueryClientProvider } from '@tanstack/react-query';
 import { SNAPSHOT_ISO } from '@hospimind/domain';
+import axe from 'axe-core';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -684,6 +685,48 @@ describe('Approvals centre', () => {
   });
 });
 
+describe('Accessibility', () => {
+  /** The rules of the standard (WCAG 2.1 AA). Colours need a real browser, so they are not checked here. */
+  const problems = async () => {
+    const { violations } = await axe.run(document, {
+      runOnly: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'],
+      // The language is set in index.html, which these tests do not load.
+      rules: { 'color-contrast': { enabled: false }, 'html-has-lang': { enabled: false } },
+    });
+    return violations.flatMap(({ id, nodes }) => nodes.map(({ html }) => `${id}: ${html}`));
+  };
+  const loaded = () =>
+    waitFor(() => expect(screen.queryAllByRole('status', { name: 'Loading' })).toHaveLength(0));
+
+  it.each(['/command', '/beds', '/revenue', '/workforce', '/approvals', '/referrals', '/nowhere'])(
+    'finds no problems on %s',
+    async (path) => {
+      open(path);
+      await screen.findByText('Mohan Rao');
+      await screen.findByRole('heading', { level: 1 });
+      await loaded();
+      expect(await problems()).toEqual([]);
+    },
+    20_000,
+  );
+
+  it('finds no problems in the Ask panel', async () => {
+    open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: /^Ask Hospimind anything/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Who is absent today?' }));
+    await screen.findByText(/rostered staff are not in today/);
+    await loaded();
+    expect(await problems()).toEqual([]);
+  }, 20_000);
+
+  it('names each screen on the browser tab', async () => {
+    open('/workforce');
+    await waitFor(() => expect(document.title).toBe('Workforce · Hospimind AI'));
+    fireEvent.click(screen.getByRole('link', { name: 'Approvals' }));
+    await waitFor(() => expect(document.title).toBe('Approvals centre · Hospimind AI'));
+  });
+});
+
 describe('A screen that crashes', () => {
   it('says so and leaves the menu working', async () => {
     // React writes the crash to the console as well, which is expected here.
@@ -732,6 +775,9 @@ describe('Ask panel', () => {
     });
     fireEvent.click(within(panel).getByRole('button', { name: 'Send' }));
   };
+
+  /** One list item per question. */
+  const turnsIn = (panel: HTMLElement) => panel.querySelectorAll('[role=log] > ol > li');
 
   it('opens and closes with Ctrl K, ready to type', async () => {
     open('/command');
@@ -789,7 +835,7 @@ describe('Ask panel', () => {
     expect(within(panel).getByRole<HTMLInputElement>('textbox').value).toBe('');
     type(panel, 'What is the weather?');
     expect(await within(panel).findByText(/^I can answer questions about beds/)).toBeTruthy();
-    expect(within(panel).getByRole('log').children).toHaveLength(2);
+    expect(turnsIn(panel)).toHaveLength(2);
   });
 
   it('does not send an empty question', async () => {
@@ -797,7 +843,7 @@ describe('Ask panel', () => {
     const panel = await openPanel();
     type(panel, '   ');
     fireEvent.submit(within(panel).getByRole('textbox'));
-    expect(within(panel).getByRole('log').children).toHaveLength(0);
+    expect(turnsIn(panel)).toHaveLength(0);
   });
 
   it('offers a retry when an answer fails, in the same place', async () => {
@@ -814,7 +860,7 @@ describe('Ask panel', () => {
     fireEvent.click(within(panel).getByRole('button', { name: 'Try again' }));
     expect(await within(panel).findByText(/^The top 5 unpaid claims add up to/)).toBeTruthy();
     expect(within(panel).queryByText('Could not get an answer.')).toBeNull();
-    expect(within(panel).getByRole('log').children).toHaveLength(1);
+    expect(turnsIn(panel)).toHaveLength(1);
   });
 
   it('does not reload the screens behind it, because asking changes nothing', async () => {

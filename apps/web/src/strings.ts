@@ -1,6 +1,8 @@
 /** Every fixed piece of text in the web app. Text that describes data comes from the API instead. */
 export const strings = {
   startFailed: 'Hospimind could not start. Please reload the page, or contact support if it happens again.',
+  tabTitle: (screen: string) => `${screen} · Hospimind AI`,
+  skipToContent: 'Skip to content',
   illustrativeData: 'Illustrative data',
   comingSoon: 'Coming soon',
   loading: 'Loading',
