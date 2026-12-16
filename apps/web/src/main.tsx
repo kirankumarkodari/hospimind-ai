@@ -17,12 +17,13 @@ import { strings } from './strings';
 const container = document.getElementById('root');
 if (!container) throw new Error('index.html has no #root element');
 const root = createRoot(container);
+const queryClient = createQueryClient();
 
 try {
-  await connectApi();
+  await connectApi(() => void queryClient.invalidateQueries());
   root.render(
     <StrictMode>
-      <QueryClientProvider client={createQueryClient()}>
+      <QueryClientProvider client={queryClient}>
         <RouterProvider router={createBrowserRouter(routes)} />
       </QueryClientProvider>
     </StrictMode>,
