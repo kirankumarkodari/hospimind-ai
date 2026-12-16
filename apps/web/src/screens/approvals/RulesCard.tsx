@@ -11,6 +11,7 @@ export function RulesCard({ ref }: { ref: Ref<HTMLElement> }) {
   return (
     <Card ref={ref} tabIndex={-1} aria-label={strings.approvals.rules} className="focus:border-teal-400">
       <SectionHeader title={strings.approvals.rules} />
+      {query.data.length === 0 && <p className="mt-3 text-ink-secondary">{strings.approvals.noRules}</p>}
       <ul className="mt-2 flex flex-col gap-1.5">
         {query.data.map(({ id, text }) => (
           <li key={id}>{text}</li>

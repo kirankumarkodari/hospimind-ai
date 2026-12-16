@@ -1,6 +1,6 @@
 import { useGetNotifications, type Notification } from '@hospimind/contracts';
 import { formatTime, parseIso } from '@hospimind/domain';
-import { StatusDot } from '@hospimind/ui-web';
+import { Button, StatusDot } from '@hospimind/ui-web';
 import { Bell } from 'lucide-react';
 import { useId, useRef } from 'react';
 import { Link } from 'react-router';
@@ -11,7 +11,8 @@ import { strings } from '../strings';
  * page and closes it on Escape or a click elsewhere.
  */
 export function Notifications({ className }: { className: string }) {
-  const { data } = useGetNotifications();
+  const query = useGetNotifications();
+  const { data } = query;
   const listId = useId();
   const list = useRef<HTMLDivElement>(null);
   const unread = data?.unreadCount ?? 0;
@@ -34,6 +35,18 @@ export function Notifications({ className }: { className: string }) {
         className="absolute inset-auto top-20 right-8 w-88 rounded-lg border border-line-strong bg-surface-card p-2 text-ink-primary shadow-lg"
       >
         <h2 className="px-3 py-2 font-display text-md font-semibold">{strings.topBar.notifications}</h2>
+        {query.isPending && <p className="px-3 py-2 text-ink-secondary">{strings.loading}</p>}
+        {query.isLoadingError && (
+          <div className="px-3 py-2">
+            <p className="mb-3">{strings.loadFailed}</p>
+            <Button onClick={() => void query.refetch()} disabled={query.isFetching}>
+              {strings.tryAgain}
+            </Button>
+          </div>
+        )}
+        {data?.items.length === 0 && (
+          <p className="px-3 py-2 text-ink-secondary">{strings.topBar.noNotifications}</p>
+        )}
         <ul>
           {data?.items.map((item) => (
             <li key={item.id}>

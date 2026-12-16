@@ -727,6 +727,73 @@ describe('Accessibility', () => {
   });
 });
 
+describe('When there is nothing to show', () => {
+  const SCREENS = ['/command', '/beds', '/revenue', '/workforce', '/approvals', '/referrals'];
+
+  it.each(SCREENS)('offers a retry on %s when the API is down, and recovers', async (path) => {
+    const working = createMockFetch(createWorld());
+    let online = false;
+    open(path, (input, init) => (online ? working(input, init) : Promise.reject(new Error('offline'))));
+    const loaded = () =>
+      waitFor(() => expect(screen.queryAllByRole('status', { name: 'Loading' })).toHaveLength(0));
+    await screen.findByRole('heading', { level: 1 });
+    await loaded();
+    expect(screen.queryByText('Something went wrong on this page')).toBeNull();
+    const alerts = screen.getAllByRole('alert');
+    expect(alerts.length).toBeGreaterThan(0);
+    online = true;
+    for (const alert of alerts) fireEvent.click(within(alert).getByRole('button', { name: 'Try again' }));
+    await waitFor(() => expect(screen.queryAllByRole('alert')).toHaveLength(0));
+    await loaded();
+    expect(screen.queryByText('Something went wrong on this page')).toBeNull();
+  });
+
+  /** One call answers with an empty list; everything else works as usual. */
+  const withEmpty = (path: string, body: unknown): typeof fetch => {
+    const working = createMockFetch(createWorld());
+    return (input, init) =>
+      String(input).includes(path) ? Promise.resolve(Response.json(body)) : working(input, init);
+  };
+
+  it.each([
+    ['/referrals', '/referrals/weekly', [], 'No referrals in the last 8 weeks.'],
+    ['/approvals', '/approvals/rules', [], 'No approval rules are set up yet.'],
+    [
+      '/workforce',
+      '/workforce/staffing-forecast',
+      { branchId: 'kukatpally', branchName: 'Kukatpally', columns: [], rows: [] },
+      'No staffing forecast for this branch right now.',
+    ],
+    [
+      '/workforce',
+      '/workforce/attendance-by-category',
+      { shiftLabel: 'Morning shift', items: [] },
+      'No staff are rostered at this branch for this shift.',
+    ],
+    ['/command', '/notifications', { unreadCount: 0, items: [] }, 'No notifications right now.'],
+  ])('on %s, says so when %s is empty', async (path, call, body, message) => {
+    open(path, withEmpty(call, body));
+    expect(await screen.findByText(message)).toBeTruthy();
+  });
+
+  it('offers a retry in the notifications list', async () => {
+    const working = createMockFetch(createWorld());
+    let online = false;
+    open('/command', (input, init) =>
+      String(input).endsWith('/notifications') && !online
+        ? Promise.reject(new Error('offline'))
+        : working(input, init),
+    );
+    const list = (await screen.findByRole('heading', { name: 'Notifications', hidden: true })).parentElement;
+    const inList = within(list as HTMLElement);
+    const retry = await inList.findByRole('button', { name: 'Try again', hidden: true });
+    online = true;
+    fireEvent.click(retry);
+    expect((await inList.findAllByRole('listitem', { hidden: true })).length).toBeGreaterThan(0);
+    expect(inList.queryByText('Could not load this.')).toBeNull();
+  });
+});
+
 describe('A screen that crashes', () => {
   it('says so and leaves the menu working', async () => {
     // React writes the crash to the console as well, which is expected here.

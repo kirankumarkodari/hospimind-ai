@@ -11,7 +11,11 @@ export function WeeklyReferralsCard({ branch }: { branch: string }) {
   return (
     <Card className={`flex flex-col ${query.isPlaceholderData ? 'opacity-60' : ''}`}>
       <SectionHeader title={strings.weekly.title} aside={strings.weekly.aside} />
-      <WeekBars weeks={query.data} />
+      {query.data.length === 0 ? (
+        <p className="mt-4 text-ink-secondary">{strings.weekly.none}</p>
+      ) : (
+        <WeekBars weeks={query.data} />
+      )}
     </Card>
   );
 }

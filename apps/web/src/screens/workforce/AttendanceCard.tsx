@@ -21,6 +21,7 @@ export function AttendanceCard({ branch, scope }: AttendanceCardProps) {
         title={strings.attendance.title(scope)}
         aside={strings.attendance.aside(shiftLabel.toLowerCase())}
       />
+      {items.length === 0 && <p className="mt-4 text-ink-secondary">{strings.attendance.none}</p>}
       <ul className="mt-4 flex flex-col gap-4">
         {items.map(({ category, present, rostered }) => {
           // Rounded first, so the colour always agrees with the number beside it.

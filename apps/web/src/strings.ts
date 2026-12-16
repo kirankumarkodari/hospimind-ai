@@ -45,6 +45,7 @@ export const strings = {
     live: (time: string) => `Live · ${time}`,
     notifications: 'Notifications',
     unread: (count: number) => `Notifications, ${count} unread`,
+    noNotifications: 'No notifications right now.',
   },
   ask: {
     title: 'Ask Hospimind',
@@ -275,6 +276,7 @@ export const strings = {
     patternDone: 'Done',
     noPatterns: 'No unusual patterns right now.',
     rules: 'Rules in force',
+    noRules: 'No approval rules are set up yet.',
   },
   workforce: {
     title: 'Workforce',
@@ -290,6 +292,7 @@ export const strings = {
     short: (count: string) => `-${count} short`,
     extra: (count: string) => `+${count} extra`,
     ok: 'OK',
+    none: 'No staffing forecast for this branch right now.',
   },
   rosterFix: {
     title: 'AI roster fix',
@@ -304,6 +307,7 @@ export const strings = {
     allBranches: 'all branches',
     aside: (shift: string) => `Present / rostered · ${shift}`,
     count: (present: string, rostered: string) => `${present} / ${rostered}`,
+    none: 'No staff are rostered at this branch for this shift.',
   },
   attention: {
     title: 'People to talk to',
@@ -351,6 +355,7 @@ export const strings = {
   weekly: {
     title: 'Referrals per week · last 8 weeks',
     aside: 'The last bar is the past 7 days',
+    none: 'No referrals in the last 8 weeks.',
   },
   visitPlan: {
     title: 'AI visit plan',

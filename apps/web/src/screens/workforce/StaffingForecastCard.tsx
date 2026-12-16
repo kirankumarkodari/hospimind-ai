@@ -29,9 +29,13 @@ export function StaffingForecastCard({ branch }: { branch: string }) {
         badge={<AiBadge>{strings.staffing.badge}</AiBadge>}
         aside={strings.staffing.aside}
       />
-      <div className="mt-2">
-        <DataTable caption={title} columns={columns} rows={rows} rowKey={({ unit }) => unit} />
-      </div>
+      {rows.length === 0 ? (
+        <p className="mt-4 text-ink-secondary">{strings.staffing.none}</p>
+      ) : (
+        <div className="mt-2">
+          <DataTable caption={title} columns={columns} rows={rows} rowKey={({ unit }) => unit} />
+        </div>
+      )}
     </Card>
   );
 }
