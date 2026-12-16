@@ -27,7 +27,13 @@ import {
   getIcuForecast,
   getLikelyDischarges,
 } from './selectors/operations';
-import { getDriftRisk, getReferralSummary, getTopReferrers, getWeeklyReferrals } from './selectors/referrals';
+import {
+  getDriftRisk,
+  getReferralSummary,
+  getTopReferrers,
+  getVisitPlan,
+  getWeeklyReferrals,
+} from './selectors/referrals';
 import { getPayerSummary, getRevenueProjection, getRevenueSummary } from './selectors/revenue';
 import { getAttendanceByCategory, getStaffingForecast, getWorkforceSummary } from './selectors/workforce';
 import { startTicks, tick } from './ticks';
@@ -238,8 +244,15 @@ describe('the snapshot', () => {
     expect(tile(kpis, 'activeReferrers')).toBe('312 | sent 1+ in 90 days');
     expect(tile(kpis, 'drift')).toBe('21 | no referral expected next month');
     expect((WEEKLY_REFERRALS.at(-1) ?? 0) + REFERRALS_BEFORE_W8).toBe(186);
-    const revenue = getTopReferrers(world).map((item) => item.revenuePaise);
-    expect(revenue).toEqual([...revenue].sort((a, b) => b - a));
+    expect(getTopReferrers(world).map((item) => item.name)).toEqual([
+      'Dr. K. Srinivas',
+      'Lakshmi Diagnostics',
+      'Dr. P. Madhavi',
+      'Sai Nursing Home',
+      'Dr. A. Rahman',
+      'Village health camp',
+    ]);
+    expect(getDriftRisk(world).map((item) => item.riskPct)).toEqual([86, 74, 61]);
   });
 
   it('matches the briefing (01, 04)', () => {
@@ -382,6 +395,25 @@ describe('branch filters', () => {
         expect(row.present).toBeLessThanOrEqual(row.rostered);
       }
     }
+  });
+
+  it('names referrers in every branch, and never more than the branch total', () => {
+    for (const id of ids) {
+      const { kpis } = getReferralSummary(world, id);
+      const top = getTopReferrers(world, id);
+      expect(top.length).toBeGreaterThan(0);
+      expect(sumBy(top, (item) => item.referrals)).toBeLessThanOrEqual(valueOf(kpis, 'referrals'));
+      expect(sumBy(top, (item) => item.admitted)).toBeLessThanOrEqual(valueOf(kpis, 'admitted'));
+      expect(sumBy(top, (item) => item.revenuePaise)).toBeLessThanOrEqual(valueOf(kpis, 'revenue'));
+      const drifting = getDriftRisk(world, id);
+      expect(drifting.length).toBeGreaterThan(0);
+      expect(drifting.length).toBeLessThanOrEqual(valueOf(kpis, 'drift'));
+    }
+  });
+
+  it('shows the visit plan only for the branches on the route', () => {
+    expect(getVisitPlan(world).plan?.stops).toHaveLength(4);
+    expect(ids.filter((id) => getVisitPlan(world, id).plan)).toEqual(['nizampet', 'kukatpally']);
   });
 
   it('splits weekly referrals without losing any', () => {

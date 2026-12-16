@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.10.0
+  version: 0.11.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -323,8 +323,9 @@ paths:
     get:
       tags: [referrals]
       operationId: getVisitPlan
+      parameters: [{ $ref: '#/components/parameters/Branch' }]
       responses:
-        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VisitPlan' } } } }
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/VisitPlanResponse' } } } }
   /referrals/visit-plan/{planId}/send:
     post:
       tags: [referrals]
@@ -906,15 +907,21 @@ components:
         count: { type: integer }
     VisitPlan:
       type: object
-      required: [id, status, eyebrow, title, stops, confidencePct, sendLabel]
+      required: [id, branchIds, status, eyebrow, title, stops, confidencePct, sendLabel]
       properties:
         id: { type: string }
+        branchIds: { type: array, items: { type: string }, description: Branches the visited referrers send to. Sending needs access to all of them. }
         status: { type: string, enum: [ready, sent] }
         eyebrow: { type: string }
         title: { type: string }
         stops: { type: array, items: { type: object, required: [time, text], properties: { time: { type: string }, text: { type: string } } } }
         confidencePct: { type: number, description: How sure the AI is of this plan }
         sendLabel: { type: string }
+    VisitPlanResponse:
+      type: object
+      required: [plan]
+      properties:
+        plan: { allOf: [{ $ref: '#/components/schemas/VisitPlan' }], nullable: true, description: The plan with a stop for this branch. Null when there is none. }
     AskRequest:
       type: object
       required: [question]

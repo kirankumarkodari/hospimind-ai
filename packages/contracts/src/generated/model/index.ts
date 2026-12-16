@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.10.0
+ * OpenAPI spec version: 0.11.0
  */
 
 export * from './action';
@@ -84,6 +84,7 @@ export * from './getRevenueSummaryParams';
 export * from './getRosterSuggestionsParams';
 export * from './getStaffingForecastParams';
 export * from './getTopReferrersParams';
+export * from './getVisitPlanParams';
 export * from './getWeeklyReferralsParams';
 export * from './getWorkforceAttentionParams';
 export * from './getWorkforceSummaryParams';
@@ -132,6 +133,8 @@ export * from './textBlockType';
 export * from './tone';
 export * from './verdict';
 export * from './visitPlan';
+export * from './visitPlanResponse';
+export * from './visitPlanResponsePlan';
 export * from './visitPlanStatus';
 export * from './visitPlanStopsItem';
 export * from './weekCount';

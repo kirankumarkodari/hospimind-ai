@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.10.0
+ * OpenAPI spec version: 0.11.0
  */
 import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
@@ -30,10 +30,12 @@ import type {
   GetDriftRiskParams,
   GetReferralSummaryParams,
   GetTopReferrersParams,
+  GetVisitPlanParams,
   GetWeeklyReferralsParams,
   KpiSet,
   Referrer,
   VisitPlan,
+  VisitPlanResponse,
   WeekCount,
 } from '../../model';
 
@@ -556,34 +558,52 @@ export function useGetWeeklyReferrals<
   return query;
 }
 
-export const getGetVisitPlanUrl = () => {
-  return `/referrals/visit-plan`;
+export const getGetVisitPlanUrl = (params?: GetVisitPlanParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/referrals/visit-plan?${stringifiedParams}`
+    : `/referrals/visit-plan`;
 };
 
-export const getVisitPlan = async (options?: RequestInit): Promise<VisitPlan> => {
-  return apiFetch<VisitPlan>(getGetVisitPlanUrl(), {
+export const getVisitPlan = async (
+  params?: GetVisitPlanParams,
+  options?: RequestInit,
+): Promise<VisitPlanResponse> => {
+  return apiFetch<VisitPlanResponse>(getGetVisitPlanUrl(params), {
     ...options,
     method: 'GET',
   });
 };
 
-export const getGetVisitPlanQueryKey = () => {
-  return [`/referrals/visit-plan`] as const;
+export const getGetVisitPlanQueryKey = (params?: GetVisitPlanParams) => {
+  return [`/referrals/visit-plan`, ...(params ? [params] : [])] as const;
 };
 
 export const getGetVisitPlanQueryOptions = <
   TData = Awaited<ReturnType<typeof getVisitPlan>>,
   TError = ErrorType<unknown>,
->(options?: {
-  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
-  request?: SecondParameter<typeof apiFetch>;
-}) => {
+>(
+  params?: GetVisitPlanParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
   const { query: queryOptions, request: requestOptions } = options ?? {};
 
-  const queryKey = queryOptions?.queryKey ?? getGetVisitPlanQueryKey();
+  const queryKey = queryOptions?.queryKey ?? getGetVisitPlanQueryKey(params);
 
   const queryFn: QueryFunction<Awaited<ReturnType<typeof getVisitPlan>>> = ({ signal }) =>
-    getVisitPlan({ signal, ...requestOptions });
+    getVisitPlan(params, { signal, ...requestOptions });
 
   return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
     Awaited<ReturnType<typeof getVisitPlan>>,
@@ -599,6 +619,7 @@ export function useGetVisitPlan<
   TData = Awaited<ReturnType<typeof getVisitPlan>>,
   TError = ErrorType<unknown>,
 >(
+  params: undefined | GetVisitPlanParams,
   options: {
     query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> &
       Pick<
@@ -617,6 +638,7 @@ export function useGetVisitPlan<
   TData = Awaited<ReturnType<typeof getVisitPlan>>,
   TError = ErrorType<unknown>,
 >(
+  params?: GetVisitPlanParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> &
       Pick<
@@ -635,6 +657,7 @@ export function useGetVisitPlan<
   TData = Awaited<ReturnType<typeof getVisitPlan>>,
   TError = ErrorType<unknown>,
 >(
+  params?: GetVisitPlanParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
@@ -646,13 +669,14 @@ export function useGetVisitPlan<
   TData = Awaited<ReturnType<typeof getVisitPlan>>,
   TError = ErrorType<unknown>,
 >(
+  params?: GetVisitPlanParams,
   options?: {
     query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
     request?: SecondParameter<typeof apiFetch>;
   },
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
-  const queryOptions = getGetVisitPlanQueryOptions(options);
+  const queryOptions = getGetVisitPlanQueryOptions(params, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;

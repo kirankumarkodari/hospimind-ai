@@ -1,15 +1,25 @@
 /** Referral CRM (09). */
 import { addDays, formatDayMonth, percentOf, toIstIso } from '@hospimind/domain';
-import type { DriftRisk, KpiSet, Referrer, WeekCount } from '@hospimind/contracts';
+import type { DriftRisk, KpiSet, Referrer, VisitPlanResponse, WeekCount } from '@hospimind/contracts';
 import { sum, sumBy } from '../money';
 import { splitByWeight } from '../random';
 import type { BranchId } from '../seed/branches';
-import { DRIFT_RISKS, OTHER_REFERRERS, TOP_REFERRERS, WEEKLY_REFERRALS } from '../seed/referrals';
+import {
+  DRIFT_RISKS,
+  LOCAL_DRIFT_RISKS,
+  LOCAL_REFERRERS,
+  OTHER_REFERRERS,
+  TOP_REFERRERS,
+  WEEKLY_REFERRALS,
+} from '../seed/referrals';
 import { branchesFor, type World } from '../world';
 import { billedInLastDays } from './revenue';
 
 /** The referral numbers cover the last 8 days, so they hold on any day of the month. */
 const WINDOW_DAYS = 8;
+/** How many names each list shows, as in the design. */
+const TOP_COUNT = 6;
+const DRIFT_COUNT = 3;
 
 interface Totals {
   referrals: number;
@@ -95,10 +105,14 @@ export function getReferralSummary(world: World, branch?: string): KpiSet {
   };
 }
 
+/** Highest revenue first. */
 export function getTopReferrers(world: World, branch?: string): Referrer[] {
   const ids = new Set(branchesFor(world, branch).map((item) => item.id));
-  return TOP_REFERRERS.filter((item) => ids.has(item.branchId)).map(
-    ({ id, name, type, area, referrals, admitted, revenuePaise, trend }) => ({
+  return [...TOP_REFERRERS, ...LOCAL_REFERRERS]
+    .filter((item) => ids.has(item.branchId))
+    .sort((a, b) => b.revenuePaise - a.revenuePaise)
+    .slice(0, TOP_COUNT)
+    .map(({ id, name, type, area, referrals, admitted, revenuePaise, trend }) => ({
       id,
       name,
       type,
@@ -107,14 +121,17 @@ export function getTopReferrers(world: World, branch?: string): Referrer[] {
       admitted,
       revenuePaise,
       trend,
-    }),
-  );
+    }));
 }
 
+/** Highest risk first. */
 export function getDriftRisk(world: World, branch?: string): DriftRisk[] {
   const ids = new Set(branchesFor(world, branch).map((item) => item.id));
-  return DRIFT_RISKS.filter((item) => ids.has(item.branchId)).map(
-    ({ id, name, area, note, noteDaysAgo, riskPct }) => ({
+  return [...DRIFT_RISKS, ...LOCAL_DRIFT_RISKS]
+    .filter((item) => ids.has(item.branchId))
+    .sort((a, b) => b.riskPct - a.riskPct)
+    .slice(0, DRIFT_COUNT)
+    .map(({ id, name, area, note, noteDaysAgo, riskPct }) => ({
       id,
       name,
       area,
@@ -123,8 +140,14 @@ export function getDriftRisk(world: World, branch?: string): DriftRisk[] {
           ? note
           : `${note} ${formatDayMonth(addDays(world.openedAt, -noteDaysAgo))}.`,
       riskPct,
-    }),
-  );
+    }));
+}
+
+/** The plan, when at least one of its stops is a referrer of this branch. */
+export function getVisitPlan(world: World, branch?: string): VisitPlanResponse {
+  const { visitPlan } = world;
+  const here = branchesFor(world, branch).some((item) => visitPlan.branchIds.includes(item.id));
+  return { plan: here ? visitPlan : null };
 }
 
 export function getWeeklyReferrals(world: World, branch?: string): WeekCount[] {

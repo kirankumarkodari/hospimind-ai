@@ -38,7 +38,13 @@ import {
   getLikelyDischarges,
   getNetworkHealth,
 } from './selectors/operations';
-import { getDriftRisk, getReferralSummary, getTopReferrers, getWeeklyReferrals } from './selectors/referrals';
+import {
+  getDriftRisk,
+  getReferralSummary,
+  getTopReferrers,
+  getVisitPlan,
+  getWeeklyReferrals,
+} from './selectors/referrals';
 import { getPayerSummary, getRevenueProjection, getRevenueSummary } from './selectors/revenue';
 import {
   getAttendanceByCategory,
@@ -176,7 +182,7 @@ export function createHandlers(world: World, { latencyMs = 0 }: HandlerOptions =
     get('/referrals/top', ({ query }) => getTopReferrers(world, optional(query, 'branch'))),
     get('/referrals/drift-risk', ({ query }) => getDriftRisk(world, optional(query, 'branch'))),
     get('/referrals/weekly', ({ query }) => getWeeklyReferrals(world, optional(query, 'branch'))),
-    get('/referrals/visit-plan', () => world.visitPlan),
+    get('/referrals/visit-plan', ({ query }) => getVisitPlan(world, optional(query, 'branch'))),
     post('/referrals/visit-plan/:planId/send', ({ id }) => sendVisitPlan(world, id('planId'))),
 
     post('/ai/ask', async ({ body }) => askAi(world, fields<AskRequest>(await body(), 'question'))),
