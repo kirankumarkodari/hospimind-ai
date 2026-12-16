@@ -49,5 +49,12 @@ pnpm typecheck && pnpm lint && pnpm test
 - Work through `docs/BUILD_PLAN.md` in order; tick items off there as they're done.
 - After each screen: run typecheck, lint and tests; compare against its PNG; fix visible gaps before moving on.
 - Keep commits small, one task per commit, conventional messages (`feat(web): beds board`).
+- **After every code change, explain the implementation in the reply, without being asked.** Kiran wants to understand and control the code, knows React basics and is strong in .NET. Cover:
+  - The path of the data or the click through the code: screen → generated hook → API call → mock handler → rule or selector → back to the screen.
+  - The main files, with links to the lines that matter, and what each one does.
+  - The React, TypeScript or library features used. Explain a new one in a sentence or two, with a .NET comparison where it helps, and a short code snippet where it is clearer than words.
+  - Why it was built this way, and what was decided against, when there was a real choice.
+  - What the tests check, and how Kiran can see the change working.
+  - Match the length to the change: a small fix needs a few lines, a new screen needs the full walk-through.
 - Use plain, simple language in UI copy and docs; Kiran may reuse explanations with non-technical hospital management.
 - If something in the designs looks inconsistent, follow `docs/mock-world.md` and note it there.

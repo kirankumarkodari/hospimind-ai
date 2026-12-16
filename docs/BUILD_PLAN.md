@@ -26,7 +26,7 @@ Notes for the screens:
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
 
 ## Sessions
-One fresh Claude Code session per row, working on the `main` branch. Each ends with a local commit, a plain explanation and Kiran's check, before the next one starts. New to the tools? Read [frontend-guide.md](frontend-guide.md).
+One fresh Claude Code session per row, working on the `main` branch. Each ends with a local commit, a technical walk-through of the code in plain words (what it covers is in `CLAUDE.md`, "Working style") and Kiran's check, before the next one starts. New to the tools? Read [frontend-guide.md](frontend-guide.md).
 
 | Session | Work |
 |---|---|
