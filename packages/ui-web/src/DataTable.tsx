@@ -3,6 +3,8 @@ import type { ReactNode } from 'react';
 export interface Column<Row> {
   header: string;
   cell: (row: Row) => ReactNode;
+  /** This column names the row, for screen readers. Left out everywhere: the first column does. */
+  namesRow?: boolean;
 }
 
 export interface DataTableProps<Row> {
@@ -16,8 +18,12 @@ export interface DataTableProps<Row> {
 /** Columns sit closer together on smaller laptops, so nine of them still fit. */
 const CELL = 'px-2.5 py-2.5 min-[85rem]:px-3.5';
 
-/** The first column names the row. Narrow windows scroll the table sideways instead of squashing it. */
+/** Narrow windows scroll the table sideways instead of squashing it. */
 export function DataTable<Row>({ caption, columns, rows, rowKey }: DataTableProps<Row>) {
+  const nameIndex = Math.max(
+    0,
+    columns.findIndex(({ namesRow }) => namesRow),
+  );
   return (
     <div className="-mx-2.5 overflow-x-auto min-[85rem]:-mx-3.5">
       <table className="w-full text-left whitespace-nowrap">
@@ -35,7 +41,7 @@ export function DataTable<Row>({ caption, columns, rows, rowKey }: DataTableProp
           {rows.map((row) => (
             <tr key={rowKey(row)} className="border-b border-line-subtle last:border-0">
               {columns.map(({ header, cell }, index) =>
-                index === 0 ? (
+                index === nameIndex ? (
                   <th key={header} scope="row" className={`${CELL} font-semibold`}>
                     {cell(row)}
                   </th>

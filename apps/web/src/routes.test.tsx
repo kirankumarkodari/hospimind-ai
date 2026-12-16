@@ -191,6 +191,124 @@ describe('Beds & patient flow', () => {
   });
 });
 
+describe('Approvals centre', () => {
+  const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
+  const rows = () =>
+    within(screen.getByRole('table', { name: 'Requests' }))
+      .getAllByRole('row')
+      .slice(1);
+  /** Goes to the Command dashboard through the menu, so the decisions made so far are kept. */
+  const openBriefing = () => fireEvent.click(screen.getByRole('link', { name: 'Command dashboard' }));
+
+  it('shows the key numbers, the type counts and the first seven requests', async () => {
+    open('/approvals');
+    const text = await tiles();
+    for (const value of ['Waiting52', '14 need the owner', 'Pass policy37', 'Flagged4', '3 h 20 m']) {
+      expect(text).toContain(value);
+    }
+    const filters = screen.getByRole('group', { name: 'Type of request' });
+    expect(
+      within(filters)
+        .getAllByRole('button')
+        .map((chip) => chip.textContent),
+    ).toEqual(['All 52', 'Leave 23', 'Discounts 6', 'Purchases 9', 'Refunds 3', 'Overtime 11']);
+
+    const divya = await screen.findByRole('row', { name: /K\. Divya/ });
+    expect(divya.textContent).toContain('2 days · 14–15 Dec—Approve · 96%Roster covered by J. Kavya');
+    expect(screen.getByRole('row', { name: /Syringe pumps/ }).textContent).toContain('₹1,80,000');
+    expect(rows()).toHaveLength(7);
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(await screen.findByText('Showing 52 of 52')).toBeTruthy();
+    expect(rows()).toHaveLength(52);
+  });
+
+  it('filters by type and keeps the choice in the address', async () => {
+    const router = open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: 'Refunds 3' }));
+    expect(router.state.location.search).toBe('?type=refund');
+    await waitFor(() => expect(rows()).toHaveLength(3));
+    expect(screen.getByRole('button', { name: 'Refunds 3', pressed: true })).toBeTruthy();
+    // The button covers every type, whatever the filter shows.
+    expect(screen.getByRole('button', { name: 'Approve all that pass (37)' })).toBeTruthy();
+  });
+
+  it('approves a request from the owner queue, and the briefing follows', async () => {
+    open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: /^Approve: Syringe pumps/ }));
+    expect(await screen.findByText('Approved: Syringe pumps ×4 · Kadapa ICU')).toBeTruthy();
+    expect(screen.queryByRole('row', { name: /Syringe pumps/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Purchases 8' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve all that pass (36)' })).toBeTruthy();
+    expect(await tiles()).toContain('13 need the owner');
+    openBriefing();
+    expect(await screen.findByText(/^13 waiting\. 8 pass policy/)).toBeTruthy();
+  });
+
+  it('declines a flagged request, and the briefing follows', async () => {
+    open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: /^Decline: Laundry chemicals/ }));
+    expect(await screen.findByText('Declined: Laundry chemicals · quarterly')).toBeTruthy();
+    expect(await tiles()).toContain('Flagged3');
+    openBriefing();
+    expect(await screen.findByText(/^13 waiting\. 9 pass policy/)).toBeTruthy();
+  });
+
+  it('ignores the second half of a double click', async () => {
+    open('/approvals');
+    const button = await screen.findByRole('button', { name: /^Approve: K\. Divya/ });
+    fireEvent.click(button, { detail: 2 });
+    // Any wrong request would be sent before this one, and would be counted too.
+    fireEvent.click(screen.getByRole('button', { name: /^Approve: Knee package/ }), { detail: 1 });
+    expect(await screen.findByText(/^Approved: Knee package/)).toBeTruthy();
+    expect(await tiles()).toContain('Waiting51');
+    expect(screen.getByRole('row', { name: /K\. Divya/ })).toBeTruthy();
+  });
+
+  it('approves everything that passes and leaves the rest for a person', async () => {
+    open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve all that pass (37)' }));
+    expect(await screen.findByText(/^37 requests approved, ₹/)).toBeTruthy();
+    expect(await tiles()).toContain('Waiting15');
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Approve all that pass (0)' });
+    expect(button.disabled).toBe(true);
+    fireEvent.click(screen.getByRole('button', { name: 'Refunds 0' }));
+    expect(await screen.findByText('Nothing is waiting here.')).toBeTruthy();
+    openBriefing();
+    expect(await screen.findByText('5 waiting, each needs your decision.')).toBeTruthy();
+  });
+
+  it('shows how sure the AI is of a pattern, and asks for quotes', async () => {
+    open('/approvals');
+    const card = await around('Pattern spotted', 'section');
+    expect(within(card).getByText('Confidence 89%')).toBeTruthy();
+    fireEvent.click(within(card).getByRole('button', { name: 'Ask for quotes' }));
+    expect(await within(card).findByText('Done')).toBeTruthy();
+    expect(within(card).queryByRole('button', { name: 'Ask for quotes' })).toBeNull();
+  });
+
+  it('jumps to the rules', async () => {
+    open('/approvals');
+    const rules = await screen.findByRole('region', { name: 'Rules in force' });
+    expect(within(rules).getAllByRole('listitem')).toHaveLength(4);
+    fireEvent.click(screen.getByRole('button', { name: 'Approval rules' }));
+    expect(document.activeElement).toBe(rules);
+  });
+
+  it('hides every decision from someone who may not decide', async () => {
+    open(
+      '/approvals',
+      withWorld((world) => {
+        world.me.permissions = ['approvals.view'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(await screen.findByRole('row', { name: /K\. Divya/ })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: 'See orders' })).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^(Approve|Decline)(:| all)/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask for quotes' })).toBeNull();
+  });
+});
+
 describe('Top bar', () => {
   it('moves the clock on when the next minute starts', () => {
     vi.useRealTimers(); // Start again, this time with the timers faked as well as the date.

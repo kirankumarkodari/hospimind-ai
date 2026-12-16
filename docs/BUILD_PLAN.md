@@ -57,7 +57,12 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - Shows every ward of the branch, not only the four in the design, so the beds on screen add up to the total.
   - The plan shows a confidence score, which the design does not have (Kiran, 16 Dec). Contract v0.3.0 adds `BedPlan.confidencePct`.
   - `BranchSelect` and `KpiRow` in `apps/web/src/shell` are shared with Command. Use them for the next screens.
-- [ ] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
+- [x] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
+  - Shows the first 7 requests, as in the design. "Show all" opens the rest.
+  - The chips filter only the list. "Approve all that pass" always covers every type, because the API has no type filter for it.
+  - The briefing counts only the owner's 14 requests, so a decision on any other request does not change it.
+  - The pattern card shows a confidence score, which the design does not have. Contract v0.5.0 adds `Insight.confidencePct`.
+  - "Approval rules" jumps to the Rules in force card. There is no screen for editing rules.
 - [ ] 06 Revenue & claims (claim fix actions)
 - [ ] 07 Workforce (send roster fix; show its `confidencePct`, which the design does not have)
 - [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)

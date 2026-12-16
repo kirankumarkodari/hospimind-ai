@@ -1,4 +1,5 @@
 import { Navigate, type RouteObject } from 'react-router';
+import { ApprovalsScreen } from './screens/approvals/ApprovalsScreen';
 import { BedsScreen } from './screens/beds/BedsScreen';
 import { CommandScreen } from './screens/command/CommandScreen';
 import { MessageScreen } from './screens/MessageScreen';
@@ -17,7 +18,7 @@ export const routes: RouteObject[] = [
       { path: 'beds', element: <BedsScreen /> },
       { path: 'revenue', element: <MessageScreen title={nav.revenue} body={notBuilt} /> },
       { path: 'workforce', element: <MessageScreen title={nav.workforce} body={notBuilt} /> },
-      { path: 'approvals', element: <MessageScreen title={nav.approvals} body={notBuilt} /> },
+      { path: 'approvals', element: <ApprovalsScreen /> },
       { path: 'referrals', element: <MessageScreen title={nav.referrals} body={notBuilt} /> },
       { path: '*', element: <MessageScreen title={notFound.title} body={notFound.body} /> },
     ],
