@@ -101,6 +101,7 @@ When the app starts, it checks `VITE_API_MODE`. With `mock` it starts MSW. With 
 |---|---|
 | A sample number or name | `packages/mock/src/seed`, and [mock-world.md](mock-world.md) |
 | A business rule, such as the 10% discount limit | `packages/domain/src/approvals.ts` |
+| A time in the sample text, such as "full by Wed 2 PM" | `packages/mock/src/story.ts` |
 | How money or dates look | `packages/domain/src/format.ts` and `clock.ts` |
 | Fixed text in the web app, such as a menu name | `apps/web/src/strings.ts` |
 | The menu | `apps/web/src/shell/navItems.ts`, and `routes.tsx` for the page it opens |

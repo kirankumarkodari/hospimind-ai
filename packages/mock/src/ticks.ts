@@ -1,4 +1,4 @@
-/** Small simulated changes that make the demo feel live. The clock itself stays at 9:12 AM. */
+/** Small simulated changes that make the demo feel live. */
 import { randomInt } from './random';
 import { rupees } from './money';
 import type { World } from './world';

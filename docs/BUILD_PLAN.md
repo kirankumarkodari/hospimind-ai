@@ -20,6 +20,7 @@ Tick items as they're done. Definition of done for every screen: matches its PNG
 
 Notes for the screens:
 - Start mocks with `startMockApi()` from `@hospimind/mock/browser`. On mobile, use `createMockFetch` if `msw/native` misbehaves. The browser version works in Chrome (16 Dec). The phone version has not been run yet.
+- The app runs on the real date and time (Kiran, 16 Dec). On mobile, start the mock with `createWorld(systemClock)`, as `browser.ts` does. Open screens refresh every minute.
 - After any mutation or tick, invalidate all queries: one action changes several screens. On web, `queryClient.ts` does this for every mutation.
 - Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan, roster), Open roster, Plan field visits. "See orders" has the action target `comingSoon`.
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.

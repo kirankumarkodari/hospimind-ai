@@ -1,6 +1,7 @@
 import { checkPolicy, type ApprovalFacts } from '@hospimind/domain';
 import type { ApprovalStatus, ApprovalType, Verdict } from '@hospimind/contracts';
 import { rupees } from '../money';
+import { dateRange } from '../story';
 import type { BranchId } from './branches';
 
 export interface ApprovalState {
@@ -20,23 +21,31 @@ export interface ApprovalState {
   decidedAt: string | null;
 }
 
+/** Text that may mention a date, worked out when the world is created. */
+type DatedText = string | ((openedAt: Date) => string);
+
 interface Draft {
   title: string;
-  subtitle: string;
+  subtitle: DatedText;
   /** null = the whole group */
   branchId: BranchId | null;
   amountPaise?: number;
   verdict?: Verdict;
   scorePct: number;
-  reason: string;
+  reason: DatedText;
   facts: ApprovalFacts;
+}
+
+/** "2 days · 14–15 Dec" */
+function leaveDates(inDays: number, days: number): DatedText {
+  return (openedAt) => `${days} ${days === 1 ? 'day' : 'days'} · ${dateRange(openedAt, inDays, days)}`;
 }
 
 /** The rows drawn in the designs, in design order. */
 const DESIGNED: Draft[] = [
   {
     title: 'K. Divya · Staff nurse, Kukatpally',
-    subtitle: '2 days · 14–15 Dec',
+    subtitle: leaveDates(6, 2),
     branchId: 'kukatpally',
     scorePct: 96,
     reason: 'Roster covered by J. Kavya',
@@ -107,7 +116,7 @@ type Common = [
   branchId: BranchId,
   rupees: number,
   scorePct: number,
-  reason: string,
+  reason: DatedText,
 ];
 
 const purchase = (row: Common, quotes: number, priceChangePct: number): Draft => {
@@ -134,13 +143,14 @@ function common([title, subtitle, branchId, amount, scorePct, reason]: Common): 
 const leave = (
   person: string,
   branchId: BranchId,
-  dates: string,
+  inDays: number,
+  days: number,
   coveredBy: string | null,
   scorePct: number,
   seniorStaff = false,
 ): Draft => ({
   title: person,
-  subtitle: dates,
+  subtitle: leaveDates(inDays, days),
   branchId,
   scorePct,
   reason: coveredBy ? `Roster covered by ${coveredBy}` : 'Nobody on the roster to cover yet',
@@ -277,7 +287,7 @@ const GENERATED: Draft[] = [
     'nizampet',
     22_000,
     93,
-    'Surgery moved to January, advance verified',
+    'Surgery moved to next month, advance verified',
   ]),
   refund([
     'Double card payment',
@@ -306,7 +316,7 @@ const GENERATED: Draft[] = [
     'kukatpally',
     7200,
     94,
-    'Within cap, late surgery on 5 Dec',
+    (openedAt) => `Within cap, late surgery on ${dateRange(openedAt, -3)}`,
   ]),
   overtime(['Radiology technician', 'Kondapur', 'kondapur', 2800, 95, 'Within cap, covered a colleague']),
   overtime([
@@ -315,7 +325,7 @@ const GENERATED: Draft[] = [
     'kadapa',
     5600,
     92,
-    'Within cap, extra session on 6 Dec',
+    (openedAt) => `Within cap, extra session on ${dateRange(openedAt, -2)}`,
   ]),
   overtime(['Security · 3 people', 'Proddutur', 'proddutur', 4100, 93, 'Within cap, night cover']),
   overtime([
@@ -336,68 +346,53 @@ const GENERATED: Draft[] = [
   ]),
 
   // Senior staff: goes to the owner
-  leave('Dr. P. Suresh · Branch head, Kadapa', 'kadapa', '3 days · 21–23 Dec', 'Dr. N. Latha', 92, true),
-  leave('Dr. V. Meena · Head of ICU, Nizampet', 'nizampet', '2 days · 18–19 Dec', 'Dr. A. Kiran', 90, true),
-  leave('R. Sujatha · Nursing head, Kukatpally', 'kukatpally', '1 day · 16 Dec', 'M. Prasanna', 95, true),
-  leave(
-    'Dr. T. Harish · Chief surgeon, Kondapur',
-    'kondapur',
-    '4 days · 26–29 Dec',
-    'Dr. S. Bharath',
-    88,
-    true,
-  ),
-  leave(
-    'B. Narendra · Finance head, Sri Sri Prema',
-    'sri-sri-prema',
-    '2 days · 17–18 Dec',
-    'L. Swathi',
-    93,
-    true,
-  ),
+  leave('Dr. P. Suresh · Branch head, Kadapa', 'kadapa', 13, 3, 'Dr. N. Latha', 92, true),
+  leave('Dr. V. Meena · Head of ICU, Nizampet', 'nizampet', 10, 2, 'Dr. A. Kiran', 90, true),
+  leave('R. Sujatha · Nursing head, Kukatpally', 'kukatpally', 8, 1, 'M. Prasanna', 95, true),
+  leave('Dr. T. Harish · Chief surgeon, Kondapur', 'kondapur', 18, 4, 'Dr. S. Bharath', 88, true),
+  leave('B. Narendra · Finance head, Sri Sri Prema', 'sri-sri-prema', 9, 2, 'L. Swathi', 93, true),
 
   // Roster covered
-  leave('M. Swapna · Staff nurse, Nizampet', 'nizampet', '1 day · 12 Dec', 'D. Anusha', 96),
-  leave('G. Rajesh · GDA, Nizampet', 'nizampet', '2 days · 15–16 Dec', 'K. Mahesh', 93),
-  leave('T. Lavanya · Lab technician, Kondapur', 'kondapur', '1 day · 11 Dec', 'P. Naveen', 95),
-  leave('Ch. Srikanth · Pharmacist, Kondapur', 'kondapur', '3 days · 19–21 Dec', 'V. Pavani', 90),
-  leave(
-    'N. Bhavani · Physiotherapist, Sri Sri Prema',
-    'sri-sri-prema',
-    '2 days · 14–15 Dec',
-    'S. Kalyan',
-    94,
-  ),
-  leave('Y. Ravi Teja · Ward boy, Kadapa', 'kadapa', '1 day · 13 Dec', 'B. Ramu', 92),
-  leave('S. Mounika · Staff nurse, Kadapa', 'kadapa', '2 days · 17–18 Dec', 'G. Sirisha', 94),
-  leave('P. Venkatesh · Security, Proddutur', 'proddutur', '1 day · 10 Dec', 'A. Shankar', 97),
-  leave('D. Aruna · Housekeeping, Proddutur', 'proddutur', '2 days · 12–13 Dec', 'R. Padma', 93),
-  leave('K. Harika · Front office, Kukatpally', 'kukatpally', '1 day · 11 Dec', 'N. Sravani', 96),
-  leave('L. Praveen · OT technician, Kukatpally', 'kukatpally', '2 days · 20–21 Dec', 'J. Vamsi', 91),
+  leave('M. Swapna · Staff nurse, Nizampet', 'nizampet', 4, 1, 'D. Anusha', 96),
+  leave('G. Rajesh · GDA, Nizampet', 'nizampet', 7, 2, 'K. Mahesh', 93),
+  leave('T. Lavanya · Lab technician, Kondapur', 'kondapur', 3, 1, 'P. Naveen', 95),
+  leave('Ch. Srikanth · Pharmacist, Kondapur', 'kondapur', 11, 3, 'V. Pavani', 90),
+  leave('N. Bhavani · Physiotherapist, Sri Sri Prema', 'sri-sri-prema', 6, 2, 'S. Kalyan', 94),
+  leave('Y. Ravi Teja · Ward boy, Kadapa', 'kadapa', 5, 1, 'B. Ramu', 92),
+  leave('S. Mounika · Staff nurse, Kadapa', 'kadapa', 9, 2, 'G. Sirisha', 94),
+  leave('P. Venkatesh · Security, Proddutur', 'proddutur', 2, 1, 'A. Shankar', 97),
+  leave('D. Aruna · Housekeeping, Proddutur', 'proddutur', 4, 2, 'R. Padma', 93),
+  leave('K. Harika · Front office, Kukatpally', 'kukatpally', 3, 1, 'N. Sravani', 96),
+  leave('L. Praveen · OT technician, Kukatpally', 'kukatpally', 12, 2, 'J. Vamsi', 91),
 
   // Not covered yet
-  leave('A. Roja · Staff nurse, Kukatpally', 'kukatpally', '3 days · 10–12 Dec', null, 42),
-  leave('M. Yadagiri · GDA, Kukatpally', 'kukatpally', '2 days · 9–10 Dec', null, 44),
-  leave('V. Sandhya · ICU nurse, Nizampet', 'nizampet', '2 days · 9–10 Dec', null, 35),
-  leave('E. Karthik · ER technician, Kadapa', 'kadapa', '1 day · 10 Dec', null, 48),
-  leave('P. Deepika · Staff nurse, Kondapur', 'kondapur', '4 days · 22–25 Dec', null, 46),
-  leave('T. Nagesh · Driver, Proddutur', 'proddutur', '2 days · 14–15 Dec', null, 49),
+  leave('A. Roja · Staff nurse, Kukatpally', 'kukatpally', 2, 3, null, 42),
+  leave('M. Yadagiri · GDA, Kukatpally', 'kukatpally', 1, 2, null, 44),
+  leave('V. Sandhya · ICU nurse, Nizampet', 'nizampet', 1, 2, null, 35),
+  leave('E. Karthik · ER technician, Kadapa', 'kadapa', 2, 1, null, 48),
+  leave('P. Deepika · Staff nurse, Kondapur', 'kondapur', 14, 4, null, 46),
+  leave('T. Nagesh · Driver, Proddutur', 'proddutur', 6, 2, null, 49),
 ];
 
-export function seedApprovals(): ApprovalState[] {
-  return [...DESIGNED, ...GENERATED].map(({ facts, amountPaise, verdict, ...rest }, index) => {
-    const policy = checkPolicy(facts);
-    return {
-      ...rest,
-      ...policy,
-      id: `AP-${2052 - index}`,
-      type: facts.type,
-      amountPaise: amountPaise ?? null,
-      verdict: verdict ?? (policy.passesPolicy ? 'approve' : 'your_call'),
-      status: 'pending',
-      decidedAt: null,
-    };
-  });
+export function seedApprovals(openedAt: Date): ApprovalState[] {
+  return [...DESIGNED, ...GENERATED].map(
+    ({ facts, amountPaise, verdict, subtitle, reason, ...rest }, index) => {
+      const policy = checkPolicy(facts);
+      const write = (text: DatedText): string => (typeof text === 'string' ? text : text(openedAt));
+      return {
+        ...rest,
+        ...policy,
+        subtitle: write(subtitle),
+        reason: write(reason),
+        id: `AP-${2052 - index}`,
+        type: facts.type,
+        amountPaise: amountPaise ?? null,
+        verdict: verdict ?? (policy.passesPolicy ? 'approve' : 'your_call'),
+        status: 'pending',
+        decidedAt: null,
+      };
+    },
+  );
 }
 
 /** Average time from request to decision, last 8 weeks. The last value is this week. */

@@ -58,7 +58,7 @@ export function BedsScreen() {
         <CardFallback query={branches} className="min-h-96" />
       ) : (
         <>
-          {!board.isError && (
+          {(data || !board.isError) && (
             <KpiRow
               kpis={data?.kpis}
               count={5}

@@ -1,7 +1,8 @@
 /** Morning briefing (01, 04) and notifications. */
-import { formatLakhCrore } from '@hospimind/domain';
+import { addHours, formatLakhCrore, formatWeekdayLong, istCalendar, toIstIso } from '@hospimind/domain';
 import type { Briefing, BriefingItem, NotificationList } from '@hospimind/contracts';
 import { sumBy } from '../money';
+import { briefingTime, icuFullAt, icuFullLabel, inHours } from '../story';
 import { countIcu, type World } from '../world';
 import { getApprovalsSummary } from './approvals';
 import { isTransferAccepted } from './operations';
@@ -10,22 +11,31 @@ import { flaggedClaims } from './revenue';
 /** The headline is the text sent at 7:00 AM. The three items follow the live numbers. */
 export function getBriefing(world: World): Briefing {
   return {
-    generatedAt: '2026-12-08T07:00:00+05:30',
-    greeting: `Good morning, ${world.me.greetingName ?? world.me.name}`,
+    generatedAt: toIstIso(briefingTime(world.openedAt)),
+    greeting: `${greeting(world.clock.now())}, ${world.me.greetingName ?? world.me.name}`,
     headline: [
       { text: `Good morning, ${world.me.greetingName ?? world.me.name}. The group is steady at 81%, but ` },
-      { text: 'Nizampet ICU will be full by Wednesday 2 PM', emphasis: 'highlight' },
+      {
+        text: `Nizampet ICU will be full by ${formatWeekdayLong(icuFullAt(world.openedAt))} 2 PM`,
+        emphasis: 'highlight',
+      },
       { text: '. Three things need you today.' },
     ],
     headlineShort: [
       { text: 'Group steady at 81%. ' },
-      { text: 'Nizampet ICU full by Wed 2 PM.', emphasis: 'highlight' },
+      { text: `Nizampet ICU full by ${icuFullLabel(world.openedAt)}.`, emphasis: 'highlight' },
       { text: ' 3 things need you.' },
     ],
     items: [bedsItem(world), moneyItem(world), approvalsItem(world)],
     audio: { language: 'te', languageLabel: 'Telugu', durationSeconds: 48, url: '/audio/briefing-te.mp3' },
     sentOnWhatsApp: true,
   };
+}
+
+function greeting(now: Date): string {
+  const { hour } = istCalendar(now);
+  if (hour < 12) return 'Good morning';
+  return hour < 17 ? 'Good afternoon' : 'Good evening';
 }
 
 function bedsItem(world: World): BriefingItem {
@@ -118,12 +128,13 @@ function approvalsItem(world: World): BriefingItem {
 
 export function getNotifications(world: World): NotificationList {
   const { pending } = getApprovalsSummary(world).owner;
+  const minutesAgo = (minutes: number): string => toIstIso(addHours(world.openedAt, -minutes / 60));
   const items: NotificationList['items'] = [
     {
       id: 'note-nizampet-icu',
       title: 'Nizampet ICU 92% full',
-      body: '2 ER admissions expected by noon. Kondapur has ICU beds free.',
-      createdAt: '2026-12-08T09:05:00+05:30',
+      body: `2 ER admissions expected by ${inHours(world.openedAt, 2.5)}. Kondapur has ICU beds free.`,
+      createdAt: minutesAgo(7),
       read: isTransferAccepted(world),
       link: '/beds?branch=nizampet',
       severity: 'urgent',
@@ -131,8 +142,8 @@ export function getNotifications(world: World): NotificationList {
     {
       id: 'note-kadapa-cath',
       title: 'Kadapa cath lab running 35 min late',
-      body: '2 procedures waiting. On-call doctor in OT till 10:30.',
-      createdAt: '2026-12-08T08:52:00+05:30',
+      body: `2 procedures waiting. On-call doctor in OT till ${inHours(world.openedAt, 1)}.`,
+      createdAt: minutesAgo(20),
       read: world.handled.has('alert-kadapa-cath'),
       link: '/command',
       severity: 'urgent',
@@ -141,7 +152,7 @@ export function getNotifications(world: World): NotificationList {
       id: 'note-approvals',
       title: pending > 0 ? `${needs(pending)} you` : 'No approvals waiting',
       body: 'Each one is already checked against your rules.',
-      createdAt: '2026-12-08T07:00:00+05:30',
+      createdAt: toIstIso(briefingTime(world.openedAt)),
       read: true,
       link: '/approvals',
       severity: 'info',

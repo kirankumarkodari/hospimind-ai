@@ -1,12 +1,15 @@
 /** Referral CRM (09). */
-import { percentOf, toIstIso } from '@hospimind/domain';
+import { addDays, formatDayMonth, percentOf, toIstIso } from '@hospimind/domain';
 import type { DriftRisk, KpiSet, Referrer, WeekCount } from '@hospimind/contracts';
 import { sum, sumBy } from '../money';
 import { splitByWeight } from '../random';
 import type { BranchId } from '../seed/branches';
 import { DRIFT_RISKS, OTHER_REFERRERS, TOP_REFERRERS, WEEKLY_REFERRALS } from '../seed/referrals';
 import { branchesFor, type World } from '../world';
-import { billedThisMonth } from './revenue';
+import { billedInLastDays } from './revenue';
+
+/** The referral numbers cover the last 8 days, so they hold on any day of the month. */
+const WINDOW_DAYS = 8;
 
 interface Totals {
   referrals: number;
@@ -33,9 +36,10 @@ function totalsFor(branchIds: readonly BranchId[]): Totals {
 export function getReferralSummary(world: World, branch?: string): KpiSet {
   const branches = branchesFor(world, branch);
   const totals = totalsFor(branches.map((item) => item.id));
-  // Month billing is only kept for the group, so a branch gets its share of today's billing.
+  // Past billing is only kept for the group, so a branch gets its share of today's billing.
   const today = sumBy(world.branches, (item) => item.revenueTodayPaise);
-  const billed = (billedThisMonth(world) * sumBy(branches, (item) => item.revenueTodayPaise)) / today;
+  const billed =
+    (billedInLastDays(world, WINDOW_DAYS) * sumBy(branches, (item) => item.revenueTodayPaise)) / today;
   return {
     asOf: toIstIso(world.clock.now()),
     scopeLabel: branches.length === world.branches.length ? 'All branches' : (branches[0]?.name ?? ''),
@@ -45,7 +49,7 @@ export function getReferralSummary(world: World, branch?: string): KpiSet {
         label: 'Referrals',
         value: totals.referrals,
         unit: 'count',
-        caption: 'this month',
+        caption: `last ${WINDOW_DAYS} days`,
         trend: WEEKLY_REFERRALS,
         tone: 'default',
         ai: false,
@@ -109,13 +113,18 @@ export function getTopReferrers(world: World, branch?: string): Referrer[] {
 
 export function getDriftRisk(world: World, branch?: string): DriftRisk[] {
   const ids = new Set(branchesFor(world, branch).map((item) => item.id));
-  return DRIFT_RISKS.filter((item) => ids.has(item.branchId)).map(({ id, name, area, note, riskPct }) => ({
-    id,
-    name,
-    area,
-    note,
-    riskPct,
-  }));
+  return DRIFT_RISKS.filter((item) => ids.has(item.branchId)).map(
+    ({ id, name, area, note, noteDaysAgo, riskPct }) => ({
+      id,
+      name,
+      area,
+      note:
+        noteDaysAgo === undefined
+          ? note
+          : `${note} ${formatDayMonth(addDays(world.openedAt, -noteDaysAgo))}.`,
+      riskPct,
+    }),
+  );
 }
 
 export function getWeeklyReferrals(world: World, branch?: string): WeekCount[] {

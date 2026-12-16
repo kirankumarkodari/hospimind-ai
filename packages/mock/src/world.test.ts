@@ -1,12 +1,20 @@
 /** Cross-screen totals from docs/mock-world.md, before and after the user acts. */
-import { formatKpi, formatLakhCrore, SNAPSHOT_ISO } from '@hospimind/domain';
+import {
+  fixedClock,
+  formatKpi,
+  formatLakhCrore,
+  formatWeekdayLong,
+  istCalendar,
+  SNAPSHOT_ISO,
+  toIstDate,
+} from '@hospimind/domain';
 import type { Kpi } from '@hospimind/contracts';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { askAi } from './ask';
 import { rupees, sumBy } from './money';
 import { acceptBedPlan, applyClaimAction, bulkApprove, decideApproval, runAlertAction } from './mutations';
 import { createRandom, splitByWeight } from './random';
-import { REFERRALS_ON_1_DEC, WEEKLY_REFERRALS } from './seed/referrals';
+import { REFERRALS_BEFORE_W8, WEEKLY_REFERRALS } from './seed/referrals';
 import { PAYERS } from './seed/revenue';
 import { getApprovalsSummary, listApprovals } from './selectors/approvals';
 import { getBriefing, getNotifications } from './selectors/home';
@@ -19,7 +27,7 @@ import {
   getIcuForecast,
   getLikelyDischarges,
 } from './selectors/operations';
-import { getReferralSummary, getTopReferrers, getWeeklyReferrals } from './selectors/referrals';
+import { getDriftRisk, getReferralSummary, getTopReferrers, getWeeklyReferrals } from './selectors/referrals';
 import { getPayerSummary, getRevenueProjection, getRevenueSummary } from './selectors/revenue';
 import { getAttendanceByCategory, getStaffingForecast, getWorkforceSummary } from './selectors/workforce';
 import { startTicks, tick } from './ticks';
@@ -205,12 +213,12 @@ describe('the snapshot', () => {
 
   it('matches referrals (09)', () => {
     const { kpis } = getReferralSummary(world);
-    expect(tile(kpis, 'referrals')).toBe('186 | this month');
+    expect(tile(kpis, 'referrals')).toBe('186 | last 8 days');
     expect(tile(kpis, 'admitted')).toBe('64 | 34% conversion');
     expect(tile(kpis, 'revenue')).toBe('₹1.42 Cr | 29% of billing');
     expect(tile(kpis, 'activeReferrers')).toBe('312 | sent 1+ in 90 days');
     expect(tile(kpis, 'drift')).toBe('21 | no referral expected next month');
-    expect((WEEKLY_REFERRALS.at(-1) ?? 0) + REFERRALS_ON_1_DEC).toBe(186);
+    expect((WEEKLY_REFERRALS.at(-1) ?? 0) + REFERRALS_BEFORE_W8).toBe(186);
     const revenue = getTopReferrers(world).map((item) => item.revenuePaise);
     expect(revenue).toEqual([...revenue].sort((a, b) => b - a));
   });
@@ -220,6 +228,31 @@ describe('the snapshot', () => {
       'Approve ICU transfer to Kondapur',
       '11 claims (₹38 L) at rejection risk',
       '9 approvals pass policy, one tap',
+    ]);
+    const { generatedAt, headline } = getBriefing(world);
+    expect(generatedAt).toBe('2026-12-08T07:00:00+05:30');
+    expect(headline[1]?.text).toBe('Nizampet ICU will be full by Wednesday 2 PM');
+    expect(getNotifications(world).items.map((item) => item.createdAt.slice(11, 16))).toEqual([
+      '09:05',
+      '08:52',
+      '07:00',
+    ]);
+  });
+
+  it('tells the story with the times in the designs', () => {
+    expect(getAlerts(world).items[0]?.why).toContain('from ER by noon');
+    expect(getAlerts(world).items[1]?.why).toContain('in OT till 10:30 AM');
+    expect(getIcuForecast(world, 'kukatpally').note).toContain('tight from about 8 PM');
+    expect(getIcuForecast(world, 'kadapa').note).toContain('fill on Thursday');
+    expect(getLikelyDischarges(world, 'kukatpally').items[2]?.blocker).toBe('doctor round 11 AM');
+    expect(getDriftRisk(world)[1]?.note).toBe('Complained about a bill delay on 2 Nov.');
+    expect(world.visitPlan.eyebrow).toBe('AI visit plan · Ravi · Wednesday');
+    const leave = listApprovals(world, { type: 'leave' }).items.map((item) => item.subtitle);
+    expect(leave.slice(0, 4)).toEqual([
+      '2 days · 14–15 Dec',
+      '3 days · 21–23 Dec',
+      '2 days · 18–19 Dec',
+      '1 day · 16 Dec',
     ]);
   });
 
@@ -239,6 +272,69 @@ describe('the snapshot', () => {
     expect(JSON.stringify(telugu.blocks)).toContain('Fixing 11 risky claims closes ₹38 L of it.');
     expect(answer('Who is absent today?')).toContain('83 of 1,326');
     expect(answer('What is the weather?')).toContain('I can answer questions about');
+  });
+});
+
+describe('opened at another time', () => {
+  it.each([
+    '2026-12-16T16:20:00+05:30',
+    '2026-12-31T23:50:00+05:30',
+    '2027-01-01T00:10:00+05:30',
+    '2027-04-30T06:30:00+05:30',
+    '2028-02-28T13:59:00+05:30',
+  ])('%s: the forecasts and the text follow the clock', (iso) => {
+    const clock = fixedClock(iso);
+    world = createWorld(clock);
+    const now = clock.now();
+
+    const forecast = getBedForecast(world);
+    expect(forecast.points[0]?.date).toBe(toIstDate(now));
+    const peakDay = formatWeekdayLong(world.branches[0]?.icu?.fullAt ?? now);
+    expect(forecast.points.find((point) => point.isPeak)?.label).toBe(peakDay.slice(0, 3));
+    expect(getBriefing(world).headline[1]?.text).toContain(peakDay);
+    expect(Date.parse(getBriefing(world).generatedAt)).toBeLessThanOrEqual(now.getTime());
+
+    const { day, daysInMonth } = istCalendar(now);
+    const projection = getRevenueProjection(world);
+    expect(projection.points).toHaveLength(daysInMonth);
+    expect(projection.points[0]?.label).toMatch(/^1 /);
+    expect(projection.points.filter((point) => point.actualPaise !== null)).toHaveLength(day);
+    expect(projection.points.at(-1)?.forecastPaise).toBe(projection.projectedPaise);
+    expect(projection.note).toContain('short of target');
+    expect(tile(getReferralSummary(world).kpis, 'revenue')).toBe('₹1.42 Cr | 29% of billing');
+  });
+
+  it('shows the ICU full in the chart once the window reaches tomorrow 2 PM', () => {
+    world = createWorld(fixedClock('2026-12-16T16:20:00+05:30'));
+    const occupied = (): number[] => getIcuForecast(world, 'nizampet').points.map((point) => point.occupied);
+    expect(occupied()).toEqual([11, 11, 11, 11, 11, 11, 12]);
+    acceptBedPlan(world, 'plan-nizampet-transfer');
+    expect(occupied()).toEqual([9, 9, 9, 9, 9, 9, 10]);
+  });
+
+  it('leaves no date from the designs behind', () => {
+    // A Saturday in March: any Dec, Nov, Tue, Wed or Thu left in the text was typed in by hand.
+    world = createWorld(fixedClock('2027-03-20T12:40:00+05:30'));
+    const branches = world.branches.map((branch) => branch.id);
+    const everything = JSON.stringify([
+      getBriefing(world),
+      getNotifications(world),
+      getAlerts(world),
+      getBranchTable(world),
+      getRevenueSummary(world),
+      getRevenueProjection(world),
+      getDriftRisk(world),
+      world.visitPlan,
+      world.bedPlans,
+      listApprovals(world, { limit: 100 }).items.map((item) => [item.subtitle, item.recommendation.reason]),
+      branches.map((id) => [getBedBoard(world, id).kpis, getIcuForecast(world, id)]),
+      ['Which ICU fills first?', 'Will revenue reach the target?', 'How many referrals?'].map(answer),
+    ]);
+    expect(everything).not.toMatch(
+      /\b(Dec|Nov|December|November|Tue|Wed|Thu|Tuesday|Wednesday|Thursday)\b|2026/,
+    );
+    expect(everything).toContain('Nizampet ICU will be full by Sunday 2 PM');
+    expect(everything).toContain('vs February');
   });
 });
 

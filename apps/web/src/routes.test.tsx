@@ -1,9 +1,10 @@
 import { configureApi } from '@hospimind/contracts';
 import { createMockFetch, createWorld, type World } from '@hospimind/mock';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { SNAPSHOT_ISO } from '@hospimind/domain';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from './queryClient';
 import { routes } from './routes';
 
@@ -32,7 +33,12 @@ async function around(text: string, selector: string): Promise<HTMLElement> {
   return found;
 }
 
-afterEach(cleanup);
+// The time in the designs. Only the date is faked, so the API calls still run normally.
+beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(SNAPSHOT_ISO) }));
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe('Command dashboard', () => {
   it('opens first and shows the six key numbers from the mock world', async () => {
@@ -186,7 +192,16 @@ describe('Beds & patient flow', () => {
 });
 
 describe('Top bar', () => {
-  it('shows the frozen demo time and the unread count', async () => {
+  it('moves the clock on when the next minute starts', () => {
+    vi.useRealTimers(); // Start again, this time with the timers faked as well as the date.
+    vi.useFakeTimers({ now: new Date('2026-12-16T16:20:45+05:30') });
+    open('/command');
+    expect(screen.getByText('Live · Wed 16 Dec, 4:20 PM')).toBeTruthy();
+    act(() => void vi.advanceTimersByTime(15_000));
+    expect(screen.getByText('Live · Wed 16 Dec, 4:21 PM')).toBeTruthy();
+  });
+
+  it('shows the time and the unread count', async () => {
     open('/command');
     expect(screen.getByText('Live · Tue 8 Dec, 9:12 AM')).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Notifications, 2 unread' })).toBeTruthy();

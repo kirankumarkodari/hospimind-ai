@@ -1,6 +1,7 @@
 /** Command dashboard (04) and Beds & patient flow (05). */
 import {
   addDays,
+  addHours,
   DISCHARGE_LIKELY_PCT,
   DISCHARGE_VERY_LIKELY_PCT,
   formatLakhCrore,
@@ -30,6 +31,7 @@ import type {
 import { sumBy } from '../money';
 import type { BedState } from '../seed/beds';
 import { BED_FORECAST, type BranchState } from '../seed/branches';
+import { inHours, nextDeadline } from '../story';
 import { bedsOf, branchesFor, countBeds, countIcu, findBranch, TRANSFER_PLAN_ID, type World } from '../world';
 import { attendanceFor } from './workforce';
 
@@ -231,7 +233,7 @@ export function allAlerts(world: World): Alert[] {
       branchId: 'nizampet',
       title: `Nizampet ICU ${Math.round(icuPct)}% full`,
       why: icuTight
-        ? '2 admissions expected from ER by noon, only 1 discharge likely today.'
+        ? `2 admissions expected from ER by ${inHours(world.openedAt, 2.5)}, only 1 discharge likely today.`
         : '2 stable patients are moving to Kondapur. Their beds are being cleaned.',
       confidenceLabel: '91%',
       severity: icuTight ? 'urgent' : 'info',
@@ -244,7 +246,7 @@ export function allAlerts(world: World): Alert[] {
       id: 'alert-kadapa-cath',
       branchId: 'kadapa',
       title: 'Kadapa cath lab delay 35 min',
-      why: '2 procedures waiting, on-call doctor in OT till 10:30.',
+      why: `2 procedures waiting, on-call doctor in OT till ${inHours(world.openedAt, 1)}.`,
       confidenceLabel: '87%',
       severity: 'urgent',
       status: status('alert-kadapa-cath'),
@@ -315,7 +317,7 @@ export function getBedBoard(world: World, branchId: string): BedBoard {
       label: 'Discharges today',
       value: beds.filter(goesHomeToday).length,
       unit: 'count',
-      caption: `${beds.filter(veryLikelyHome).length} very likely before 2 PM`,
+      caption: `${beds.filter(veryLikelyHome).length} very likely before ${nextDeadline(world.clock.now())}`,
       tone: 'default',
       ai: true,
     },
@@ -385,8 +387,15 @@ export function getIcuForecast(world: World, branchId: string, hours = 24): IcuF
 
   // Beds gained or lost since the forecast was made shift every later point too.
   const change = icu.occupied - (branch.icu.next24h[0] ?? icu.occupied);
-  const points = branch.icu.next24h
+  const now = world.clock.now();
+  const { next24h, fullAt } = branch.icu;
+  const points = next24h
     .map((expected, index) => ({ hour: index * 4, expected }))
+    // From `fullAt` every bed is in use, so the chart agrees with "full by Wed 2 PM" at any time of day.
+    .map(({ hour, expected }) => ({
+      hour,
+      expected: fullAt && hour > 0 && addHours(now, hour) >= fullAt ? icu.total : expected,
+    }))
     .filter(({ hour }) => hour <= hours)
     .map(({ hour, expected }) => ({
       label: hour === 0 ? 'Now' : `+${hour}h`,

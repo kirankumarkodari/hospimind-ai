@@ -8,6 +8,7 @@ import { seedBranches, type BranchId, type BranchState } from './seed/branches';
 import { seedVisitPlan } from './seed/referrals';
 import { seedClaims } from './seed/revenue';
 import { seedRosterFixes, type RosterFixState } from './seed/workforce';
+import { icuFullLabel, inHours } from './story';
 
 export interface BedPlanState extends BedPlan {
   branchId: BranchId;
@@ -20,6 +21,8 @@ export interface BedPlanState extends BedPlan {
 /** Everything the mock API can change. Fixed facts stay in `seed/`. */
 export interface World {
   clock: Clock;
+  /** The sample story is told from this moment. See story.ts. */
+  openedAt: Date;
   /** Drives the live ticks only. */
   random: Random;
   me: Me;
@@ -38,9 +41,11 @@ export interface World {
 }
 
 export function createWorld(clock: Clock = fixedClock()): World {
-  const { units, beds } = seedBeds();
+  const openedAt = clock.now();
+  const { units, beds } = seedBeds(openedAt);
   return {
     clock,
+    openedAt,
     random: createRandom(912),
     me: {
       userId: 'u-mohan',
@@ -54,14 +59,14 @@ export function createWorld(clock: Clock = fixedClock()): World {
       branchScope: ['*'],
       permissions: [...PERMISSIONS],
     },
-    branches: seedBranches(),
+    branches: seedBranches(openedAt),
     units,
     beds,
-    bedPlans: seedBedPlans(beds),
+    bedPlans: seedBedPlans(beds, openedAt),
     claims: seedClaims(),
-    approvals: seedApprovals(),
+    approvals: seedApprovals(openedAt),
     rosterFixes: seedRosterFixes(),
-    visitPlan: seedVisitPlan(),
+    visitPlan: seedVisitPlan(openedAt),
     handled: new Set(),
     lastSyncMinutesAgo: 2,
     exportCount: 0,
@@ -70,7 +75,7 @@ export function createWorld(clock: Clock = fixedClock()): World {
 
 export const TRANSFER_PLAN_ID = 'plan-nizampet-transfer';
 
-function seedBedPlans(beds: BedState[]): BedPlanState[] {
+function seedBedPlans(beds: BedState[], openedAt: Date): BedPlanState[] {
   const icu = (branchId: BranchId, status: BedStatus): BedState[] =>
     beds
       .filter((bed) => bed.branchId === branchId && bed.unitId === 'icu-1' && bed.status === status)
@@ -87,7 +92,7 @@ function seedBedPlans(beds: BedState[]): BedPlanState[] {
       steps: [
         { order: 1, text: 'ER patient (waiting 42 min)', target: 'IC-11' },
         { order: 2, text: 'IC-07, stable 48 h', target: 'step-down 3B-13' },
-        { order: 3, text: 'Knee replacement at 11:00', target: '2A-09' },
+        { order: 3, text: `Knee replacement at ${inHours(openedAt, 1.5)}`, target: '2A-09' },
       ],
       why: 'IC-07 vitals stable for 2 days, doctor note says "shift to ward". Keeps 1 ICU bed spare for the evening.',
       confidencePct: 88,
@@ -103,7 +108,7 @@ function seedBedPlans(beds: BedState[]): BedPlanState[] {
       id: TRANSFER_PLAN_ID,
       branchId: 'nizampet',
       status: 'suggested',
-      title: 'Nizampet ICU will be full by Wed 2 PM. Move 2 stable patients to Kondapur.',
+      title: `Nizampet ICU will be full by ${icuFullLabel(openedAt)}. Move 2 stable patients to Kondapur.`,
       steps: leaving.map((bed, index) => ({
         order: index + 1,
         text: `${bed.label}, stable 48 h`,

@@ -1,5 +1,7 @@
 import type { RiskLevel } from '@hospimind/contracts';
+import { addDays, formatWeekdayLong } from '@hospimind/domain';
 import { lakh } from '../money';
+import { icuFullAt, icuFullLabel, inHours } from '../story';
 
 export const BRANCH_IDS = [
   'nizampet',
@@ -17,8 +19,10 @@ export interface IcuOutlook {
   note: string;
   /** Extra ICU beds needed in the next 24 hours. */
   demand24h: number;
-  /** Expected beds in use on Wed 2 PM (can be a fraction, as it is an average). */
-  wed2pm: number;
+  /** Expected beds in use tomorrow at 2 PM (can be a fraction, as it is an average). */
+  tomorrow2pm: number;
+  /** Every bed is expected to be in use from this time. */
+  fullAt?: Date;
 }
 
 /** Facts about a branch. Bed counts live on the beds themselves. */
@@ -39,7 +43,7 @@ export interface BranchState {
   icu: IcuOutlook | null;
 }
 
-export function seedBranches(): BranchState[] {
+export function seedBranches(openedAt: Date): BranchState[] {
   return [
     {
       id: 'nizampet',
@@ -52,13 +56,14 @@ export function seedBranches(): BranchState[] {
       revenueTargetPaise: lakh(15.6),
       claimsOver30DaysPaise: lakh(46),
       risk: 'high',
-      mainReason: 'ICU fills by Wed 2 PM',
+      mainReason: `ICU fills by ${icuFullLabel(openedAt)}`,
       bedTurnaroundMinutes: 44,
       icu: {
         next24h: [11, 11, 11, 11, 11, 11, 11],
-        note: 'Last ICU bed goes by Wed 2 PM.',
+        note: `Last ICU bed goes by ${icuFullLabel(openedAt)}.`,
         demand24h: 2,
-        wed2pm: 12,
+        tomorrow2pm: 12,
+        fullAt: icuFullAt(openedAt),
       },
     },
     {
@@ -76,9 +81,9 @@ export function seedBranches(): BranchState[] {
       bedTurnaroundMinutes: 38,
       icu: {
         next24h: [10, 10, 10, 11, 11, 11, 11],
-        note: 'ICU tight from about 8 PM.',
+        note: `ICU tight from about ${inHours(openedAt, 10.5)}.`,
         demand24h: 3,
-        wed2pm: 11,
+        tomorrow2pm: 11,
       },
     },
     {
@@ -94,7 +99,7 @@ export function seedBranches(): BranchState[] {
       risk: 'low',
       mainReason: 'Can take 4 ICU transfers',
       bedTurnaroundMinutes: 41,
-      icu: { next24h: [6, 6, 7, 6, 6, 6, 6], note: 'ICU has room all day.', demand24h: 1, wed2pm: 6 },
+      icu: { next24h: [6, 6, 7, 6, 6, 6, 6], note: 'ICU has room all day.', demand24h: 1, tomorrow2pm: 6 },
     },
     {
       id: 'sri-sri-prema',
@@ -126,9 +131,9 @@ export function seedBranches(): BranchState[] {
       bedTurnaroundMinutes: 47,
       icu: {
         next24h: [7, 7, 7, 7, 7, 7, 7],
-        note: 'One ICU bed left. Likely to fill on Thursday.',
+        note: `One ICU bed left. Likely to fill on ${formatWeekdayLong(addDays(openedAt, 2))}.`,
         demand24h: 1,
-        wed2pm: 7.68,
+        tomorrow2pm: 7.68,
       },
     },
     {
@@ -144,7 +149,7 @@ export function seedBranches(): BranchState[] {
       risk: 'low',
       mainReason: 'Normal',
       bedTurnaroundMinutes: 43,
-      icu: { next24h: [6, 6, 6, 6, 6, 6, 6], note: 'ICU steady.', demand24h: 0, wed2pm: 6 },
+      icu: { next24h: [6, 6, 6, 6, 6, 6, 6], note: 'ICU steady.', demand24h: 0, tomorrow2pm: 6 },
     },
   ];
 }

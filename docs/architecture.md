@@ -22,7 +22,7 @@
 - **Out of Phase 0:** screens 10 (OP token), 11 (after-care), 12 (housekeeping). Their sidebar entries (Housekeeping & ops, OP experience, Patient after-care) show as disabled "Coming soon". The two right-hand phones in `00_Mobile_Screens_Overview.png` (SSHH Care) are out of scope.
 - Screen 00 is an overview board, not a screen to build.
 - Persona: **Mohan Rao, Group CEO**, all 6 branches. Code is role-ready (permissions + branch scope) so other roles drop in later.
-- Data world frozen at **Tue 8 Dec, 9:12 AM IST**, with small simulated "live" ticks.
+- The app runs on the real date and time, and the sample story moves with it. Tests run at **Tue 8 Dec, 9:12 AM IST**, the moment in the designs. Small simulated "live" ticks.
 
 ## 2. Guiding rules
 

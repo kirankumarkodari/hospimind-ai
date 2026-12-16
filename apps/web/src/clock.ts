@@ -1,5 +1,17 @@
-import { fixedClock, systemClock } from '@hospimind/domain';
-import { isMock } from './apiMode';
+import { systemClock, type Clock } from '@hospimind/domain';
+import { useEffect, useState } from 'react';
 
-/** The only source of "now" in the web app. Sample data is frozen on one morning. */
-export const clock = isMock ? fixedClock() : systemClock;
+/** The only source of "now" in the web app. */
+export const clock: Clock = systemClock;
+
+const MINUTE_MS = 60_000;
+
+/** The current time. Redraws the component when the next minute starts. */
+export function useNow(): Date {
+  const [now, setNow] = useState(() => clock.now());
+  useEffect(() => {
+    const timer = setTimeout(() => setNow(clock.now()), MINUTE_MS - (now.getTime() % MINUTE_MS));
+    return () => clearTimeout(timer);
+  }, [now]);
+  return now;
+}

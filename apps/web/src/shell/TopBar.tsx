@@ -2,19 +2,20 @@ import { formatDateTime } from '@hospimind/domain';
 import { StatusDot, useToast } from '@hospimind/ui-web';
 import { Sparkle } from 'lucide-react';
 import { useEffect } from 'react';
-import { clock } from '../clock';
+import { useNow } from '../clock';
 import { strings } from '../strings';
 import { Notifications } from './Notifications';
 
 const BOX = 'h-12.5 rounded-lg border border-line-strong bg-surface-card';
 
 export function TopBar() {
+  const now = useNow();
   return (
     <div className="flex items-center gap-3">
       <AskBar />
       <p className={`${BOX} flex shrink-0 items-center gap-2 px-4`}>
         <StatusDot tone="good" />
-        {strings.topBar.live(formatDateTime(clock.now()))}
+        {strings.topBar.live(formatDateTime(now))}
       </p>
       <Notifications className={BOX} />
     </div>

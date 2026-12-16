@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  atHour,
   checkPolicy,
   createCan,
   fixedClock,
   formatDateTime,
+  formatMonth,
   formatTime,
   isNearlyFull,
   isOccupied,
+  istCalendar,
   riskTone,
   toIstDate,
   toIstIso,
@@ -25,6 +28,14 @@ describe('clock', () => {
   it('uses the Indian date, not the UTC date', () => {
     expect(toIstDate(new Date('2026-12-08T20:00:00Z'))).toBe('2026-12-09');
     expect(toIstDate(addDays(fixedClock().now(), 24))).toBe('2027-01-01');
+  });
+
+  it('knows the Indian calendar at the edges', () => {
+    const newYear = new Date('2026-12-31T20:00:00Z'); // 1:30 AM on 1 Jan in India
+    expect(istCalendar(newYear)).toEqual({ day: 1, daysInMonth: 31, weekday: 5, hour: 1 });
+    expect(formatMonth(newYear)).toBe('Jan');
+    expect(toIstIso(atHour(newYear, 14))).toBe('2027-01-01T14:00:00+05:30');
+    expect(istCalendar(new Date('2028-02-10T06:00:00Z')).daysInMonth).toBe(29);
   });
 
   it('handles midnight, noon and bad input', () => {

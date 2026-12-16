@@ -1,6 +1,14 @@
 # Mock world spec (Phase 0)
 
-One seeded dataset in `packages/mock`. Every screen number is **derived** from it. Snapshot clock: **Tue 8 Dec 2026, 9:12 AM IST** (use a `clock` abstraction, never `new Date()` in screens). All people are fictional.
+One seeded dataset in `packages/mock`. Every screen number is **derived** from it. All people are fictional.
+
+## Time
+The apps run on the real date and time. The story below is written for **Tue 8 Dec 2026, 9:12 AM IST**, the moment in the designs, and the tests run at that moment. At any other time the dates move and the numbers stay:
+- Story times count from when the app was opened (`packages/mock/src/story.ts`). "Wed 2 PM" is tomorrow 2 PM, "Thursday" is the day after tomorrow, "by noon" is about 3 hours from now, and leave dates are a number of days ahead. Refreshing the page starts the story again from now.
+- The 7-day bed forecast starts today and peaks tomorrow. The ICU chart shows Nizampet full from tomorrow 2 PM, once that is inside its 24 hours.
+- Revenue covers the 1st of this month up to today. Past days use the usual billing for that weekday, so the month total, projection and shortfall change with the date. The target is ₹20.5 Cr for a 31-day month, less for shorter ones.
+- Referral numbers cover the **last 8 days**, not "this month", so 186 referrals and 29% of billing hold on any date.
+- Not tied to the clock: today's totals (such as ₹62.5 L revenue today) and the "Morning shift" label.
 
 Values below are taken from the designs in `docs/screens/` and checked for consistency. Where the designs disagree, the resolution is noted.
 
@@ -46,7 +54,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - Likely discharges: 2A-05 Dengue, platelets back to normal 92% (bill ready); IC-08 Post-angioplasty day 3 88% (insurer approval); 3B-11 Appendix surgery day 2 81% (doctor round 11 AM); PR-07 Diabetes control 77% (pharmacy return). Main blocker: insurer approvals (3 patients). Billing alerted.
 - Other branches: generate boards procedurally (seeded) matching the branch table counts.
 
-## Revenue & claims (06) — December so far (1–8 Dec), all branches
+## Revenue & claims (06) — this month so far (1–8 Dec in the designs), all branches
 - KPIs: Billed this month ₹4.96 Cr (90% of pace, where pace = days so far × ₹68.7 L daily target; Nov ₹18.4 Cr), Collected today ₹48.6 L (cash, UPI, card, insurer), ARPOB ₹10,520 (+3.1% vs Nov), Claims pending ₹6.2 Cr (412 open), AI rejection risk ₹38 L (11 claims flagged today).
 - Projection: actual to 8 Dec (₹4.96 Cr), forecast to 31 Dec ≈ ₹19.6 Cr ± 0.8; target ₹20.5 Cr. Note: "Likely ₹0.9 Cr short of target. Biggest lever: clear the 11 high-risk claims and the ₹2.3 L unbilled ICU items this week."
 - Leakage today: Services given not billed ₹2.3 L (17 items, ICU consumables, Nizampet); Discharged bill not closed ₹3.4 L (6 patients > 48 h); Discounts above pattern ₹41,000 (2 bills, same cashier, same shift); Package overruns ₹68,400 (4 patients).
@@ -84,7 +92,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - Pattern spotted: "Laundry chemicals: 3 orders in 6 months, each from the same single vendor, prices up 18%." Suggest 3 quotes + rate contract, likely saving ₹1.1 L/year. Actions: Ask for quotes, See orders.
 - Decisions update counts on both web and mobile and the home tile.
 
-## Referral CRM (09) — December so far
+## Referral CRM (09) — last 8 days
 - KPIs: Referrals 186, Became IP 64 (34% conversion), Referral revenue ₹1.42 Cr (29% of billing), Active referrers 312 (1+ in 90 days), AI likely to drift 21.
 - Top referrers: Dr. K. Srinivas · GP clinic · Miyapur · 14 · 7 · ₹18.6 L · ▲22%; Lakshmi Diagnostics · Lab · KPHB · 19 · 5 · ₹12.1 L · ▲8%; Dr. P. Madhavi · Gynaecologist · Bachupally · 9 · 6 · ₹10.8 L · same; Sai Nursing Home · Jeedimetla · 7 · 5 · ₹9.4 L · ▼15%; Dr. A. Rahman · Physician · Kadapa town · 11 · 4 · ₹7.2 L · ▲5%; Village health camp · Camp · Proddutur rural · 23 · 3 · ₹4.5 L · new.
 - Drift risk: Dr. V. Naresh · Chandanagar 86% (used to send 4 a month, none in 52 days); Sri Balaji Clinic · Nizampet 74% (complained about a bill delay on 2 Nov); Dr. S. Haritha · Kondapur 61% (new hospital opened 1 km from her clinic).

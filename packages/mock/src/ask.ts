@@ -3,11 +3,14 @@
  * The real AI service will return the same blocks.
  */
 import {
+  addDays,
   formatCount,
   formatCrore,
   formatDuration,
   formatLakhCrore,
+  formatMonthLong,
   formatPercent,
+  formatWeekdayLong,
   percentOf,
 } from '@hospimind/domain';
 import type {
@@ -25,6 +28,7 @@ import { getBranchTable, isTransferAccepted } from './selectors/operations';
 import { getReferralSummary, getTopReferrers } from './selectors/referrals';
 import { flaggedClaims, projectedMonth } from './selectors/revenue';
 import { attendanceFor } from './selectors/workforce';
+import { icuFullLabel } from './story';
 import { countIcu, type World } from './world';
 
 /** Suggested questions, in the order the chat offers them. */
@@ -82,7 +86,7 @@ function icuAnswer(world: World): AnswerBlock[] {
       const icu = countIcu(world, branch.id);
       if (!icu || !branch.icu) return [];
       const change = icu.occupied - (branch.icu.next24h[0] ?? icu.occupied);
-      const pct = Math.min(100, Math.round(percentOf(branch.icu.wed2pm + change, icu.total)));
+      const pct = Math.min(100, Math.round(percentOf(branch.icu.tomorrow2pm + change, icu.total)));
       return [{ id: branch.id, name: branch.name, pct }];
     })
     .sort((a, b) => b.pct - a.pct);
@@ -94,16 +98,22 @@ function icuAnswer(world: World): AnswerBlock[] {
     valuePct: pct,
     tone: pct >= 95 ? 'warning' : 'good',
   }));
-  const barList: AnswerBlock = { type: 'barList', title: 'ICU occupancy · forecast Wed 2 PM', items: bars };
+  const fullBy = icuFullLabel(world.openedAt);
+  const nextToFill = formatWeekdayLong(addDays(world.openedAt, 2));
+  const barList: AnswerBlock = {
+    type: 'barList',
+    title: `ICU occupancy · forecast ${fullBy}`,
+    items: bars,
+  };
   const kondapur = countIcu(world, 'kondapur');
   const spare = kondapur ? kondapur.total - kondapur.occupied : 0;
 
   if (isTransferAccepted(world)) {
     return [
       text(
-        'No ICU fills up by Wed 2 PM now. ',
+        `No ICU fills up by ${fullBy} now. `,
         strong(first.name),
-        ' is the tightest and is likely to fill on Thursday.',
+        ` is the tightest and is likely to fill on ${nextToFill}.`,
       ),
       barList,
       note(`Why: the Nizampet transfer is accepted. Kondapur still has ${spare} ICU beds free.`),
@@ -111,7 +121,7 @@ function icuAnswer(world: World): AnswerBlock[] {
     ];
   }
   return [
-    text(strong(first.name), ', around ', strong('Wed 2 PM'), `. ${second.name} follows on Thursday.`),
+    text(strong(first.name), ', around ', strong(fullBy), `. ${second.name} follows on ${nextToFill}.`),
     barList,
     note(
       `Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have ${spare} ICU beds free.`,
@@ -144,7 +154,7 @@ function revenueAnswer(world: World): AnswerBlock[] {
   const amount = formatLakhCrore(sumBy(flagged, (claim) => claim.amountPaise));
   return [
     text(
-      'December likely ends at ',
+      `${formatMonthLong(world.clock.now())} likely ends at `,
       strong(formatLakhCrore(projected)),
       `, about ${formatCrore(gap)} short of target.`,
       flagged.length > 0
@@ -164,7 +174,7 @@ function staffAnswer(world: World): AnswerBlock[] {
   return [
     text(
       strong(`${formatCount(rostered - present)} of ${formatCount(rostered)}`),
-      ` rostered staff are not in this morning. ${formatPercent(percentOf(present, rostered))} are present.`,
+      ` rostered staff are not in today. ${formatPercent(percentOf(present, rostered))} are present.`,
     ),
     {
       type: 'barList',
@@ -220,7 +230,7 @@ function referralsAnswer(world: World): AnswerBlock[] {
   return [
     text(
       strong(`${kpi.get('referrals') ?? 0} referrals`),
-      ` so far this month, and ${kpi.get('admitted') ?? 0} became inpatients.`,
+      ` in the last 8 days, and ${kpi.get('admitted') ?? 0} became inpatients.`,
       top ? ` ${top.name} (${top.area}) leads with ${top.referrals}.` : '',
     ),
     note(`${kpi.get('drift') ?? 0} referrers may stop sending patients. A visit this week can help.`),

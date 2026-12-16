@@ -183,25 +183,25 @@ export const PAYERS: PayerLedger[] = [
   },
 ];
 
-/** 1–7 Dec. Today (8 Dec) comes from the branches. */
-export const PAST_DAYS = [
+/** A normal day's billing and beds, Sunday first. Today's figures come from the branches instead. */
+export const USUAL_DAYS = [
+  { billedPaise: lakh(55.6), occupiedBeds: 588 },
+  { billedPaise: lakh(63.4), occupiedBeds: 591 },
   { billedPaise: lakh(62.1), occupiedBeds: 586 },
   { billedPaise: lakh(63.4), occupiedBeds: 591 },
   { billedPaise: lakh(64.0), occupiedBeds: 594 },
   { billedPaise: lakh(63.2), occupiedBeds: 592 },
   { billedPaise: lakh(61.8), occupiedBeds: 590 },
-  { billedPaise: lakh(55.6), occupiedBeds: 588 },
-  { billedPaise: lakh(63.4), occupiedBeds: 591 },
-];
+] as const;
 
 export const REVENUE = {
-  novemberPaise: crore(18.4),
-  novemberArpobPaise: rupees(10_204),
-  monthTargetPaise: crore(20.5),
-  /** Expected billing for 9–31 Dec, on top of what is already billed. */
-  remainingForecastPaise: crore(14.64),
+  lastMonthPaise: crore(18.4),
+  lastMonthArpobPaise: rupees(10_204),
+  /** For a month of 31 days. Shorter months get a smaller target. */
+  targetFor31DaysPaise: crore(20.5),
+  /** Expected billing for each day still to come this month: ₹14.64 Cr over the 23 days after 8 Dec. */
+  expectedPerDayPaise: crore(14.64) / 23,
   forecastRangePaise: crore(0.8),
-  daysInMonth: 31,
   collectedToday: [
     { mode: 'cash', paise: lakh(6.2) },
     { mode: 'UPI', paise: lakh(14.8) },

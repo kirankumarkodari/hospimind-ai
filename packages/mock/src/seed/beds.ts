@@ -1,5 +1,6 @@
 import type { BedStatus, BedUnitKind } from '@hospimind/contracts';
 import { createRandom, pickMany, randomInt } from '../random';
+import { inHours } from '../story';
 import { BRANCH_IDS, type BranchId } from './branches';
 
 export interface BedState {
@@ -164,7 +165,7 @@ const KUKATPALLY_DESIGNED: Record<string, Partial<BedState>> = {
     status: 'dischargeDue',
     dischargePct: 81,
     summary: 'Appendix surgery, day 2',
-    blocker: 'doctor round 11 AM',
+    blocker: 'doctor round',
   },
   '3B-13': { status: 'free' },
   '3B-18': { status: 'cleaning' },
@@ -194,7 +195,7 @@ const KUKATPALLY_REST: Record<string, Pick<Counts, 'cleaning' | 'free'>> = {
 
 const BLOCKERS = ['bill ready', 'doctor round', 'insurer approval', 'pharmacy return', 'lab report'] as const;
 
-export function seedBeds(): { units: UnitState[]; beds: BedState[] } {
+export function seedBeds(openedAt: Date): { units: UnitState[]; beds: BedState[] } {
   const units: UnitState[] = [];
   const beds: BedState[] = [];
   BRANCH_IDS.forEach((branchId, branchIndex) => {
@@ -214,7 +215,10 @@ export function seedBeds(): { units: UnitState[]; beds: BedState[] } {
       });
 
       if (branchId === 'kukatpally') {
-        for (const bed of unitBeds) Object.assign(bed, KUKATPALLY_DESIGNED[bed.label]);
+        for (const bed of unitBeds) {
+          Object.assign(bed, KUKATPALLY_DESIGNED[bed.label]);
+          if (bed.label === '3B-11') bed.blocker = `doctor round ${inHours(openedAt, 1.5)}`;
+        }
         const rest = KUKATPALLY_REST[spec.id];
         if (rest) {
           const untouched = unitBeds.filter((bed) => !KUKATPALLY_DESIGNED[bed.label]);

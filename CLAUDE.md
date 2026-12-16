@@ -20,7 +20,7 @@ Owner/developer: **Kiran** (lead full-stack engineer: React/Angular, .NET Web AP
 - **Change the contract first**: edit `openapi.yaml`, run `pnpm codegen`, then update the mock handlers, then the UI. Keep the contract stable once screens use it, and tell Kiran when a contract change is needed.
 - **One mock world.** All mock data comes from the seeded world in `packages/mock`; derive totals, never hard-code a total that can be computed. Add Vitest invariants for cross-screen totals.
 - **Money is integer paise** end to end. Format only in the UI via `packages/domain` (₹ with Indian grouping, L and Cr).
-- **Time comes from a clock abstraction** fixed at Tue 8 Dec 2026, 9:12 AM IST. No `new Date()` in screens.
+- **Time comes from a clock abstraction**: the real time in the apps, fixed at Tue 8 Dec 2026, 9:12 AM IST in tests (the moment in the designs). No `new Date()` in screens. Never type a date, weekday or month into mock text: use `packages/mock/src/story.ts`.
 - **Business logic in `packages/domain`** (formatters, policy rules, permissions). Screens stay thin.
 - **Design tokens from `packages/tokens`** only; no ad-hoc hex colours in components.
 - **Role-ready:** check `can(permission, branch)` from `packages/domain` for actions, even though Phase 0 has only the Group CEO.

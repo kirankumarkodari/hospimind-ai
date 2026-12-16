@@ -1,10 +1,11 @@
 import type { DriftRisk, Referrer, VisitPlan } from '@hospimind/contracts';
+import { addDays, formatWeekdayLong } from '@hospimind/domain';
 import { lakh } from '../money';
 import type { BranchId } from './branches';
 
 type InBranch<T> = T & { branchId: BranchId };
 
-/** December so far, highest revenue first. */
+/** Last 8 days, highest revenue first. */
 export const TOP_REFERRERS: InBranch<Referrer>[] = [
   {
     id: 'ref-srinivas',
@@ -94,7 +95,8 @@ export const OTHER_REFERRERS: Record<BranchId, ReferralRest> = {
   proddutur: { referrals: 8, admitted: 2, revenuePaise: lakh(5.3), activeReferrers: 34, driftRisk: 2 },
 };
 
-export const DRIFT_RISKS: InBranch<DriftRisk>[] = [
+/** `noteDaysAgo` adds a date to the end of the note. */
+export const DRIFT_RISKS: (InBranch<DriftRisk> & { noteDaysAgo?: number })[] = [
   {
     id: 'drift-naresh',
     branchId: 'nizampet',
@@ -108,7 +110,8 @@ export const DRIFT_RISKS: InBranch<DriftRisk>[] = [
     branchId: 'nizampet',
     name: 'Sri Balaji Clinic',
     area: 'Nizampet',
-    note: 'Complained about a bill delay on 2 Nov.',
+    note: 'Complained about a bill delay on',
+    noteDaysAgo: 36,
     riskPct: 74,
   },
   {
@@ -121,16 +124,16 @@ export const DRIFT_RISKS: InBranch<DriftRisk>[] = [
   },
 ];
 
-/** Last 8 weeks. W8 is 2–8 Dec. */
+/** Last 8 weeks. W8 is the 7 days up to today. */
 export const WEEKLY_REFERRALS = [93, 107, 90, 121, 133, 115, 146, 163];
-/** 1 Dec, the only day this month that falls outside W8. */
-export const REFERRALS_ON_1_DEC = 23;
+/** The day before W8 starts. Together they are the last 8 days. */
+export const REFERRALS_BEFORE_W8 = 23;
 
-export function seedVisitPlan(): VisitPlan {
+export function seedVisitPlan(openedAt: Date): VisitPlan {
   return {
-    id: 'visit-ravi-wed',
+    id: 'visit-ravi',
     status: 'ready',
-    eyebrow: 'AI visit plan · Ravi · Wednesday',
+    eyebrow: `AI visit plan · Ravi · ${formatWeekdayLong(addDays(openedAt, 1))}`,
     title: '4 visits, 23 km, best order to save time.',
     stops: [
       { time: '10:00', text: "Dr. V. Naresh: take his 3 patients' discharge notes" },

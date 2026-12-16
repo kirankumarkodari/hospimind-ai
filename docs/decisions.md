@@ -26,7 +26,7 @@ All designed screens except 10, 11, 12, built as UI with **mock data** (no real 
 - **Mobile owner app:** 01 Home (AI briefing + 4 tiles), 02 Ask AI, 03 Owner approvals
 - **Web:** 04 Command dashboard, 05 Beds & patient flow, 06 Revenue & claims, 07 Workforce, 08 Approvals centre, 09 Referral CRM
 - Out: 10 OP token, 11 after-care, 12 housekeeping (sidebar shows them as "Coming soon")
-- Persona: Group CEO only; code role-ready. Clickable with live state (approve, accept plan etc. update all screens). Fixed snapshot (Tue 8 Dec, 9:12 AM) with small simulated live ticks.
+- Persona: Group CEO only; code role-ready. Clickable with live state (approve, accept plan etc. update all screens). Real date and time, with the sample story moving along (changed 16 Dec 2026; it was a fixed snapshot of Tue 8 Dec, 9:12 AM), and small simulated live ticks.
 - Ask AI: scripted answers first; live LLM over mock data as a stretch. Telugu as sample content only.
 - Mobile native features: local alert notifications, voice input on Ask AI. Biometric unlock and real push at pilot.
 - Target: all screens + final architecture by ~22 Dec 2026. Detail in `docs/architecture.md`.

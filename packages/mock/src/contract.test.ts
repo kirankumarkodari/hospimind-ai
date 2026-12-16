@@ -86,7 +86,7 @@ const CALLS: Record<string, { url?: string; body?: object }> = {
   decideApproval: { url: '/approvals/AP-2052/decision', body: { decision: 'approve' } },
   bulkApprove: { body: { scope: 'owner' } },
   runPatternAction: { url: '/approvals/patterns/pattern-laundry/actions', body: { actionId: 'ask-quotes' } },
-  sendVisitPlan: { url: '/referrals/visit-plan/visit-ravi-wed/send' },
+  sendVisitPlan: { url: '/referrals/visit-plan/visit-ravi/send' },
   askAi: { body: { question: 'Which branch will run out of ICU beds first this week?' } },
   requestExport: { url: '/exports/board-pack' },
 };
