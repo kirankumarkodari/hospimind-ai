@@ -7,7 +7,7 @@ import {
   type DecisionRequest,
   type Verdict,
 } from '@hospimind/contracts';
-import { formatCount, formatInr, formatPercent } from '@hospimind/domain';
+import { formatInr, formatPercent } from '@hospimind/domain';
 import {
   AiBadge,
   Badge,
@@ -23,6 +23,7 @@ import { keepPreviousData } from '@tanstack/react-query';
 import { Sparkle } from 'lucide-react';
 import { useState, type MouseEvent } from 'react';
 import { CardFallback } from '../../shell/CardFallback';
+import { ShowAllFooter } from '../../shell/ShowAllFooter';
 import { strings } from '../../strings';
 import { useCan } from '../../useCan';
 
@@ -116,12 +117,7 @@ export function RequestsCard({ type }: { type: ApprovalTypeFilter }) {
         </div>
       )}
       {total > FIRST_ROWS && (
-        <footer className="mt-3 flex items-center justify-between gap-4 text-xs text-ink-secondary">
-          <p>{strings.approvals.showing(formatCount(items.length), formatCount(total))}</p>
-          <Button onClick={() => setShowAll(!showAll)}>
-            {showAll ? strings.approvals.showFewer : strings.approvals.showAll}
-          </Button>
-        </footer>
+        <ShowAllFooter shown={items.length} total={total} showAll={showAll} onChange={setShowAll} />
       )}
     </Card>
   );

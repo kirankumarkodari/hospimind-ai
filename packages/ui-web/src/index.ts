@@ -9,6 +9,7 @@ export * from './ConfirmDialog';
 export * from './DataTable';
 export * from './ProgressBar';
 export * from './SectionHeader';
+export * from './Select';
 export * from './Sparkline';
 export * from './StatTile';
 export * from './StatusDot';

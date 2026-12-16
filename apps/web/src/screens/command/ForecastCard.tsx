@@ -15,12 +15,16 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { niceAxis } from '../../charts/axis';
+import { ChartCallout } from '../../charts/ChartCallout';
+import { ChartTable } from '../../charts/ChartTable';
+import { ChartTooltipBox } from '../../charts/ChartTooltipBox';
 import { CardFallback } from '../../shell/CardFallback';
 import { strings } from '../../strings';
-import { niceAxis } from './axis';
 
 const CHART_HEIGHT = 250;
 const [line] = chart.series;
+const { columns } = strings.forecast;
 
 export function ForecastCard({ branch }: { branch: string }) {
   const query = useGetBedForecast({ branch }, { query: { placeholderData: keepPreviousData } });
@@ -33,7 +37,16 @@ export function ForecastCard({ branch }: { branch: string }) {
       <div className="mt-4" aria-hidden="true">
         <ForecastChart forecast={query.data} />
       </div>
-      <ForecastTable title={title} points={query.data.points} />
+      <ChartTable
+        caption={title}
+        columns={[columns.day, columns.expected, columns.low, columns.high]}
+        rows={query.data.points.map((point) => [
+          dayName(point),
+          formatCount(point.value),
+          formatCount(point.low),
+          formatCount(point.high),
+        ])}
+      />
       <p className="mt-3 text-xs text-ink-secondary">{note}</p>
     </Card>
   );
@@ -120,48 +133,18 @@ function ForecastChart({ forecast: { points, safeLimit, safeLimitLabel } }: { fo
             r={5}
             fill={colors.orange[400]}
             stroke="none"
-            label={<PeakLabel peak={peak} />}
+            label={
+              <ChartCallout
+                text={strings.forecast.peak(formatCount(peak.value), formatCount(peak.high - peak.value))}
+                width={108}
+                tone="ai"
+                place="above"
+              />
+            }
           />
         )}
       </ComposedChart>
     </ResponsiveContainer>
-  );
-}
-
-const PEAK_BOX = { width: 108, height: 26 };
-
-interface PeakLabelProps {
-  peak: ForecastPoint;
-  /** Filled in by Recharts: the box around the peak's dot. */
-  viewBox?: { x: number; y: number; width: number };
-}
-
-function PeakLabel({ peak, viewBox }: PeakLabelProps) {
-  if (!viewBox) return null;
-  const centre = viewBox.x + viewBox.width / 2;
-  const y = viewBox.y - PEAK_BOX.height - 8;
-  return (
-    <g>
-      <rect
-        x={centre - PEAK_BOX.width / 2}
-        y={y}
-        {...PEAK_BOX}
-        rx="8"
-        fill={colors.bg.ai}
-        stroke={colors.border.ai}
-      />
-      <text
-        x={centre}
-        y={y + PEAK_BOX.height / 2}
-        dy="0.35em"
-        textAnchor="middle"
-        fill={colors.text.primary}
-        fontSize="12"
-        fontWeight="600"
-      >
-        {strings.forecast.peak(formatCount(peak.value), formatCount(peak.high - peak.value))}
-      </text>
-    </g>
   );
 }
 
@@ -170,41 +153,11 @@ function ForecastTooltip({ active, payload }: { active?: boolean; payload?: { pa
   const point = payload?.[0]?.payload;
   if (!active || !point) return null;
   return (
-    <div className="rounded-md border border-line-strong bg-surface-card px-3 py-2 text-xs shadow-lg">
-      <p className="text-ink-secondary">{dayName(point)}</p>
-      <p className="text-sm font-semibold">{strings.forecast.beds(formatCount(point.value))}</p>
-      <p className="text-ink-secondary">
-        {strings.forecast.range(formatCount(point.low), formatCount(point.high))}
-      </p>
-    </div>
-  );
-}
-
-/** The same numbers for screen readers, which cannot read the drawing. */
-function ForecastTable({ title, points }: { title: string; points: ForecastPoint[] }) {
-  const { columns } = strings.forecast;
-  return (
-    <table className="sr-only">
-      <caption>{title}</caption>
-      <thead>
-        <tr>
-          <th scope="col">{columns.day}</th>
-          <th scope="col">{columns.expected}</th>
-          <th scope="col">{columns.low}</th>
-          <th scope="col">{columns.high}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {points.map((point) => (
-          <tr key={point.date ?? point.label}>
-            <th scope="row">{dayName(point)}</th>
-            <td>{formatCount(point.value)}</td>
-            <td>{formatCount(point.low)}</td>
-            <td>{formatCount(point.high)}</td>
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <ChartTooltipBox
+      title={dayName(point)}
+      value={strings.forecast.beds(formatCount(point.value))}
+      note={strings.forecast.range(formatCount(point.low), formatCount(point.high))}
+    />
   );
 }
 

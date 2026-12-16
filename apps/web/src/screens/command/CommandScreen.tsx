@@ -1,10 +1,9 @@
-import { useGetBranches, useRequestExport } from '@hospimind/contracts';
-import { Button, useToast } from '@hospimind/ui-web';
+import { useGetBranches } from '@hospimind/contracts';
 import { useSearchParams } from 'react-router';
 import { ALL_BRANCHES, BranchSelect } from '../../shell/BranchSelect';
+import { ExportButton } from '../../shell/ExportButton';
 import { PageHeader } from '../../shell/PageHeader';
 import { strings } from '../../strings';
-import { useCan } from '../../useCan';
 import { BranchesTable } from './BranchesTable';
 import { BriefingCard } from './BriefingCard';
 import { ForecastCard } from './ForecastCard';
@@ -33,7 +32,7 @@ export function CommandScreen() {
               onChange={(next) => setParams(next === ALL_BRANCHES ? {} : { branch: next })}
               withAll
             />
-            <ExportButton />
+            <ExportButton kind="board-pack">{strings.command.exportBoardPack}</ExportButton>
           </>
         }
       />
@@ -48,22 +47,5 @@ export function CommandScreen() {
       </div>
       <BranchesTable />
     </div>
-  );
-}
-
-function ExportButton() {
-  const toast = useToast();
-  const can = useCan();
-  const { mutate, isPending } = useRequestExport({
-    mutation: {
-      onSuccess: (job) => toast(job.message),
-      onError: () => toast(strings.actionFailed),
-    },
-  });
-  if (!can('exports.request')) return null;
-  return (
-    <Button variant="primary" disabled={isPending} onClick={() => mutate({ kind: 'board-pack' })}>
-      {strings.command.exportBoardPack}
-    </Button>
   );
 }

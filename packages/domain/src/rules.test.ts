@@ -6,6 +6,7 @@ import {
   createCan,
   fixedClock,
   formatDateTime,
+  formatDayRange,
   formatMonth,
   formatTime,
   isNearlyFull,
@@ -36,6 +37,13 @@ describe('clock', () => {
     expect(formatMonth(newYear)).toBe('Jan');
     expect(toIstIso(atHour(newYear, 14))).toBe('2027-01-01T14:00:00+05:30');
     expect(istCalendar(new Date('2028-02-10T06:00:00Z')).daysInMonth).toBe(29);
+  });
+
+  it('writes a range of days as short as it can', () => {
+    const now = fixedClock().now();
+    expect(formatDayRange(addDays(now, -7), now)).toBe('1–8 Dec');
+    expect(formatDayRange(addDays(now, -10), now)).toBe('28 Nov – 8 Dec');
+    expect(formatDayRange(now, now)).toBe('8 Dec');
   });
 
   it('handles midnight, noon and bad input', () => {

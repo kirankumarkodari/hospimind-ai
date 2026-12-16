@@ -97,6 +97,15 @@ export function formatDayMonth(date: Date): string {
   return `${istFields(date).getUTCDate()} ${formatMonth(date)}`;
 }
 
+/** "1–8 Dec", "28 Nov – 4 Dec", or just "1 Dec" when both are the same day. */
+export function formatDayRange(from: Date, to: Date): string {
+  const [first, last] = [formatDayMonth(from), formatDayMonth(to)];
+  if (first === last) return last;
+  return formatMonth(from) === formatMonth(to)
+    ? `${istFields(from).getUTCDate()}–${last}`
+    : `${first} – ${last}`;
+}
+
 /** "9:12 AM" */
 export function formatTime(date: Date): string {
   const ist = istFields(date);

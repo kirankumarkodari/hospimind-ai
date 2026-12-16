@@ -6,6 +6,8 @@ import { strings } from '../strings';
 const GRID = 'grid grid-cols-2 gap-3.5 lg:grid-cols-3';
 
 export interface KpiRowProps {
+  /** Names the row for screen readers, when a screen has more than one. */
+  label?: string;
   /** Not given yet: grey tiles are drawn instead. */
   kpis: readonly Kpi[] | undefined;
   /** How many grey tiles to draw while loading. */
@@ -17,7 +19,7 @@ export interface KpiRowProps {
 }
 
 /** The row of key numbers at the top of a screen. */
-export function KpiRow({ kpis, count, className, stale = false }: KpiRowProps) {
+export function KpiRow({ label = strings.keyNumbers, kpis, count, className, stale = false }: KpiRowProps) {
   if (!kpis) {
     return (
       <div className={`${GRID} ${className}`} role="status" aria-label={strings.loading}>
@@ -28,7 +30,7 @@ export function KpiRow({ kpis, count, className, stale = false }: KpiRowProps) {
     );
   }
   return (
-    <section aria-label={strings.keyNumbers} className={`${GRID} ${className} ${stale ? 'opacity-60' : ''}`}>
+    <section aria-label={label} className={`${GRID} ${className} ${stale ? 'opacity-60' : ''}`}>
       {kpis.map((kpi) => (
         <StatTile
           key={kpi.id}

@@ -191,6 +191,108 @@ describe('Beds & patient flow', () => {
   });
 });
 
+describe('Revenue & claims', () => {
+  const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
+  const claims = () => screen.findByRole('table', { name: 'Claim rejection risk · before you submit' });
+  const claim = async (no: string) => within(await claims()).getByRole('row', { name: new RegExp(no) });
+
+  it('shows the numbers of the design', async () => {
+    open('/revenue');
+    expect(screen.getByText('December so far (1–8 Dec) · all branches · from HIS billing')).toBeTruthy();
+    const text = await tiles();
+    for (const value of ['₹4.96 Cr', '₹48.6 L', '₹10,520', '412 open claims', 'AI · Rejection risk₹38 L']) {
+      expect(text).toContain(value);
+    }
+    const leakage = await around('Leakage detected today', 'section');
+    expect(within(leakage).getAllByRole('listitem')).toHaveLength(4);
+    expect(leakage.textContent).toContain('17 items · ICU consumables, Nizampet₹2.3 L');
+    const payers = await screen.findByRole('region', { name: 'Payers' });
+    expect(payers.textContent).toContain('₹2.65 Cr');
+    expect(payers.textContent).toContain('7.4% → 4.9%');
+  });
+
+  it('gives the projection to screen readers, day by day', async () => {
+    open('/revenue');
+    const table = await screen.findByRole('table', { name: 'December month-end projection' });
+    const row = (day: string) => within(table).getByRole('row', { name: new RegExp(`^${day} `) }).textContent;
+    expect(within(table).getAllByRole('row')).toHaveLength(32);
+    expect(row('1 Dec')).toBe('1 Dec₹0.62 Cr———');
+    expect(row('8 Dec')).toBe('8 Dec₹4.96 Cr₹4.96 Cr₹4.96 Cr₹4.96 Cr');
+    expect(row('31 Dec')).toBe('31 Dec—₹19.6 Cr₹18.8 Cr₹20.4 Cr');
+    expect(screen.getByText(/^Likely ₹0.9 Cr short of target\./)).toBeTruthy();
+  });
+
+  it('changes the period and keeps it in the address', async () => {
+    const router = open('/revenue');
+    const select = screen.getByRole('combobox', { name: 'Period' });
+    fireEvent.change(select, { target: { value: 'week' } });
+    expect(router.state.location.search).toBe('?period=week');
+    expect(screen.getByText(/^Last 7 days \(2–8 Dec\)/)).toBeTruthy();
+    expect(await screen.findByText('Billed in 7 days')).toBeTruthy();
+    fireEvent.change(select, { target: { value: 'month' } });
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('lists the six designed claims first, then all of them', async () => {
+    open('/revenue');
+    const table = await claims();
+    expect(within(table).getAllByRole('row')).toHaveLength(7);
+    expect((await claim('CL-88412')).textContent).toBe(
+      'CL-88412Knee replacement · KukatpallyAarogyasri₹1,45,00091%Discharge summary not attachedAttach summary',
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
+    expect(within(table).getAllByRole('row')).toHaveLength(13);
+    expect(screen.getByText('Showing 12 of 12')).toBeTruthy();
+  });
+
+  it('fixes a claim, submits it, and the totals and the briefing follow', async () => {
+    open('/revenue');
+    fireEvent.click(await screen.findByRole('button', { name: 'Attach summary: CL-88412' }));
+    expect(await screen.findByText('CL-88412 is ready to submit. Rejection risk is now 10%.')).toBeTruthy();
+    expect((await claim('CL-88412')).textContent).toContain('10%All documents presentSubmit');
+    expect(await tiles()).toContain('₹36.6 L10 claims flagged today');
+    expect(screen.getByText(/clear the 10 high-risk claims/)).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Submit: CL-88412' }));
+    expect(await screen.findByText('CL-88412 submitted to Aarogyasri.')).toBeTruthy();
+    const row = await claim('CL-88412');
+    expect(within(row).getByText('Submitted')).toBeTruthy();
+    expect(within(row).queryByRole('button')).toBeNull();
+
+    fireEvent.click(screen.getByRole('link', { name: 'Command dashboard' }));
+    expect(await screen.findByText(/10 claims/)).toBeTruthy();
+  });
+
+  it('ignores the second half of a double click, which would submit the claim', async () => {
+    open('/revenue');
+    fireEvent.click(await screen.findByRole('button', { name: 'Attach summary: CL-88412' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Submit: CL-88412' }), { detail: 2 });
+    // Any wrong submission would be sent before this one, and would be done too.
+    fireEvent.click(screen.getByRole('button', { name: 'Submit: CL-88380' }), { detail: 1 });
+    expect(await screen.findByText('CL-88380 submitted to Corporate.')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Submit: CL-88412' })).toBeTruthy();
+  });
+
+  it('queues the MIS file', async () => {
+    open('/revenue');
+    fireEvent.click(await screen.findByRole('button', { name: 'Download MIS' }));
+    expect(await screen.findByText('Queued (demo)')).toBeTruthy();
+  });
+
+  it('shows the next step as plain text to someone who may act only on another branch', async () => {
+    open(
+      '/revenue',
+      withWorld((world) => {
+        world.me.branchScope = ['kadapa'];
+      }),
+    );
+    expect(await screen.findByRole('button', { name: 'Fix code: CL-88391' })).toBeTruthy();
+    const row = await claim('CL-88412');
+    expect(within(row).getByText('Attach summary')).toBeTruthy();
+    expect(within(row).queryByRole('button')).toBeNull();
+  });
+});
+
 describe('Approvals centre', () => {
   const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
   const rows = () =>

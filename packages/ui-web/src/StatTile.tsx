@@ -30,7 +30,9 @@ export function StatTile({ label, value, caption, trend, tone = 'default' }: Sta
         </p>
         {trend && <Sparkline values={trend} tone={alert ? 'warning' : 'good'} />}
       </div>
-      <p className="mt-1.5 text-xs text-ink-secondary">{caption}</p>
+      <p className={`mt-1.5 text-xs ${tone === 'good' ? 'text-teal-300' : 'text-ink-secondary'}`}>
+        {caption}
+      </p>
     </Card>
   );
 }
