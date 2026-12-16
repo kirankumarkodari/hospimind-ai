@@ -74,6 +74,12 @@ describe('Command dashboard', () => {
     expect(await screen.findByText('No alerts for this branch right now.')).toBeTruthy();
   });
 
+  it('shows the whole group when the address names an unknown branch', async () => {
+    open('/command?branch=nowhere');
+    expect(await screen.findByText('583 of 720 beds')).toBeTruthy();
+    expect(screen.getByText(/^All branches, live/)).toBeTruthy();
+  });
+
   it('acts on an alert and lowers the urgent count', async () => {
     open('/command');
     expect(await screen.findByText('2 urgent')).toBeTruthy();
@@ -406,6 +412,102 @@ describe('Workforce', () => {
     expect(await screen.findByText('Mohan Rao')).toBeTruthy();
     expect(await screen.findByText("Cover tonight's ICU gap without agency nurses.")).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Send to nursing head' })).toBeNull();
+  });
+});
+
+describe('Referral CRM', () => {
+  const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
+  const choose = async (branch: string) => {
+    await screen.findByRole('option', { name: 'Kondapur' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Branch' }), { target: { value: branch } });
+  };
+  const listIn = async (title: string) =>
+    within(await around(title, 'section'))
+      .getAllByRole('listitem')
+      .map((item) => item.textContent);
+
+  it('shows the numbers of the design', async () => {
+    open('/referrals');
+    expect(screen.getByText('Doctors, clinics and labs who send patients · last 8 days')).toBeTruthy();
+    const text = await tiles();
+    for (const value of [
+      'Referrals186last 8 days',
+      'Became IP6434% conversion',
+      'Referral revenue₹1.42 Cr',
+      '29% of billing',
+      'Active referrers312',
+      'AI · Likely to drift21',
+    ]) {
+      expect(text).toContain(value);
+    }
+    const table = await screen.findByRole('table', { name: 'Top referrers' });
+    expect(
+      within(table)
+        .getAllByRole('row')
+        .slice(1)
+        .map((row) => row.textContent),
+    ).toEqual([
+      'Dr. K. SrinivasGP clinic · Miyapur147₹18.6 L▲Up 22%',
+      'Lakshmi DiagnosticsLab · KPHB195₹12.1 L▲Up 8%',
+      'Dr. P. MadhaviGynaecologist · Bachupally96₹10.8 Lsame',
+      'Sai Nursing HomeNursing home · Jeedimetla75₹9.4 L▼Down 15%',
+      'Dr. A. RahmanPhysician · Kadapa town114₹7.2 L▲Up 5%',
+      'Village health campCamp · Proddutur rural233₹4.5 Lnew',
+    ]);
+  });
+
+  it('gives a score and a reason for every drift risk, and a number for every week', async () => {
+    open('/referrals');
+    expect(await listIn('Drift risk · visit first')).toEqual([
+      'Dr. V. Naresh · ChandanagarUsed to send 4 a month. None in 52 days.Chance of no more referrals: 86%',
+      'Sri Balaji Clinic · NizampetComplained about a bill delay on 2 Nov.Chance of no more referrals: 74%',
+      'Dr. S. Haritha · KondapurNew hospital opened 1 km from her clinic.Chance of no more referrals: 61%',
+    ]);
+    expect(await listIn('Referrals per week · last 8 weeks')).toEqual([
+      '93W1',
+      '107W2',
+      '90W3',
+      '121W4',
+      '133W5',
+      '115W6',
+      '146W7',
+      '163W8',
+    ]);
+  });
+
+  it('filters every card by branch and keeps the choice in the address', async () => {
+    const router = open('/referrals');
+    await choose('kondapur');
+    expect(router.state.location.search).toBe('?branch=kondapur');
+    expect(screen.getByText(/who send patients to Kondapur/)).toBeTruthy();
+    expect(await screen.findByRole('row', { name: /Dr\. R\. Kavitha/ })).toBeTruthy();
+    expect(screen.queryByRole('row', { name: /Dr\. K\. Srinivas/ })).toBeNull();
+    expect(await screen.findByText('Dr. J. Vinod · Madhapur')).toBeTruthy();
+    expect(await screen.findByText('No field visits planned for this branch right now.')).toBeTruthy();
+  });
+
+  it('sends the visit plan', async () => {
+    open('/referrals');
+    const card = await around('4 visits, 23 km, best order to save time.', 'section');
+    expect(within(card).getByText('AI visit plan · Ravi · Wednesday')).toBeTruthy();
+    expect(within(card).getByText('Confidence 84%')).toBeTruthy();
+    expect(within(card).getAllByRole('listitem')).toHaveLength(4);
+    fireEvent.click(await within(card).findByRole('button', { name: "Send to Ravi's phone" }));
+    expect(await screen.findByText('Visit plan sent.')).toBeTruthy();
+    expect(within(card).getByText('Sent')).toBeTruthy();
+    expect(within(card).queryByRole('button')).toBeNull();
+  });
+
+  it('hides the send button from someone without access to every branch on the route', async () => {
+    open(
+      '/referrals',
+      withWorld((world) => {
+        world.me.branchScope = ['nizampet'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(await screen.findByText(/^4 visits/)).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Send to/ })).toBeNull();
   });
 });
 

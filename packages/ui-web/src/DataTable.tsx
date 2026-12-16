@@ -25,7 +25,8 @@ export function DataTable<Row>({ caption, columns, rows, rowKey }: DataTableProp
     columns.findIndex(({ namesRow }) => namesRow),
   );
   return (
-    <div className="-mx-2.5 overflow-x-auto min-[85rem]:-mx-3.5">
+    // "relative" keeps hidden screen-reader text inside the scrolling box, not sticking out of the page.
+    <div className="relative -mx-2.5 overflow-x-auto min-[85rem]:-mx-3.5">
       <table className="w-full text-left whitespace-nowrap">
         <caption className="sr-only">{caption}</caption>
         <thead>

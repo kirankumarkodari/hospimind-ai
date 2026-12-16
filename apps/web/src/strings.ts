@@ -288,6 +288,51 @@ export const strings = {
     person: (name: string, context: string) => `${name} · ${context}`,
     none: 'Nobody to follow up with at this branch right now.',
   },
-  notBuilt: 'This screen is not built yet.',
+  referrals: {
+    title: 'Referral CRM',
+    subtitle: 'Doctors, clinics and labs who send patients · last 8 days',
+    branchSubtitle: (branch: string) =>
+      `Doctors, clinics and labs who send patients to ${branch} · last 8 days`,
+    planVisits: 'Plan field visits',
+  },
+  referrers: {
+    title: 'Top referrers',
+    aside: 'Sorted by revenue',
+    columns: {
+      referrer: 'Referrer',
+      typeArea: 'Type · area',
+      referrals: 'Referrals',
+      admitted: 'Admitted',
+      revenue: 'Revenue',
+      trend: 'Trend',
+    },
+    typeArea: (type: string, area: string) => `${type} · ${area}`,
+    /** `words` is read out by screen readers in place of the arrow. */
+    trend: {
+      up: { text: '▲', words: 'Up' },
+      down: { text: '▼', words: 'Down' },
+      flat: 'same',
+      new: 'new',
+    },
+    none: 'No referrers in the last 8 days.',
+  },
+  drift: {
+    title: 'Drift risk · visit first',
+    badge: 'Predict',
+    person: (name: string, area: string) => `${name} · ${area}`,
+    /** Read out by screen readers before the percentage in the ring. */
+    risk: 'Chance of no more referrals:',
+    none: 'Nobody is likely to drift right now.',
+  },
+  weekly: {
+    title: 'Referrals per week · last 8 weeks',
+    aside: 'The last bar is the past 7 days',
+  },
+  visitPlan: {
+    title: 'AI visit plan',
+    sent: 'Sent',
+    sentToast: 'Visit plan sent.',
+    none: 'No field visits planned for this branch right now.',
+  },
   notFound: { title: 'Page not found', body: 'Choose a page from the menu.' },
 } as const;

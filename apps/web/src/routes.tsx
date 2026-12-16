@@ -3,12 +3,13 @@ import { ApprovalsScreen } from './screens/approvals/ApprovalsScreen';
 import { BedsScreen } from './screens/beds/BedsScreen';
 import { CommandScreen } from './screens/command/CommandScreen';
 import { MessageScreen } from './screens/MessageScreen';
+import { ReferralsScreen } from './screens/referrals/ReferralsScreen';
 import { RevenueScreen } from './screens/revenue/RevenueScreen';
 import { WorkforceScreen } from './screens/workforce/WorkforceScreen';
 import { AppShell } from './shell/AppShell';
 import { strings } from './strings';
 
-const { nav, notBuilt, notFound } = strings;
+const { notFound } = strings;
 
 /** AppShell draws the sidebar; the matching child is drawn next to it. */
 export const routes: RouteObject[] = [
@@ -21,7 +22,7 @@ export const routes: RouteObject[] = [
       { path: 'revenue', element: <RevenueScreen /> },
       { path: 'workforce', element: <WorkforceScreen /> },
       { path: 'approvals', element: <ApprovalsScreen /> },
-      { path: 'referrals', element: <MessageScreen title={nav.referrals} body={notBuilt} /> },
+      { path: 'referrals', element: <ReferralsScreen /> },
       { path: '*', element: <MessageScreen title={notFound.title} body={notFound.body} /> },
     ],
   },

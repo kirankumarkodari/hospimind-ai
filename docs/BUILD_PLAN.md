@@ -46,7 +46,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 ## 2. Web app (`apps/web`)
 - [x] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
 - [ ] `packages/ui-web`: Card, StatTile (+ Sparkline), Badge/Pill, Button variants, DataTable, ProgressBar, RiskDot, AiInsightCard (orange glow), BedTile, Ring gauge, SectionHeader, Toast
-  - Still to do, when a screen first needs them: Ring gauge, AiInsightCard (for now `Card variant="ai"`).
+  - Still to do, when a screen first needs it: AiInsightCard (for now `Card variant="ai"`).
 - [ ] App shell: sidebar (6 live entries + 3 disabled "Coming soon"), "Hospimind is watching" card, user footer; top bar with Ask (Ctrl K → chat panel), Live clock, notifications; "Illustrative data" badge
   - Still to do: the Ask panel itself. Until session 8 the Ask bar and Ctrl K show "Coming soon (demo)".
 - [x] 04 Command dashboard
@@ -78,7 +78,12 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - "People to talk to" has no AI badge, unlike the design (Kiran, 16 Dec): the notes are facts from records, and the badge next to a named person would look like a judgement.
   - An attendance bar turns orange below 90% (`attendanceTone` in `packages/domain`).
   - `AiEyebrow` in `packages/ui-web` is the small orange line on AI suggestion cards. Use it for the visit plan.
-- [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)
+- [x] 09 Referral CRM (send visit plan)
+  - The branch list filters every card. Contract v0.11.0 adds the branch filter to the visit plan, and `VisitPlan.branchIds`: the plan shows only for the branches on its route, and sending it needs access to all of them.
+  - The visit plan shows its confidence score, which the design does not have. In the drift card the ring is the score and the note is the reason.
+  - Each weekly bar has its number written on it, which the design does not have.
+  - "Plan field visits" shows "Coming soon (demo)".
+  - Shared pieces: `RingGauge` in `packages/ui-web`; `useBranchFilter` in `apps/web/src/shell`, also used by Command and Workforce. An unknown branch in the address now shows the whole group on all three.
 - [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
 - [ ] Export board pack / Download MIS → toast "Queued (demo)"
 

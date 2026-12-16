@@ -9,6 +9,7 @@ export * from './Chip';
 export * from './ConfirmDialog';
 export * from './DataTable';
 export * from './ProgressBar';
+export * from './RingGauge';
 export * from './SectionHeader';
 export * from './Select';
 export * from './Sparkline';
