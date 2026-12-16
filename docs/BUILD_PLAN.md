@@ -71,8 +71,12 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - Contract v0.8.0 adds `ClaimRisk.branchId`, for the permission check, and a low and high value for each day of the projection, for the shaded band.
   - In the leakage card only "Discounts above pattern" shows a confidence score, which the design does not have (Kiran, 16 Dec). The other items are counted from billing, not judged by AI. Contract v0.9.0 adds the optional `LeakageItem.confidencePct`.
   - Shared pieces for the next screens: `Select` in `packages/ui-web`; `ExportButton` and `ShowAllFooter` in `apps/web/src/shell`; chart parts in `apps/web/src/charts`.
-- [ ] 07 Workforce (send roster fix; show its `confidencePct`, which the design does not have)
-  - Shows attendance data but never changes it. Leave out the design's "Open roster" and roster "Edit" buttons. "Send to nursing head" stays, because it only messages a person.
+- [x] 07 Workforce (send roster fix)
+  - Shows attendance data but never changes it. The design's "Open roster" and roster "Edit" buttons are left out. "Send to nursing head" stays, because it only messages a person. After sending, the gaps stay on screen, because the roster has not changed.
+  - The branch list filters every card. For "All branches" the staffing forecast shows the branch with the most gaps (Kukatpally), as in the design.
+  - The roster fix shows its confidence score, which the design does not have. Contract v0.10.0 adds `RosterSuggestion.branchId`, for the permission check.
+  - An attendance bar turns orange below 90% (`attendanceTone` in `packages/domain`).
+  - `AiEyebrow` in `packages/ui-web` is the small orange line on AI suggestion cards. Use it for the visit plan.
 - [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)
 - [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
 - [ ] Export board pack / Download MIS → toast "Queued (demo)"

@@ -1,8 +1,8 @@
 import { useAcceptBedPlan, useGetBedPlan } from '@hospimind/contracts';
 import { formatPercent } from '@hospimind/domain';
-import { Button, Card, SectionHeader, useToast } from '@hospimind/ui-web';
+import { AiEyebrow, Button, Card, SectionHeader, useToast } from '@hospimind/ui-web';
 import { keepPreviousData } from '@tanstack/react-query';
-import { Check, Sparkle } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { CardFallback } from '../../shell/CardFallback';
 import { strings } from '../../strings';
 import { useCan } from '../../useCan';
@@ -34,10 +34,7 @@ export function BedPlanCard({ branch }: { branch: string }) {
   const { id, status, title, steps, why, confidencePct } = plan;
   return (
     <Card variant="ai" className={stale ? 'opacity-60' : ''}>
-      <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-orange-300 uppercase">
-        <Sparkle className="size-3.5 fill-current" aria-hidden="true" />
-        {strings.bedPlan.eyebrow[status]}
-      </p>
+      <AiEyebrow>{strings.bedPlan.eyebrow[status]}</AiEyebrow>
       <h2 className="mt-2.5 font-display text-md leading-snug font-semibold">{title}</h2>
       <ol className="mt-3 flex flex-col gap-1.5">
         {steps.map(({ order, text, target }) => (

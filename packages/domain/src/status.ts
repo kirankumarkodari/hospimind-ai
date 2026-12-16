@@ -9,6 +9,8 @@ export const DISCHARGE_LIKELY_PCT = 60;
 export const DISCHARGE_VERY_LIKELY_PCT = 75;
 /** Share of beds a branch or the group should stay under. */
 export const SAFE_OCCUPANCY_PCT = 90;
+/** Below this share of rostered staff present, a group is shown in orange. */
+export const LOW_ATTENDANCE_PCT = 90;
 
 /** True when a unit is at or above the safe limit, so its numbers are shown in orange. */
 export function isNearlyFull(occupied: number, capacity: number): boolean {
@@ -26,6 +28,11 @@ export type BedState = 'occupied' | 'critical' | 'dischargeDue' | 'cleaning' | '
 /** Beds with a patient in them. Reserved and cleaning beds are neither occupied nor free. */
 export function isOccupied(status: BedState): boolean {
   return status === 'occupied' || status === 'critical' || status === 'dischargeDue';
+}
+
+/** Bar colour for the share of rostered staff who are present. Pass the rounded number shown on screen. */
+export function attendanceTone(pct: number): 'good' | 'warning' {
+  return pct < LOW_ATTENDANCE_PCT ? 'warning' : 'good';
 }
 
 /** Bar and ring colour for a "higher is worse" percentage. */

@@ -1,5 +1,6 @@
 /** Web building blocks. They only draw what they are given: no API calls and no business rules. */
 export * from './AiBadge';
+export * from './AiEyebrow';
 export * from './Badge';
 export * from './BedTile';
 export * from './Button';

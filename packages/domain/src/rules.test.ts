@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   addDays,
   atHour,
+  attendanceTone,
   checkPolicy,
   createCan,
   fixedClock,
@@ -126,6 +127,10 @@ describe('status rules', () => {
     expect(isNearlyFull(9, 10)).toBe(true);
     expect(isNearlyFull(10, 12)).toBe(false);
     expect(isNearlyFull(0, 0)).toBe(false);
+  });
+
+  it('warns only when attendance is below 90%', () => {
+    expect([97, 90, 89, 79].map(attendanceTone)).toEqual(['good', 'good', 'warning', 'warning']);
   });
 
   it('matches the claim risk colours in the design', () => {

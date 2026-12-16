@@ -252,6 +252,43 @@ export const strings = {
     noPatterns: 'No unusual patterns right now.',
     rules: 'Rules in force',
   },
+  workforce: {
+    title: 'Workforce',
+    subtitle: 'Every employee, every branch · AI forecasts gaps before the shift starts',
+    branchSubtitle: (branch: string) =>
+      `Every employee at ${branch} · AI forecasts gaps before the shift starts`,
+  },
+  staffing: {
+    title: (branch: string) => `Staffing forecast · ${branch}`,
+    badge: 'Predict',
+    aside: 'Patients expected vs staff rostered, by unit',
+    unit: 'Unit',
+    short: (count: string) => `-${count} short`,
+    extra: (count: string) => `+${count} extra`,
+    ok: 'OK',
+  },
+  rosterFix: {
+    title: 'AI roster fix',
+    eyebrow: { ready: 'AI roster fix · ready', sent: 'AI roster fix · sent' },
+    sent: 'Sent to nursing head',
+    /** Hospimind only sends a message, so this must not sound as if the roster has changed. */
+    sentToast: 'Sent to the nursing head, who can make the change in the roster system.',
+    none: 'No roster changes suggested for this branch right now.',
+  },
+  attendance: {
+    title: (scope: string) => `Attendance by category · ${scope}`,
+    allBranches: 'all branches',
+    aside: (shift: string) => `Present / rostered · ${shift}`,
+    count: (present: string, rostered: string) => `${present} / ${rostered}`,
+  },
+  attention: {
+    title: 'People to talk to',
+    badge: 'AI',
+    /** Read out by screen readers, because the orange box alone does not tell them. */
+    first: 'Talk to first:',
+    person: (name: string, context: string) => `${name} · ${context}`,
+    none: 'Nobody to follow up with at this branch right now.',
+  },
   notBuilt: 'This screen is not built yet.',
   notFound: { title: 'Page not found', body: 'Choose a page from the menu.' },
 } as const;

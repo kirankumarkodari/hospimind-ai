@@ -4,6 +4,7 @@ import { BedsScreen } from './screens/beds/BedsScreen';
 import { CommandScreen } from './screens/command/CommandScreen';
 import { MessageScreen } from './screens/MessageScreen';
 import { RevenueScreen } from './screens/revenue/RevenueScreen';
+import { WorkforceScreen } from './screens/workforce/WorkforceScreen';
 import { AppShell } from './shell/AppShell';
 import { strings } from './strings';
 
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
       { path: 'command', element: <CommandScreen /> },
       { path: 'beds', element: <BedsScreen /> },
       { path: 'revenue', element: <RevenueScreen /> },
-      { path: 'workforce', element: <MessageScreen title={nav.workforce} body={notBuilt} /> },
+      { path: 'workforce', element: <WorkforceScreen /> },
       { path: 'approvals', element: <ApprovalsScreen /> },
       { path: 'referrals', element: <MessageScreen title={nav.referrals} body={notBuilt} /> },
       { path: '*', element: <MessageScreen title={notFound.title} body={notFound.body} /> },

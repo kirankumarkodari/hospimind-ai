@@ -69,6 +69,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - AI roster fix: "Cover tonight's ICU gap without agency cost." Steps: 2 float nurses from Kondapur (ICU trained) → ICU-1; move 1 ICU-trained nurse from Ward 3B; ask agency for 1 GDA only. Why: saves ~₹9,600 tonight vs 3 agency nurses; ICU nurse-to-patient ratio stays 1:2. Confidence 90% (not in the design). Send to nursing head → status sent.
 - People to talk to (**factual wording only**): S. Ramesh · GDA, Kukatpally — "3 absences in 5 weeks, all on Mondays." P. Anitha · Staff nurse, Nizampet — "Late 2 days after night shifts. Roster gives her only 9 h rest." Agency: CleanPro Services — "Sent 11 of 15 at Kadapa. Shortfall worth ₹40,500. Check it against their bill." (Do not use "burnout or second job risk".)
 - **Design inconsistency:** "3rd absence this month, always Mondays" is impossible, as 1–8 Dec has one Monday. Wording changed as above.
+- **Design inconsistency, still open:** the roster fix says "without agency cost", but its third step asks the agency for 1 GDA. The design's words are kept until Kiran decides.
 - The 7 gaps are the shortages in the Kukatpally forecast: 1 + 3 + 1 + 2. On leave (52) and the 23 pending leave requests are numbers read from the hospital's attendance system. The whole screen only shows attendance data: Hospimind cannot change it, so the design's "Open roster" and roster "Edit" buttons are left out, and the agency shortfall is no longer "auto-added" to the bill.
 
 ## Approvals (03 mobile, 08 web)

@@ -307,6 +307,106 @@ describe('Revenue & claims', () => {
   });
 });
 
+describe('Workforce', () => {
+  const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
+  const choose = async (branch: string) => {
+    await screen.findByRole('option', { name: 'Kondapur' });
+    fireEvent.change(screen.getByRole('combobox', { name: 'Branch' }), { target: { value: branch } });
+  };
+
+  it('shows the numbers of the design', async () => {
+    open('/workforce');
+    expect(screen.getByText(/^Every employee, every branch/)).toBeTruthy();
+    const text = await tiles();
+    for (const value of [
+      'Total staff1,326',
+      'Present1,24393.7%',
+      'Late today38',
+      'On leave5223 requests pending',
+      'AI · Gaps next 24h74 nurses, 2 GDA, 1 tech',
+    ]) {
+      expect(text).toContain(value);
+    }
+    const attendance = await around('Attendance by category · all branches', 'section');
+    const rows = within(attendance).getAllByRole('listitem');
+    expect(rows).toHaveLength(8);
+    expect(rows[0]?.textContent).toBe('Doctors212 / 22096%');
+    expect(rows[7]?.textContent).toBe('Admin, laundry, drivers99 / 12679%');
+  });
+
+  it('shows the gaps of the branch that is shortest of staff, by unit and shift', async () => {
+    open('/workforce');
+    const table = await screen.findByRole('table', { name: 'Staffing forecast · Kukatpally' });
+    const rows = within(table).getAllByRole('row');
+    expect(rows.map((row) => row.textContent)).toEqual([
+      'UnitToday eveTonightTomorrow AM',
+      'ICU-1-1 short-3 shortOK',
+      'Ward 2AOKOK-2 short',
+      'Ward 3BOKOKOK',
+      'EROK-1 shortOK',
+      'OTOKOK+1 extra',
+      'OP+2 extraOKOK',
+    ]);
+  });
+
+  it('states facts about people, and offers nothing that changes attendance', async () => {
+    open('/workforce');
+    const people = await around('People to talk to', 'section');
+    expect(within(people).getAllByRole('listitem')).toHaveLength(3);
+    expect(people.textContent).toContain('S. Ramesh · GDA, Kukatpally3 absences in 5 weeks, all on Mondays.');
+    expect(people.textContent).not.toMatch(/burnout|second job/i);
+    expect(within(people).queryByRole('button')).toBeNull();
+    expect(screen.queryByRole('button', { name: /roster|^Edit$/i })).toBeNull();
+  });
+
+  it('filters every card by branch and keeps the choice in the address', async () => {
+    const router = open('/workforce');
+    await choose('kondapur');
+    expect(router.state.location.search).toBe('?branch=kondapur');
+    expect(screen.getByText(/^Every employee at Kondapur/)).toBeTruthy();
+    expect(await screen.findByRole('table', { name: 'Staffing forecast · Kondapur' })).toBeTruthy();
+    expect(await screen.findByText('every unit is covered')).toBeTruthy();
+    expect(await screen.findByText('Attendance by category · Kondapur')).toBeTruthy();
+    expect(await screen.findByText('No roster changes suggested for this branch right now.')).toBeTruthy();
+    expect(await screen.findByText('Nobody to follow up with at this branch right now.')).toBeTruthy();
+    await choose('all');
+    expect(router.state.location.search).toBe('');
+  });
+
+  it('shows the whole group when the address names an unknown branch', async () => {
+    open('/workforce?branch=nowhere');
+    expect(await screen.findByRole('table', { name: 'Staffing forecast · Kukatpally' })).toBeTruthy();
+    expect(await tiles()).toContain('1,326');
+    expect(screen.getByRole<HTMLSelectElement>('combobox', { name: 'Branch' }).value).toBe('all');
+  });
+
+  it('sends the roster fix to the nursing head, and the forecast stays the same', async () => {
+    open('/workforce');
+    const card = await around("Cover tonight's ICU gap without agency cost.", 'section');
+    expect(within(card).getByText('Confidence 90%')).toBeTruthy();
+    expect(within(card).getAllByRole('listitem')).toHaveLength(3);
+    fireEvent.click(await within(card).findByRole('button', { name: 'Send to nursing head' }));
+    expect(await screen.findByText(/^Sent to the nursing head, who can make the change/)).toBeTruthy();
+    expect(within(card).getByText('AI roster fix · sent')).toBeTruthy();
+    expect(within(card).queryByRole('button')).toBeNull();
+    // Only a message was sent, so the shortage is still there.
+    expect(screen.getByText('-3 short')).toBeTruthy();
+    expect(await tiles()).toContain('Gaps next 24h7');
+  });
+
+  it('hides the send button from someone who may act only on another branch', async () => {
+    open(
+      '/workforce',
+      withWorld((world) => {
+        world.me.branchScope = ['nizampet'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(await screen.findByText("Cover tonight's ICU gap without agency cost.")).toBeTruthy();
+    expect(screen.queryByRole('button', { name: 'Send to nursing head' })).toBeNull();
+  });
+});
+
 describe('Approvals centre', () => {
   const tiles = async () => (await screen.findByRole('region', { name: 'Key numbers' })).textContent;
   const rows = () =>
