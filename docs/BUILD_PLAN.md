@@ -19,7 +19,7 @@ Tick items as they're done. Definition of done for every screen: matches its PNG
 - [x] ADRs in `docs/adr/`
 
 Notes for the screens:
-- Start mocks with `startMockApi()` from `@hospimind/mock/browser`. On mobile, use `createMockFetch` if `msw/native` misbehaves. Neither has been run in a real browser or phone yet.
+- Start mocks with `startMockApi()` from `@hospimind/mock/browser`. On mobile, use `createMockFetch` if `msw/native` misbehaves. The browser version works in Chrome (16 Dec). The phone version has not been run yet.
 - After any mutation or tick, invalidate all queries: one action changes several screens.
 - Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan, roster), Open roster, Plan field visits. "See orders" has the action target `comingSoon`.
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
@@ -43,10 +43,13 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 | 12 | Polish, deployment, demo script |
 
 ## 2. Web app (`apps/web`)
-- [ ] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
+- [x] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
 - [ ] `packages/ui-web`: Card, StatTile (+ Sparkline), Badge/Pill, Button variants, DataTable, ProgressBar, RiskDot, AiInsightCard (orange glow), BedTile, Ring gauge, SectionHeader, Toast
+  - Done so far: Card, StatTile, Sparkline, Badge. Add the rest when a screen first needs them.
 - [ ] App shell: sidebar (6 live entries + 3 disabled "Coming soon"), "Hospimind is watching" card, user footer; top bar with Ask (Ctrl K → chat panel), Live clock, notifications; "Illustrative data" badge
+  - Done so far: sidebar with the watching card, badge and user footer. Still to do: top bar.
 - [ ] 04 Command dashboard
+  - Done so far: Occupancy tile.
 - [ ] 05 Beds & patient flow (branch selector; Accept plan mutation)
 - [ ] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
 - [ ] 06 Revenue & claims (claim fix actions)

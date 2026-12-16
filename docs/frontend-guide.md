@@ -38,6 +38,15 @@ const { data, isPending, error } = useGetDashboardSummary({ branch: 'all' });
 ### MSW: the pretend backend
 Mock Service Worker is a library that catches API calls inside the browser and answers them with our sample data. The calls still appear in the browser's Network tab, like real ones.
 
+### Vite: runs the web app
+`pnpm dev:web` starts it. It turns our TypeScript into something the browser can run, and updates the page when you save a file. `pnpm build` makes the final files to put on a server.
+
+### React Router: which screen to show
+It matches the address to a screen, like routes in ASP.NET. `/command` shows the Command dashboard. The list is in [routes.tsx](../apps/web/src/routes.tsx).
+
+### Tailwind: styling
+Instead of writing CSS files, we put small class names on the element: `p-8` is padding, `text-ink-secondary` is the grey text colour. Our colours come from `packages/tokens` through [tailwind.config.ts](../apps/web/tailwind.config.ts). Tailwind's own colours are switched off, so a colour that isn't in the tokens does nothing.
+
 ### Vitest: runs the tests
 Like xUnit. `pnpm test` runs all of them.
 
@@ -60,6 +69,7 @@ Screen shows 81%    the reply has the same shape either way
 
 | Step | Where to look |
 |---|---|
+| The tile on the screen | [OccupancyTile.tsx](../apps/web/src/screens/command/OccupancyTile.tsx) |
 | Shape of the data | [openapi.yaml](../packages/contracts/openapi.yaml), search for `/dashboard/summary` |
 | Generated hook | [dashboard.ts](../packages/contracts/src/generated/endpoints/dashboard/dashboard.ts) |
 | Wrapper around `fetch` | [http.ts](../packages/contracts/src/http.ts) |
@@ -83,7 +93,7 @@ This is why we never type a total into a screen.
 
 ## Going live later
 
-When the app starts, it checks `VITE_API_MODE`. With `mock` it starts MSW. With `live` it skips MSW and uses the gateway's address. The screens don't change. (The switch is added with the web app.)
+When the app starts, it checks `VITE_API_MODE`. With `mock` it starts MSW. With `live` it skips MSW and uses the gateway's address. The screens don't change. The switch is in [apiMode.ts](../apps/web/src/apiMode.ts). If the setting is missing, the app shows an error instead of sample data.
 
 ## I want to change something
 
@@ -92,6 +102,8 @@ When the app starts, it checks `VITE_API_MODE`. With `mock` it starts MSW. With 
 | A sample number or name | `packages/mock/src/seed`, and [mock-world.md](mock-world.md) |
 | A business rule, such as the 10% discount limit | `packages/domain/src/approvals.ts` |
 | How money or dates look | `packages/domain/src/format.ts` and `clock.ts` |
+| Fixed text in the web app, such as a menu name | `apps/web/src/strings.ts` |
+| The menu | `apps/web/src/shell/navItems.ts`, and `routes.tsx` for the page it opens |
 | A colour or spacing | `packages/tokens/src/index.ts` |
 | What an API call returns | `openapi.yaml` first, then `pnpm codegen`, then the mock, then the screen |
 
