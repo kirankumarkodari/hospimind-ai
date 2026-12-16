@@ -1,7 +1,7 @@
 import { checkPolicy, type ApprovalFacts } from '@hospimind/domain';
 import type { ApprovalStatus, ApprovalType, Verdict } from '@hospimind/contracts';
 import { rupees } from '../money';
-import { dateRange } from '../story';
+import { dayMonth } from '../story';
 import type { BranchId } from './branches';
 
 export interface ApprovalState {
@@ -26,7 +26,7 @@ type DatedText = string | ((openedAt: Date) => string);
 
 interface Draft {
   title: string;
-  subtitle: DatedText;
+  subtitle: string;
   /** null = the whole group */
   branchId: BranchId | null;
   amountPaise?: number;
@@ -36,21 +36,8 @@ interface Draft {
   facts: ApprovalFacts;
 }
 
-/** "2 days · 14–15 Dec" */
-function leaveDates(inDays: number, days: number): DatedText {
-  return (openedAt) => `${days} ${days === 1 ? 'day' : 'days'} · ${dateRange(openedAt, inDays, days)}`;
-}
-
 /** The rows drawn in the designs, in design order. */
 const DESIGNED: Draft[] = [
-  {
-    title: 'K. Divya · Staff nurse, Kukatpally',
-    subtitle: leaveDates(6, 2),
-    branchId: 'kukatpally',
-    scorePct: 96,
-    reason: 'Roster covered by J. Kavya',
-    facts: { type: 'leave', rosterCovered: true, seniorStaff: false },
-  },
   {
     title: 'Knee package · 8% on ₹40,000',
     subtitle: 'Ortho · Kukatpally',
@@ -139,23 +126,6 @@ const overtime = (row: Common, hoursOverCap = 0): Draft => ({
 function common([title, subtitle, branchId, amount, scorePct, reason]: Common): Omit<Draft, 'facts'> {
   return { title, subtitle, branchId, amountPaise: rupees(amount), scorePct, reason };
 }
-
-const leave = (
-  person: string,
-  branchId: BranchId,
-  inDays: number,
-  days: number,
-  coveredBy: string | null,
-  scorePct: number,
-  seniorStaff = false,
-): Draft => ({
-  title: person,
-  subtitle: leaveDates(inDays, days),
-  branchId,
-  scorePct,
-  reason: coveredBy ? `Roster covered by ${coveredBy}` : 'Nobody on the roster to cover yet',
-  facts: { type: 'leave', rosterCovered: coveredBy !== null, seniorStaff },
-});
 
 /** The rest of the queue. Policy results are worked out from the facts, never typed in. */
 const GENERATED: Draft[] = [
@@ -316,7 +286,7 @@ const GENERATED: Draft[] = [
     'kukatpally',
     7200,
     94,
-    (openedAt) => `Within cap, late surgery on ${dateRange(openedAt, -3)}`,
+    (openedAt) => `Within cap, late surgery on ${dayMonth(openedAt, -3)}`,
   ]),
   overtime(['Radiology technician', 'Kondapur', 'kondapur', 2800, 95, 'Within cap, covered a colleague']),
   overtime([
@@ -325,7 +295,7 @@ const GENERATED: Draft[] = [
     'kadapa',
     5600,
     92,
-    (openedAt) => `Within cap, extra session on ${dateRange(openedAt, -2)}`,
+    (openedAt) => `Within cap, extra session on ${dayMonth(openedAt, -2)}`,
   ]),
   overtime(['Security · 3 people', 'Proddutur', 'proddutur', 4100, 93, 'Within cap, night cover']),
   overtime([
@@ -344,55 +314,24 @@ const GENERATED: Draft[] = [
     94,
     'Within cap, weekend sessions',
   ]),
-
-  // Senior staff: goes to the owner
-  leave('Dr. P. Suresh · Branch head, Kadapa', 'kadapa', 13, 3, 'Dr. N. Latha', 92, true),
-  leave('Dr. V. Meena · Head of ICU, Nizampet', 'nizampet', 10, 2, 'Dr. A. Kiran', 90, true),
-  leave('R. Sujatha · Nursing head, Kukatpally', 'kukatpally', 8, 1, 'M. Prasanna', 95, true),
-  leave('Dr. T. Harish · Chief surgeon, Kondapur', 'kondapur', 18, 4, 'Dr. S. Bharath', 88, true),
-  leave('B. Narendra · Finance head, Sri Sri Prema', 'sri-sri-prema', 9, 2, 'L. Swathi', 93, true),
-
-  // Roster covered
-  leave('M. Swapna · Staff nurse, Nizampet', 'nizampet', 4, 1, 'D. Anusha', 96),
-  leave('G. Rajesh · GDA, Nizampet', 'nizampet', 7, 2, 'K. Mahesh', 93),
-  leave('T. Lavanya · Lab technician, Kondapur', 'kondapur', 3, 1, 'P. Naveen', 95),
-  leave('Ch. Srikanth · Pharmacist, Kondapur', 'kondapur', 11, 3, 'V. Pavani', 90),
-  leave('N. Bhavani · Physiotherapist, Sri Sri Prema', 'sri-sri-prema', 6, 2, 'S. Kalyan', 94),
-  leave('Y. Ravi Teja · Ward boy, Kadapa', 'kadapa', 5, 1, 'B. Ramu', 92),
-  leave('S. Mounika · Staff nurse, Kadapa', 'kadapa', 9, 2, 'G. Sirisha', 94),
-  leave('P. Venkatesh · Security, Proddutur', 'proddutur', 2, 1, 'A. Shankar', 97),
-  leave('D. Aruna · Housekeeping, Proddutur', 'proddutur', 4, 2, 'R. Padma', 93),
-  leave('K. Harika · Front office, Kukatpally', 'kukatpally', 3, 1, 'N. Sravani', 96),
-  leave('L. Praveen · OT technician, Kukatpally', 'kukatpally', 12, 2, 'J. Vamsi', 91),
-
-  // Not covered yet
-  leave('A. Roja · Staff nurse, Kukatpally', 'kukatpally', 2, 3, null, 42),
-  leave('M. Yadagiri · GDA, Kukatpally', 'kukatpally', 1, 2, null, 44),
-  leave('V. Sandhya · ICU nurse, Nizampet', 'nizampet', 1, 2, null, 35),
-  leave('E. Karthik · ER technician, Kadapa', 'kadapa', 2, 1, null, 48),
-  leave('P. Deepika · Staff nurse, Kondapur', 'kondapur', 14, 4, null, 46),
-  leave('T. Nagesh · Driver, Proddutur', 'proddutur', 6, 2, null, 49),
 ];
 
 export function seedApprovals(openedAt: Date): ApprovalState[] {
-  return [...DESIGNED, ...GENERATED].map(
-    ({ facts, amountPaise, verdict, subtitle, reason, ...rest }, index) => {
-      const policy = checkPolicy(facts);
-      const write = (text: DatedText): string => (typeof text === 'string' ? text : text(openedAt));
-      return {
-        ...rest,
-        ...policy,
-        subtitle: write(subtitle),
-        reason: write(reason),
-        id: `AP-${2052 - index}`,
-        type: facts.type,
-        amountPaise: amountPaise ?? null,
-        verdict: verdict ?? (policy.passesPolicy ? 'approve' : 'your_call'),
-        status: 'pending',
-        decidedAt: null,
-      };
-    },
-  );
+  return [...DESIGNED, ...GENERATED].map(({ facts, amountPaise, verdict, reason, ...rest }, index) => {
+    const policy = checkPolicy(facts);
+    const write = (text: DatedText): string => (typeof text === 'string' ? text : text(openedAt));
+    return {
+      ...rest,
+      ...policy,
+      reason: write(reason),
+      id: `AP-${2052 - index}`,
+      type: facts.type,
+      amountPaise: amountPaise ?? null,
+      verdict: verdict ?? (policy.passesPolicy ? 'approve' : 'your_call'),
+      status: 'pending',
+      decidedAt: null,
+    };
+  });
 }
 
 /** Average time from request to decision, last 8 weeks. The last value is this week. */
@@ -401,6 +340,5 @@ export const DECISION_TIME_MINUTES = [420, 360, 310, 270, 235, 215, 205, 200];
 export const APPROVAL_RULES = [
   { id: 'discount-limit', text: 'Discounts above 10% go to the owner' },
   { id: 'three-quotes', text: 'Purchases above ₹1 lakh need three quotes' },
-  { id: 'leave-cover', text: 'Leave only when the roster is covered' },
   { id: 'people-decide', text: 'AI suggests, people decide. Every action is in the audit log.' },
 ];

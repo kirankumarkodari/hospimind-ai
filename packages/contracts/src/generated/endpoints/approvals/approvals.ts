@@ -7,12 +7,9 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -25,7 +22,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -39,7 +36,7 @@ import type {
   Insight,
   ListApprovalsParams,
   ProblemResponse,
-  RunActionRequest
+  RunActionRequest,
 } from '../../model';
 
 import { apiFetch } from '../../../http';
@@ -47,594 +44,688 @@ import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-
-
-export const getListApprovalsUrl = (params?: ListApprovalsParams,) => {
+export const getListApprovalsUrl = (params?: ListApprovalsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/approvals?${stringifiedParams}` : `/approvals`
-}
+  return stringifiedParams.length > 0 ? `/approvals?${stringifiedParams}` : `/approvals`;
+};
 
-export const listApprovals = async (params?: ListApprovalsParams, options?: RequestInit): Promise<ApprovalPage> => {
-  
-  return apiFetch<ApprovalPage>(getListApprovalsUrl(params),
-  {      
+export const listApprovals = async (
+  params?: ListApprovalsParams,
+  options?: RequestInit,
+): Promise<ApprovalPage> => {
+  return apiFetch<ApprovalPage>(getListApprovalsUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getListApprovalsQueryKey = (params?: ListApprovalsParams) => {
+  return [`/approvals`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getListApprovalsQueryKey = (params?: ListApprovalsParams,) => {
-    return [
-    `/approvals`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getListApprovalsQueryOptions = <TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<unknown>>(params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getListApprovalsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listApprovals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListApprovalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getListApprovalsQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getListApprovalsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listApprovals>>> = ({ signal }) =>
+    listApprovals(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listApprovals>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof listApprovals>>> = ({ signal }) => listApprovals(params, { signal, ...requestOptions });
+export type ListApprovalsQueryResult = NonNullable<Awaited<ReturnType<typeof listApprovals>>>;
+export type ListApprovalsQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type ListApprovalsQueryResult = NonNullable<Awaited<ReturnType<typeof listApprovals>>>
-export type ListApprovalsQueryError = ErrorType<unknown>
-
-
-export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<unknown>>(
- params: undefined |  ListApprovalsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> & Pick<
+export function useListApprovals<
+  TData = Awaited<ReturnType<typeof listApprovals>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | ListApprovalsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof listApprovals>>,
           TError,
           Awaited<ReturnType<typeof listApprovals>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<unknown>>(
- params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListApprovals<
+  TData = Awaited<ReturnType<typeof listApprovals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListApprovalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof listApprovals>>,
           TError,
           Awaited<ReturnType<typeof listApprovals>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<unknown>>(
- params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListApprovals<
+  TData = Awaited<ReturnType<typeof listApprovals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListApprovalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useListApprovals<TData = Awaited<ReturnType<typeof listApprovals>>, TError = ErrorType<unknown>>(
- params?: ListApprovalsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useListApprovals<
+  TData = Awaited<ReturnType<typeof listApprovals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListApprovalsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listApprovals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListApprovalsQueryOptions(params, options);
 
-  const queryOptions = getListApprovalsQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetApprovalsSummaryUrl = () => {
+  return `/approvals/summary`;
+};
 
-
-  
-
-  return `/approvals/summary`
-}
-
-export const getApprovalsSummary = async ( options?: RequestInit): Promise<ApprovalsSummary> => {
-  
-  return apiFetch<ApprovalsSummary>(getGetApprovalsSummaryUrl(),
-  {      
+export const getApprovalsSummary = async (options?: RequestInit): Promise<ApprovalsSummary> => {
+  return apiFetch<ApprovalsSummary>(getGetApprovalsSummaryUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetApprovalsSummaryQueryKey = () => {
-    return [
-    `/approvals/summary`
-    ] as const;
-    }
+  return [`/approvals/summary`] as const;
+};
 
-    
-export const getGetApprovalsSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getApprovalsSummary>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetApprovalsSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApprovalsSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetApprovalsSummaryQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApprovalsSummaryQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalsSummary>>> = ({ signal }) =>
+    getApprovalsSummary({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApprovalsSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalsSummary>>> = ({ signal }) => getApprovalsSummary({ signal, ...requestOptions });
+export type GetApprovalsSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalsSummary>>>;
+export type GetApprovalsSummaryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApprovalsSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalsSummary>>>
-export type GetApprovalsSummaryQueryError = ErrorType<unknown>
-
-
-export function useGetApprovalsSummary<TData = Awaited<ReturnType<typeof getApprovalsSummary>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>> & Pick<
+export function useGetApprovalsSummary<
+  TData = Awaited<ReturnType<typeof getApprovalsSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalsSummary>>,
           TError,
           Awaited<ReturnType<typeof getApprovalsSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalsSummary<TData = Awaited<ReturnType<typeof getApprovalsSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalsSummary<
+  TData = Awaited<ReturnType<typeof getApprovalsSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalsSummary>>,
           TError,
           Awaited<ReturnType<typeof getApprovalsSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalsSummary<TData = Awaited<ReturnType<typeof getApprovalsSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalsSummary<
+  TData = Awaited<ReturnType<typeof getApprovalsSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetApprovalsSummary<TData = Awaited<ReturnType<typeof getApprovalsSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetApprovalsSummary<
+  TData = Awaited<ReturnType<typeof getApprovalsSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalsSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetApprovalsSummaryQueryOptions(options);
 
-  const queryOptions = getGetApprovalsSummaryQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const getDecideApprovalUrl = (approvalId: string) => {
+  return `/approvals/${approvalId}/decision`;
+};
 
-
-
-export const getDecideApprovalUrl = (approvalId: string,) => {
-
-
-  
-
-  return `/approvals/${approvalId}/decision`
-}
-
-export const decideApproval = async (approvalId: string,
-    decisionRequest: DecisionRequest, options?: RequestInit): Promise<Approval> => {
-  
-  return apiFetch<Approval>(getDecideApprovalUrl(approvalId),
-  {      
+export const decideApproval = async (
+  approvalId: string,
+  decisionRequest: DecisionRequest,
+  options?: RequestInit,
+): Promise<Approval> => {
+  return apiFetch<Approval>(getDecideApprovalUrl(approvalId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      decisionRequest,)
-  }
-);}
+    body: JSON.stringify(decisionRequest),
+  });
+};
 
+export const getDecideApprovalMutationOptions = <
+  TError = ErrorType<ProblemResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof decideApproval>>,
+    TError,
+    { approvalId: string; data: DecisionRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof decideApproval>>,
+  TError,
+  { approvalId: string; data: DecisionRequest },
+  TContext
+> => {
+  const mutationKey = ['decideApproval'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof decideApproval>>,
+    { approvalId: string; data: DecisionRequest }
+  > = (props) => {
+    const { approvalId, data } = props ?? {};
 
+    return decideApproval(approvalId, data, requestOptions);
+  };
 
-export const getDecideApprovalMutationOptions = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideApproval>>, TError,{approvalId: string;data: DecisionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof decideApproval>>, TError,{approvalId: string;data: DecisionRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['decideApproval'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type DecideApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof decideApproval>>>;
+export type DecideApprovalMutationBody = DecisionRequest;
+export type DecideApprovalMutationError = ErrorType<ProblemResponse>;
 
-      
+export const useDecideApproval = <TError = ErrorType<ProblemResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof decideApproval>>,
+      TError,
+      { approvalId: string; data: DecisionRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof decideApproval>>,
+  TError,
+  { approvalId: string; data: DecisionRequest },
+  TContext
+> => {
+  const mutationOptions = getDecideApprovalMutationOptions(options);
 
+  return useMutation(mutationOptions, queryClient);
+};
+export const getBulkApproveUrl = () => {
+  return `/approvals/bulk-approve`;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof decideApproval>>, {approvalId: string;data: DecisionRequest}> = (props) => {
-          const {approvalId,data} = props ?? {};
-
-          return  decideApproval(approvalId,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type DecideApprovalMutationResult = NonNullable<Awaited<ReturnType<typeof decideApproval>>>
-    export type DecideApprovalMutationBody = DecisionRequest
-    export type DecideApprovalMutationError = ErrorType<ProblemResponse>
-
-    export const useDecideApproval = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof decideApproval>>, TError,{approvalId: string;data: DecisionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof decideApproval>>,
-        TError,
-        {approvalId: string;data: DecisionRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getDecideApprovalMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    export const getBulkApproveUrl = () => {
-
-
-  
-
-  return `/approvals/bulk-approve`
-}
-
-export const bulkApprove = async (bulkApproveRequest: BulkApproveRequest, options?: RequestInit): Promise<BulkApproveResult> => {
-  
-  return apiFetch<BulkApproveResult>(getBulkApproveUrl(),
-  {      
+export const bulkApprove = async (
+  bulkApproveRequest: BulkApproveRequest,
+  options?: RequestInit,
+): Promise<BulkApproveResult> => {
+  return apiFetch<BulkApproveResult>(getBulkApproveUrl(), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      bulkApproveRequest,)
-  }
-);}
+    body: JSON.stringify(bulkApproveRequest),
+  });
+};
 
+export const getBulkApproveMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof bulkApprove>>,
+    TError,
+    { data: BulkApproveRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof bulkApprove>>,
+  TError,
+  { data: BulkApproveRequest },
+  TContext
+> => {
+  const mutationKey = ['bulkApprove'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof bulkApprove>>,
+    { data: BulkApproveRequest }
+  > = (props) => {
+    const { data } = props ?? {};
 
+    return bulkApprove(data, requestOptions);
+  };
 
-export const getBulkApproveMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkApprove>>, TError,{data: BulkApproveRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof bulkApprove>>, TError,{data: BulkApproveRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['bulkApprove'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type BulkApproveMutationResult = NonNullable<Awaited<ReturnType<typeof bulkApprove>>>;
+export type BulkApproveMutationBody = BulkApproveRequest;
+export type BulkApproveMutationError = ErrorType<unknown>;
 
-      
+export const useBulkApprove = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof bulkApprove>>,
+      TError,
+      { data: BulkApproveRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof bulkApprove>>,
+  TError,
+  { data: BulkApproveRequest },
+  TContext
+> => {
+  const mutationOptions = getBulkApproveMutationOptions(options);
 
+  return useMutation(mutationOptions, queryClient);
+};
+export const getGetApprovalRulesUrl = () => {
+  return `/approvals/rules`;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof bulkApprove>>, {data: BulkApproveRequest}> = (props) => {
-          const {data} = props ?? {};
-
-          return  bulkApprove(data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type BulkApproveMutationResult = NonNullable<Awaited<ReturnType<typeof bulkApprove>>>
-    export type BulkApproveMutationBody = BulkApproveRequest
-    export type BulkApproveMutationError = ErrorType<unknown>
-
-    export const useBulkApprove = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof bulkApprove>>, TError,{data: BulkApproveRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof bulkApprove>>,
-        TError,
-        {data: BulkApproveRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getBulkApproveMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    export const getGetApprovalRulesUrl = () => {
-
-
-  
-
-  return `/approvals/rules`
-}
-
-export const getApprovalRules = async ( options?: RequestInit): Promise<ApprovalRule[]> => {
-  
-  return apiFetch<ApprovalRule[]>(getGetApprovalRulesUrl(),
-  {      
+export const getApprovalRules = async (options?: RequestInit): Promise<ApprovalRule[]> => {
+  return apiFetch<ApprovalRule[]>(getGetApprovalRulesUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetApprovalRulesQueryKey = () => {
-    return [
-    `/approvals/rules`
-    ] as const;
-    }
+  return [`/approvals/rules`] as const;
+};
 
-    
-export const getGetApprovalRulesQueryOptions = <TData = Awaited<ReturnType<typeof getApprovalRules>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetApprovalRulesQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApprovalRules>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetApprovalRulesQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApprovalRulesQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalRules>>> = ({ signal }) =>
+    getApprovalRules({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApprovalRules>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalRules>>> = ({ signal }) => getApprovalRules({ signal, ...requestOptions });
+export type GetApprovalRulesQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalRules>>>;
+export type GetApprovalRulesQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApprovalRulesQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalRules>>>
-export type GetApprovalRulesQueryError = ErrorType<unknown>
-
-
-export function useGetApprovalRules<TData = Awaited<ReturnType<typeof getApprovalRules>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>> & Pick<
+export function useGetApprovalRules<
+  TData = Awaited<ReturnType<typeof getApprovalRules>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalRules>>,
           TError,
           Awaited<ReturnType<typeof getApprovalRules>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalRules<TData = Awaited<ReturnType<typeof getApprovalRules>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalRules<
+  TData = Awaited<ReturnType<typeof getApprovalRules>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalRules>>,
           TError,
           Awaited<ReturnType<typeof getApprovalRules>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalRules<TData = Awaited<ReturnType<typeof getApprovalRules>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalRules<
+  TData = Awaited<ReturnType<typeof getApprovalRules>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetApprovalRules<TData = Awaited<ReturnType<typeof getApprovalRules>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetApprovalRules<
+  TData = Awaited<ReturnType<typeof getApprovalRules>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalRules>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetApprovalRulesQueryOptions(options);
 
-  const queryOptions = getGetApprovalRulesQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetApprovalPatternsUrl = () => {
+  return `/approvals/patterns`;
+};
 
-
-  
-
-  return `/approvals/patterns`
-}
-
-export const getApprovalPatterns = async ( options?: RequestInit): Promise<Insight[]> => {
-  
-  return apiFetch<Insight[]>(getGetApprovalPatternsUrl(),
-  {      
+export const getApprovalPatterns = async (options?: RequestInit): Promise<Insight[]> => {
+  return apiFetch<Insight[]>(getGetApprovalPatternsUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetApprovalPatternsQueryKey = () => {
-    return [
-    `/approvals/patterns`
-    ] as const;
-    }
+  return [`/approvals/patterns`] as const;
+};
 
-    
-export const getGetApprovalPatternsQueryOptions = <TData = Awaited<ReturnType<typeof getApprovalPatterns>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetApprovalPatternsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getApprovalPatterns>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetApprovalPatternsQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetApprovalPatternsQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalPatterns>>> = ({ signal }) =>
+    getApprovalPatterns({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getApprovalPatterns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getApprovalPatterns>>> = ({ signal }) => getApprovalPatterns({ signal, ...requestOptions });
+export type GetApprovalPatternsQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalPatterns>>>;
+export type GetApprovalPatternsQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetApprovalPatternsQueryResult = NonNullable<Awaited<ReturnType<typeof getApprovalPatterns>>>
-export type GetApprovalPatternsQueryError = ErrorType<unknown>
-
-
-export function useGetApprovalPatterns<TData = Awaited<ReturnType<typeof getApprovalPatterns>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>> & Pick<
+export function useGetApprovalPatterns<
+  TData = Awaited<ReturnType<typeof getApprovalPatterns>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalPatterns>>,
           TError,
           Awaited<ReturnType<typeof getApprovalPatterns>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalPatterns<TData = Awaited<ReturnType<typeof getApprovalPatterns>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalPatterns<
+  TData = Awaited<ReturnType<typeof getApprovalPatterns>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getApprovalPatterns>>,
           TError,
           Awaited<ReturnType<typeof getApprovalPatterns>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetApprovalPatterns<TData = Awaited<ReturnType<typeof getApprovalPatterns>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetApprovalPatterns<
+  TData = Awaited<ReturnType<typeof getApprovalPatterns>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetApprovalPatterns<TData = Awaited<ReturnType<typeof getApprovalPatterns>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetApprovalPatterns<
+  TData = Awaited<ReturnType<typeof getApprovalPatterns>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getApprovalPatterns>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetApprovalPatternsQueryOptions(options);
 
-  const queryOptions = getGetApprovalPatternsQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 /**
  * Runs a command attached to a spotted pattern (e.g. ask vendors for quotes).
  */
-export const getRunPatternActionUrl = (patternId: string,) => {
+export const getRunPatternActionUrl = (patternId: string) => {
+  return `/approvals/patterns/${patternId}/actions`;
+};
 
-
-  
-
-  return `/approvals/patterns/${patternId}/actions`
-}
-
-export const runPatternAction = async (patternId: string,
-    runActionRequest: RunActionRequest, options?: RequestInit): Promise<Insight> => {
-  
-  return apiFetch<Insight>(getRunPatternActionUrl(patternId),
-  {      
+export const runPatternAction = async (
+  patternId: string,
+  runActionRequest: RunActionRequest,
+  options?: RequestInit,
+): Promise<Insight> => {
+  return apiFetch<Insight>(getRunPatternActionUrl(patternId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      runActionRequest,)
-  }
-);}
+    body: JSON.stringify(runActionRequest),
+  });
+};
 
+export const getRunPatternActionMutationOptions = <
+  TError = ErrorType<ProblemResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof runPatternAction>>,
+    TError,
+    { patternId: string; data: RunActionRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof runPatternAction>>,
+  TError,
+  { patternId: string; data: RunActionRequest },
+  TContext
+> => {
+  const mutationKey = ['runPatternAction'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof runPatternAction>>,
+    { patternId: string; data: RunActionRequest }
+  > = (props) => {
+    const { patternId, data } = props ?? {};
 
+    return runPatternAction(patternId, data, requestOptions);
+  };
 
-export const getRunPatternActionMutationOptions = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runPatternAction>>, TError,{patternId: string;data: RunActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof runPatternAction>>, TError,{patternId: string;data: RunActionRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['runPatternAction'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type RunPatternActionMutationResult = NonNullable<Awaited<ReturnType<typeof runPatternAction>>>;
+export type RunPatternActionMutationBody = RunActionRequest;
+export type RunPatternActionMutationError = ErrorType<ProblemResponse>;
 
-      
+export const useRunPatternAction = <TError = ErrorType<ProblemResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof runPatternAction>>,
+      TError,
+      { patternId: string; data: RunActionRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof runPatternAction>>,
+  TError,
+  { patternId: string; data: RunActionRequest },
+  TContext
+> => {
+  const mutationOptions = getRunPatternActionMutationOptions(options);
 
-
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof runPatternAction>>, {patternId: string;data: RunActionRequest}> = (props) => {
-          const {patternId,data} = props ?? {};
-
-          return  runPatternAction(patternId,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RunPatternActionMutationResult = NonNullable<Awaited<ReturnType<typeof runPatternAction>>>
-    export type RunPatternActionMutationBody = RunActionRequest
-    export type RunPatternActionMutationError = ErrorType<ProblemResponse>
-
-    export const useRunPatternAction = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof runPatternAction>>, TError,{patternId: string;data: RunActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof runPatternAction>>,
-        TError,
-        {patternId: string;data: RunActionRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getRunPatternActionMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient);
+};

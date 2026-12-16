@@ -7,12 +7,9 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -25,7 +22,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -37,7 +34,7 @@ import type {
   KpiSet,
   Referrer,
   VisitPlan,
-  WeekCount
+  WeekCount,
 } from '../../model';
 
 import { apiFetch } from '../../../http';
@@ -45,573 +42,682 @@ import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-
-
-export const getGetReferralSummaryUrl = (params?: GetReferralSummaryParams,) => {
+export const getGetReferralSummaryUrl = (params?: GetReferralSummaryParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/referrals/summary?${stringifiedParams}` : `/referrals/summary`
-}
+  return stringifiedParams.length > 0 ? `/referrals/summary?${stringifiedParams}` : `/referrals/summary`;
+};
 
-export const getReferralSummary = async (params?: GetReferralSummaryParams, options?: RequestInit): Promise<KpiSet> => {
-  
-  return apiFetch<KpiSet>(getGetReferralSummaryUrl(params),
-  {      
+export const getReferralSummary = async (
+  params?: GetReferralSummaryParams,
+  options?: RequestInit,
+): Promise<KpiSet> => {
+  return apiFetch<KpiSet>(getGetReferralSummaryUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetReferralSummaryQueryKey = (params?: GetReferralSummaryParams) => {
+  return [`/referrals/summary`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetReferralSummaryQueryKey = (params?: GetReferralSummaryParams,) => {
-    return [
-    `/referrals/summary`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetReferralSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getReferralSummary>>, TError = ErrorType<unknown>>(params?: GetReferralSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetReferralSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getReferralSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetReferralSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetReferralSummaryQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetReferralSummaryQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferralSummary>>> = ({ signal }) =>
+    getReferralSummary(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getReferralSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getReferralSummary>>> = ({ signal }) => getReferralSummary(params, { signal, ...requestOptions });
+export type GetReferralSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getReferralSummary>>>;
+export type GetReferralSummaryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetReferralSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getReferralSummary>>>
-export type GetReferralSummaryQueryError = ErrorType<unknown>
-
-
-export function useGetReferralSummary<TData = Awaited<ReturnType<typeof getReferralSummary>>, TError = ErrorType<unknown>>(
- params: undefined |  GetReferralSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>> & Pick<
+export function useGetReferralSummary<
+  TData = Awaited<ReturnType<typeof getReferralSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetReferralSummaryParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getReferralSummary>>,
           TError,
           Awaited<ReturnType<typeof getReferralSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetReferralSummary<TData = Awaited<ReturnType<typeof getReferralSummary>>, TError = ErrorType<unknown>>(
- params?: GetReferralSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReferralSummary<
+  TData = Awaited<ReturnType<typeof getReferralSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetReferralSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getReferralSummary>>,
           TError,
           Awaited<ReturnType<typeof getReferralSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetReferralSummary<TData = Awaited<ReturnType<typeof getReferralSummary>>, TError = ErrorType<unknown>>(
- params?: GetReferralSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetReferralSummary<
+  TData = Awaited<ReturnType<typeof getReferralSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetReferralSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetReferralSummary<TData = Awaited<ReturnType<typeof getReferralSummary>>, TError = ErrorType<unknown>>(
- params?: GetReferralSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetReferralSummary<
+  TData = Awaited<ReturnType<typeof getReferralSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetReferralSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getReferralSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetReferralSummaryQueryOptions(params, options);
 
-  const queryOptions = getGetReferralSummaryQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetTopReferrersUrl = (params?: GetTopReferrersParams,) => {
+export const getGetTopReferrersUrl = (params?: GetTopReferrersParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/referrals/top?${stringifiedParams}` : `/referrals/top`
-}
+  return stringifiedParams.length > 0 ? `/referrals/top?${stringifiedParams}` : `/referrals/top`;
+};
 
-export const getTopReferrers = async (params?: GetTopReferrersParams, options?: RequestInit): Promise<Referrer[]> => {
-  
-  return apiFetch<Referrer[]>(getGetTopReferrersUrl(params),
-  {      
+export const getTopReferrers = async (
+  params?: GetTopReferrersParams,
+  options?: RequestInit,
+): Promise<Referrer[]> => {
+  return apiFetch<Referrer[]>(getGetTopReferrersUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetTopReferrersQueryKey = (params?: GetTopReferrersParams) => {
+  return [`/referrals/top`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetTopReferrersQueryKey = (params?: GetTopReferrersParams,) => {
-    return [
-    `/referrals/top`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetTopReferrersQueryOptions = <TData = Awaited<ReturnType<typeof getTopReferrers>>, TError = ErrorType<unknown>>(params?: GetTopReferrersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetTopReferrersQueryOptions = <
+  TData = Awaited<ReturnType<typeof getTopReferrers>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTopReferrersParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetTopReferrersQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetTopReferrersQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getTopReferrers>>> = ({ signal }) =>
+    getTopReferrers(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getTopReferrers>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getTopReferrers>>> = ({ signal }) => getTopReferrers(params, { signal, ...requestOptions });
+export type GetTopReferrersQueryResult = NonNullable<Awaited<ReturnType<typeof getTopReferrers>>>;
+export type GetTopReferrersQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetTopReferrersQueryResult = NonNullable<Awaited<ReturnType<typeof getTopReferrers>>>
-export type GetTopReferrersQueryError = ErrorType<unknown>
-
-
-export function useGetTopReferrers<TData = Awaited<ReturnType<typeof getTopReferrers>>, TError = ErrorType<unknown>>(
- params: undefined |  GetTopReferrersParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>> & Pick<
+export function useGetTopReferrers<
+  TData = Awaited<ReturnType<typeof getTopReferrers>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetTopReferrersParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTopReferrers>>,
           TError,
           Awaited<ReturnType<typeof getTopReferrers>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetTopReferrers<TData = Awaited<ReturnType<typeof getTopReferrers>>, TError = ErrorType<unknown>>(
- params?: GetTopReferrersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopReferrers<
+  TData = Awaited<ReturnType<typeof getTopReferrers>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTopReferrersParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getTopReferrers>>,
           TError,
           Awaited<ReturnType<typeof getTopReferrers>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetTopReferrers<TData = Awaited<ReturnType<typeof getTopReferrers>>, TError = ErrorType<unknown>>(
- params?: GetTopReferrersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetTopReferrers<
+  TData = Awaited<ReturnType<typeof getTopReferrers>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTopReferrersParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetTopReferrers<TData = Awaited<ReturnType<typeof getTopReferrers>>, TError = ErrorType<unknown>>(
- params?: GetTopReferrersParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetTopReferrers<
+  TData = Awaited<ReturnType<typeof getTopReferrers>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetTopReferrersParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getTopReferrers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetTopReferrersQueryOptions(params, options);
 
-  const queryOptions = getGetTopReferrersQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetDriftRiskUrl = (params?: GetDriftRiskParams,) => {
+export const getGetDriftRiskUrl = (params?: GetDriftRiskParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/referrals/drift-risk?${stringifiedParams}` : `/referrals/drift-risk`
-}
+  return stringifiedParams.length > 0
+    ? `/referrals/drift-risk?${stringifiedParams}`
+    : `/referrals/drift-risk`;
+};
 
-export const getDriftRisk = async (params?: GetDriftRiskParams, options?: RequestInit): Promise<DriftRisk[]> => {
-  
-  return apiFetch<DriftRisk[]>(getGetDriftRiskUrl(params),
-  {      
+export const getDriftRisk = async (
+  params?: GetDriftRiskParams,
+  options?: RequestInit,
+): Promise<DriftRisk[]> => {
+  return apiFetch<DriftRisk[]>(getGetDriftRiskUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetDriftRiskQueryKey = (params?: GetDriftRiskParams) => {
+  return [`/referrals/drift-risk`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetDriftRiskQueryKey = (params?: GetDriftRiskParams,) => {
-    return [
-    `/referrals/drift-risk`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetDriftRiskQueryOptions = <TData = Awaited<ReturnType<typeof getDriftRisk>>, TError = ErrorType<unknown>>(params?: GetDriftRiskParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetDriftRiskQueryOptions = <
+  TData = Awaited<ReturnType<typeof getDriftRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDriftRiskParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetDriftRiskQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetDriftRiskQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getDriftRisk>>> = ({ signal }) =>
+    getDriftRisk(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getDriftRisk>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getDriftRisk>>> = ({ signal }) => getDriftRisk(params, { signal, ...requestOptions });
+export type GetDriftRiskQueryResult = NonNullable<Awaited<ReturnType<typeof getDriftRisk>>>;
+export type GetDriftRiskQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetDriftRiskQueryResult = NonNullable<Awaited<ReturnType<typeof getDriftRisk>>>
-export type GetDriftRiskQueryError = ErrorType<unknown>
-
-
-export function useGetDriftRisk<TData = Awaited<ReturnType<typeof getDriftRisk>>, TError = ErrorType<unknown>>(
- params: undefined |  GetDriftRiskParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>> & Pick<
+export function useGetDriftRisk<
+  TData = Awaited<ReturnType<typeof getDriftRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetDriftRiskParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDriftRisk>>,
           TError,
           Awaited<ReturnType<typeof getDriftRisk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDriftRisk<TData = Awaited<ReturnType<typeof getDriftRisk>>, TError = ErrorType<unknown>>(
- params?: GetDriftRiskParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetDriftRisk<
+  TData = Awaited<ReturnType<typeof getDriftRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDriftRiskParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getDriftRisk>>,
           TError,
           Awaited<ReturnType<typeof getDriftRisk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetDriftRisk<TData = Awaited<ReturnType<typeof getDriftRisk>>, TError = ErrorType<unknown>>(
- params?: GetDriftRiskParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetDriftRisk<
+  TData = Awaited<ReturnType<typeof getDriftRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDriftRiskParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetDriftRisk<TData = Awaited<ReturnType<typeof getDriftRisk>>, TError = ErrorType<unknown>>(
- params?: GetDriftRiskParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetDriftRisk<
+  TData = Awaited<ReturnType<typeof getDriftRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetDriftRiskParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getDriftRisk>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetDriftRiskQueryOptions(params, options);
 
-  const queryOptions = getGetDriftRiskQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetWeeklyReferralsUrl = (params?: GetWeeklyReferralsParams,) => {
+export const getGetWeeklyReferralsUrl = (params?: GetWeeklyReferralsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/referrals/weekly?${stringifiedParams}` : `/referrals/weekly`
-}
+  return stringifiedParams.length > 0 ? `/referrals/weekly?${stringifiedParams}` : `/referrals/weekly`;
+};
 
-export const getWeeklyReferrals = async (params?: GetWeeklyReferralsParams, options?: RequestInit): Promise<WeekCount[]> => {
-  
-  return apiFetch<WeekCount[]>(getGetWeeklyReferralsUrl(params),
-  {      
+export const getWeeklyReferrals = async (
+  params?: GetWeeklyReferralsParams,
+  options?: RequestInit,
+): Promise<WeekCount[]> => {
+  return apiFetch<WeekCount[]>(getGetWeeklyReferralsUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetWeeklyReferralsQueryKey = (params?: GetWeeklyReferralsParams) => {
+  return [`/referrals/weekly`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetWeeklyReferralsQueryKey = (params?: GetWeeklyReferralsParams,) => {
-    return [
-    `/referrals/weekly`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetWeeklyReferralsQueryOptions = <TData = Awaited<ReturnType<typeof getWeeklyReferrals>>, TError = ErrorType<unknown>>(params?: GetWeeklyReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetWeeklyReferralsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWeeklyReferrals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWeeklyReferralsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetWeeklyReferralsQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWeeklyReferralsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyReferrals>>> = ({ signal }) =>
+    getWeeklyReferrals(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWeeklyReferrals>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWeeklyReferrals>>> = ({ signal }) => getWeeklyReferrals(params, { signal, ...requestOptions });
+export type GetWeeklyReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getWeeklyReferrals>>>;
+export type GetWeeklyReferralsQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetWeeklyReferralsQueryResult = NonNullable<Awaited<ReturnType<typeof getWeeklyReferrals>>>
-export type GetWeeklyReferralsQueryError = ErrorType<unknown>
-
-
-export function useGetWeeklyReferrals<TData = Awaited<ReturnType<typeof getWeeklyReferrals>>, TError = ErrorType<unknown>>(
- params: undefined |  GetWeeklyReferralsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>> & Pick<
+export function useGetWeeklyReferrals<
+  TData = Awaited<ReturnType<typeof getWeeklyReferrals>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetWeeklyReferralsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeeklyReferrals>>,
           TError,
           Awaited<ReturnType<typeof getWeeklyReferrals>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeeklyReferrals<TData = Awaited<ReturnType<typeof getWeeklyReferrals>>, TError = ErrorType<unknown>>(
- params?: GetWeeklyReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeeklyReferrals<
+  TData = Awaited<ReturnType<typeof getWeeklyReferrals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWeeklyReferralsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWeeklyReferrals>>,
           TError,
           Awaited<ReturnType<typeof getWeeklyReferrals>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWeeklyReferrals<TData = Awaited<ReturnType<typeof getWeeklyReferrals>>, TError = ErrorType<unknown>>(
- params?: GetWeeklyReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWeeklyReferrals<
+  TData = Awaited<ReturnType<typeof getWeeklyReferrals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWeeklyReferralsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetWeeklyReferrals<TData = Awaited<ReturnType<typeof getWeeklyReferrals>>, TError = ErrorType<unknown>>(
- params?: GetWeeklyReferralsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetWeeklyReferrals<
+  TData = Awaited<ReturnType<typeof getWeeklyReferrals>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWeeklyReferralsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWeeklyReferrals>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWeeklyReferralsQueryOptions(params, options);
 
-  const queryOptions = getGetWeeklyReferralsQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetVisitPlanUrl = () => {
+  return `/referrals/visit-plan`;
+};
 
-
-  
-
-  return `/referrals/visit-plan`
-}
-
-export const getVisitPlan = async ( options?: RequestInit): Promise<VisitPlan> => {
-  
-  return apiFetch<VisitPlan>(getGetVisitPlanUrl(),
-  {      
+export const getVisitPlan = async (options?: RequestInit): Promise<VisitPlan> => {
+  return apiFetch<VisitPlan>(getGetVisitPlanUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetVisitPlanQueryKey = () => {
-    return [
-    `/referrals/visit-plan`
-    ] as const;
-    }
+  return [`/referrals/visit-plan`] as const;
+};
 
-    
-export const getGetVisitPlanQueryOptions = <TData = Awaited<ReturnType<typeof getVisitPlan>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetVisitPlanQueryOptions = <
+  TData = Awaited<ReturnType<typeof getVisitPlan>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetVisitPlanQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetVisitPlanQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getVisitPlan>>> = ({ signal }) =>
+    getVisitPlan({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getVisitPlan>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getVisitPlan>>> = ({ signal }) => getVisitPlan({ signal, ...requestOptions });
+export type GetVisitPlanQueryResult = NonNullable<Awaited<ReturnType<typeof getVisitPlan>>>;
+export type GetVisitPlanQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetVisitPlanQueryResult = NonNullable<Awaited<ReturnType<typeof getVisitPlan>>>
-export type GetVisitPlanQueryError = ErrorType<unknown>
-
-
-export function useGetVisitPlan<TData = Awaited<ReturnType<typeof getVisitPlan>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> & Pick<
+export function useGetVisitPlan<
+  TData = Awaited<ReturnType<typeof getVisitPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getVisitPlan>>,
           TError,
           Awaited<ReturnType<typeof getVisitPlan>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetVisitPlan<TData = Awaited<ReturnType<typeof getVisitPlan>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetVisitPlan<
+  TData = Awaited<ReturnType<typeof getVisitPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getVisitPlan>>,
           TError,
           Awaited<ReturnType<typeof getVisitPlan>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetVisitPlan<TData = Awaited<ReturnType<typeof getVisitPlan>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetVisitPlan<
+  TData = Awaited<ReturnType<typeof getVisitPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetVisitPlan<TData = Awaited<ReturnType<typeof getVisitPlan>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetVisitPlan<
+  TData = Awaited<ReturnType<typeof getVisitPlan>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getVisitPlan>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetVisitPlanQueryOptions(options);
 
-  const queryOptions = getGetVisitPlanQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getSendVisitPlanUrl = (planId: string,) => {
-
-
-  
-
-  return `/referrals/visit-plan/${planId}/send`
-}
+export const getSendVisitPlanUrl = (planId: string) => {
+  return `/referrals/visit-plan/${planId}/send`;
+};
 
 export const sendVisitPlan = async (planId: string, options?: RequestInit): Promise<VisitPlan> => {
-  
-  return apiFetch<VisitPlan>(getSendVisitPlanUrl(planId),
-  {      
+  return apiFetch<VisitPlan>(getSendVisitPlanUrl(planId), {
     ...options,
-    method: 'POST'
-    
-    
-  }
-);}
+    method: 'POST',
+  });
+};
 
+export const getSendVisitPlanMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendVisitPlan>>,
+    TError,
+    { planId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<Awaited<ReturnType<typeof sendVisitPlan>>, TError, { planId: string }, TContext> => {
+  const mutationKey = ['sendVisitPlan'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendVisitPlan>>, { planId: string }> = (
+    props,
+  ) => {
+    const { planId } = props ?? {};
 
+    return sendVisitPlan(planId, requestOptions);
+  };
 
-export const getSendVisitPlanMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendVisitPlan>>, TError,{planId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof sendVisitPlan>>, TError,{planId: string}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['sendVisitPlan'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type SendVisitPlanMutationResult = NonNullable<Awaited<ReturnType<typeof sendVisitPlan>>>;
 
-      
+export type SendVisitPlanMutationError = ErrorType<unknown>;
 
+export const useSendVisitPlan = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendVisitPlan>>,
+      TError,
+      { planId: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<Awaited<ReturnType<typeof sendVisitPlan>>, TError, { planId: string }, TContext> => {
+  const mutationOptions = getSendVisitPlanMutationOptions(options);
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendVisitPlan>>, {planId: string}> = (props) => {
-          const {planId} = props ?? {};
-
-          return  sendVisitPlan(planId,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SendVisitPlanMutationResult = NonNullable<Awaited<ReturnType<typeof sendVisitPlan>>>
-    
-    export type SendVisitPlanMutationError = ErrorType<unknown>
-
-    export const useSendVisitPlan = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendVisitPlan>>, TError,{planId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sendVisitPlan>>,
-        TError,
-        {planId: string},
-        TContext
-      > => {
-
-      const mutationOptions = getSendVisitPlanMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient);
+};

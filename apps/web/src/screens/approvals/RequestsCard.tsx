@@ -34,7 +34,6 @@ const FIRST_ROWS = 7;
 const MAX_ROWS = 200;
 
 const TYPE_TONE: Record<ApprovalType, BadgeProps['tone']> = {
-  leave: 'blue',
   discount: 'teal',
   purchase: 'blue',
   refund: 'grey',

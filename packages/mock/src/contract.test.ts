@@ -160,7 +160,7 @@ describe('errors and retries', () => {
 
   it('replays the first reply when a POST is retried with the same key', async () => {
     const first = await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-1');
-    expect(first).toMatchObject({ approvedCount: 9 });
+    expect(first).toMatchObject({ approvedCount: 4 });
     expect(await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-1')).toEqual(first);
     expect(await post('/approvals/bulk-approve', { scope: 'owner' }, 'key-2')).toMatchObject({
       approvedCount: 0,

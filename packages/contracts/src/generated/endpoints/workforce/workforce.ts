@@ -7,12 +7,9 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -25,7 +22,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -38,7 +35,7 @@ import type {
   GetWorkforceSummaryParams,
   KpiSet,
   RosterSuggestion,
-  StaffingForecast
+  StaffingForecast,
 } from '../../model';
 
 import { apiFetch } from '../../../http';
@@ -46,579 +43,726 @@ import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-
-
-export const getGetWorkforceSummaryUrl = (params?: GetWorkforceSummaryParams,) => {
+export const getGetWorkforceSummaryUrl = (params?: GetWorkforceSummaryParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/workforce/summary?${stringifiedParams}` : `/workforce/summary`
-}
+  return stringifiedParams.length > 0 ? `/workforce/summary?${stringifiedParams}` : `/workforce/summary`;
+};
 
-export const getWorkforceSummary = async (params?: GetWorkforceSummaryParams, options?: RequestInit): Promise<KpiSet> => {
-  
-  return apiFetch<KpiSet>(getGetWorkforceSummaryUrl(params),
-  {      
+export const getWorkforceSummary = async (
+  params?: GetWorkforceSummaryParams,
+  options?: RequestInit,
+): Promise<KpiSet> => {
+  return apiFetch<KpiSet>(getGetWorkforceSummaryUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetWorkforceSummaryQueryKey = (params?: GetWorkforceSummaryParams) => {
+  return [`/workforce/summary`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetWorkforceSummaryQueryKey = (params?: GetWorkforceSummaryParams,) => {
-    return [
-    `/workforce/summary`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetWorkforceSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetWorkforceSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkforceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetWorkforceSummaryQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkforceSummaryQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkforceSummary>>> = ({ signal }) =>
+    getWorkforceSummary(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWorkforceSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkforceSummary>>> = ({ signal }) => getWorkforceSummary(params, { signal, ...requestOptions });
+export type GetWorkforceSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceSummary>>>;
+export type GetWorkforceSummaryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetWorkforceSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceSummary>>>
-export type GetWorkforceSummaryQueryError = ErrorType<unknown>
-
-
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
- params: undefined |  GetWorkforceSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> & Pick<
+export function useGetWorkforceSummary<
+  TData = Awaited<ReturnType<typeof getWorkforceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetWorkforceSummaryParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceSummary>>,
           TError,
           Awaited<ReturnType<typeof getWorkforceSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWorkforceSummary<
+  TData = Awaited<ReturnType<typeof getWorkforceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceSummary>>,
           TError,
           Awaited<ReturnType<typeof getWorkforceSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWorkforceSummary<
+  TData = Awaited<ReturnType<typeof getWorkforceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetWorkforceSummary<TData = Awaited<ReturnType<typeof getWorkforceSummary>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetWorkforceSummary<
+  TData = Awaited<ReturnType<typeof getWorkforceSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWorkforceSummaryQueryOptions(params, options);
 
-  const queryOptions = getGetWorkforceSummaryQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetStaffingForecastUrl = (params?: GetStaffingForecastParams,) => {
+export const getGetStaffingForecastUrl = (params?: GetStaffingForecastParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/workforce/staffing-forecast?${stringifiedParams}` : `/workforce/staffing-forecast`
-}
+  return stringifiedParams.length > 0
+    ? `/workforce/staffing-forecast?${stringifiedParams}`
+    : `/workforce/staffing-forecast`;
+};
 
-export const getStaffingForecast = async (params?: GetStaffingForecastParams, options?: RequestInit): Promise<StaffingForecast> => {
-  
-  return apiFetch<StaffingForecast>(getGetStaffingForecastUrl(params),
-  {      
+export const getStaffingForecast = async (
+  params?: GetStaffingForecastParams,
+  options?: RequestInit,
+): Promise<StaffingForecast> => {
+  return apiFetch<StaffingForecast>(getGetStaffingForecastUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetStaffingForecastQueryKey = (params?: GetStaffingForecastParams) => {
+  return [`/workforce/staffing-forecast`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetStaffingForecastQueryKey = (params?: GetStaffingForecastParams,) => {
-    return [
-    `/workforce/staffing-forecast`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetStaffingForecastQueryOptions = <TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetStaffingForecastQueryOptions = <
+  TData = Awaited<ReturnType<typeof getStaffingForecast>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetStaffingForecastParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetStaffingForecastQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetStaffingForecastQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getStaffingForecast>>> = ({ signal }) =>
+    getStaffingForecast(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getStaffingForecast>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getStaffingForecast>>> = ({ signal }) => getStaffingForecast(params, { signal, ...requestOptions });
+export type GetStaffingForecastQueryResult = NonNullable<Awaited<ReturnType<typeof getStaffingForecast>>>;
+export type GetStaffingForecastQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetStaffingForecastQueryResult = NonNullable<Awaited<ReturnType<typeof getStaffingForecast>>>
-export type GetStaffingForecastQueryError = ErrorType<unknown>
-
-
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
- params: undefined |  GetStaffingForecastParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> & Pick<
+export function useGetStaffingForecast<
+  TData = Awaited<ReturnType<typeof getStaffingForecast>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetStaffingForecastParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStaffingForecast>>,
           TError,
           Awaited<ReturnType<typeof getStaffingForecast>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
- params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStaffingForecast<
+  TData = Awaited<ReturnType<typeof getStaffingForecast>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetStaffingForecastParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getStaffingForecast>>,
           TError,
           Awaited<ReturnType<typeof getStaffingForecast>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
- params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetStaffingForecast<
+  TData = Awaited<ReturnType<typeof getStaffingForecast>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetStaffingForecastParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetStaffingForecast<TData = Awaited<ReturnType<typeof getStaffingForecast>>, TError = ErrorType<unknown>>(
- params?: GetStaffingForecastParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetStaffingForecast<
+  TData = Awaited<ReturnType<typeof getStaffingForecast>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetStaffingForecastParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getStaffingForecast>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetStaffingForecastQueryOptions(params, options);
 
-  const queryOptions = getGetStaffingForecastQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetAttendanceByCategoryUrl = (params?: GetAttendanceByCategoryParams,) => {
+export const getGetAttendanceByCategoryUrl = (params?: GetAttendanceByCategoryParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/workforce/attendance-by-category?${stringifiedParams}` : `/workforce/attendance-by-category`
-}
+  return stringifiedParams.length > 0
+    ? `/workforce/attendance-by-category?${stringifiedParams}`
+    : `/workforce/attendance-by-category`;
+};
 
-export const getAttendanceByCategory = async (params?: GetAttendanceByCategoryParams, options?: RequestInit): Promise<AttendanceByCategory> => {
-  
-  return apiFetch<AttendanceByCategory>(getGetAttendanceByCategoryUrl(params),
-  {      
+export const getAttendanceByCategory = async (
+  params?: GetAttendanceByCategoryParams,
+  options?: RequestInit,
+): Promise<AttendanceByCategory> => {
+  return apiFetch<AttendanceByCategory>(getGetAttendanceByCategoryUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetAttendanceByCategoryQueryKey = (params?: GetAttendanceByCategoryParams) => {
+  return [`/workforce/attendance-by-category`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetAttendanceByCategoryQueryKey = (params?: GetAttendanceByCategoryParams,) => {
-    return [
-    `/workforce/attendance-by-category`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetAttendanceByCategoryQueryOptions = <TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetAttendanceByCategoryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAttendanceByCategory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceByCategoryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetAttendanceByCategoryQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetAttendanceByCategoryQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAttendanceByCategory>>> = ({ signal }) =>
+    getAttendanceByCategory(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAttendanceByCategory>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getAttendanceByCategory>>> = ({ signal }) => getAttendanceByCategory(params, { signal, ...requestOptions });
+export type GetAttendanceByCategoryQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAttendanceByCategory>>
+>;
+export type GetAttendanceByCategoryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetAttendanceByCategoryQueryResult = NonNullable<Awaited<ReturnType<typeof getAttendanceByCategory>>>
-export type GetAttendanceByCategoryQueryError = ErrorType<unknown>
-
-
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
- params: undefined |  GetAttendanceByCategoryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> & Pick<
+export function useGetAttendanceByCategory<
+  TData = Awaited<ReturnType<typeof getAttendanceByCategory>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetAttendanceByCategoryParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAttendanceByCategory>>,
           TError,
           Awaited<ReturnType<typeof getAttendanceByCategory>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
- params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAttendanceByCategory<
+  TData = Awaited<ReturnType<typeof getAttendanceByCategory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceByCategoryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getAttendanceByCategory>>,
           TError,
           Awaited<ReturnType<typeof getAttendanceByCategory>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
- params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetAttendanceByCategory<
+  TData = Awaited<ReturnType<typeof getAttendanceByCategory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceByCategoryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetAttendanceByCategory<TData = Awaited<ReturnType<typeof getAttendanceByCategory>>, TError = ErrorType<unknown>>(
- params?: GetAttendanceByCategoryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetAttendanceByCategory<
+  TData = Awaited<ReturnType<typeof getAttendanceByCategory>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetAttendanceByCategoryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getAttendanceByCategory>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetAttendanceByCategoryQueryOptions(params, options);
 
-  const queryOptions = getGetAttendanceByCategoryQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
-
-
-
-export const getGetRosterSuggestionsUrl = (params?: GetRosterSuggestionsParams,) => {
+export const getGetRosterSuggestionsUrl = (params?: GetRosterSuggestionsParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/workforce/roster-suggestions?${stringifiedParams}` : `/workforce/roster-suggestions`
-}
+  return stringifiedParams.length > 0
+    ? `/workforce/roster-suggestions?${stringifiedParams}`
+    : `/workforce/roster-suggestions`;
+};
 
-export const getRosterSuggestions = async (params?: GetRosterSuggestionsParams, options?: RequestInit): Promise<RosterSuggestion[]> => {
-  
-  return apiFetch<RosterSuggestion[]>(getGetRosterSuggestionsUrl(params),
-  {      
+export const getRosterSuggestions = async (
+  params?: GetRosterSuggestionsParams,
+  options?: RequestInit,
+): Promise<RosterSuggestion[]> => {
+  return apiFetch<RosterSuggestion[]>(getGetRosterSuggestionsUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetRosterSuggestionsQueryKey = (params?: GetRosterSuggestionsParams) => {
+  return [`/workforce/roster-suggestions`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetRosterSuggestionsQueryKey = (params?: GetRosterSuggestionsParams,) => {
-    return [
-    `/workforce/roster-suggestions`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetRosterSuggestionsQueryOptions = <TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetRosterSuggestionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRosterSuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRosterSuggestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetRosterSuggestionsQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRosterSuggestionsQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRosterSuggestions>>> = ({ signal }) =>
+    getRosterSuggestions(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRosterSuggestions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRosterSuggestions>>> = ({ signal }) => getRosterSuggestions(params, { signal, ...requestOptions });
+export type GetRosterSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getRosterSuggestions>>>;
+export type GetRosterSuggestionsQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetRosterSuggestionsQueryResult = NonNullable<Awaited<ReturnType<typeof getRosterSuggestions>>>
-export type GetRosterSuggestionsQueryError = ErrorType<unknown>
-
-
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
- params: undefined |  GetRosterSuggestionsParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> & Pick<
+export function useGetRosterSuggestions<
+  TData = Awaited<ReturnType<typeof getRosterSuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetRosterSuggestionsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRosterSuggestions>>,
           TError,
           Awaited<ReturnType<typeof getRosterSuggestions>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
- params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRosterSuggestions<
+  TData = Awaited<ReturnType<typeof getRosterSuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRosterSuggestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRosterSuggestions>>,
           TError,
           Awaited<ReturnType<typeof getRosterSuggestions>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
- params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRosterSuggestions<
+  TData = Awaited<ReturnType<typeof getRosterSuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRosterSuggestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetRosterSuggestions<TData = Awaited<ReturnType<typeof getRosterSuggestions>>, TError = ErrorType<unknown>>(
- params?: GetRosterSuggestionsParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetRosterSuggestions<
+  TData = Awaited<ReturnType<typeof getRosterSuggestions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRosterSuggestionsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRosterSuggestions>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRosterSuggestionsQueryOptions(params, options);
 
-  const queryOptions = getGetRosterSuggestionsQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const getSendRosterSuggestionUrl = (suggestionId: string) => {
+  return `/workforce/roster-suggestions/${suggestionId}/send`;
+};
 
-
-
-export const getSendRosterSuggestionUrl = (suggestionId: string,) => {
-
-
-  
-
-  return `/workforce/roster-suggestions/${suggestionId}/send`
-}
-
-export const sendRosterSuggestion = async (suggestionId: string, options?: RequestInit): Promise<RosterSuggestion> => {
-  
-  return apiFetch<RosterSuggestion>(getSendRosterSuggestionUrl(suggestionId),
-  {      
+export const sendRosterSuggestion = async (
+  suggestionId: string,
+  options?: RequestInit,
+): Promise<RosterSuggestion> => {
+  return apiFetch<RosterSuggestion>(getSendRosterSuggestionUrl(suggestionId), {
     ...options,
-    method: 'POST'
-    
-    
-  }
-);}
+    method: 'POST',
+  });
+};
 
+export const getSendRosterSuggestionMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof sendRosterSuggestion>>,
+    TError,
+    { suggestionId: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof sendRosterSuggestion>>,
+  TError,
+  { suggestionId: string },
+  TContext
+> => {
+  const mutationKey = ['sendRosterSuggestion'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof sendRosterSuggestion>>,
+    { suggestionId: string }
+  > = (props) => {
+    const { suggestionId } = props ?? {};
 
+    return sendRosterSuggestion(suggestionId, requestOptions);
+  };
 
-export const getSendRosterSuggestionMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['sendRosterSuggestion'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type SendRosterSuggestionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof sendRosterSuggestion>>
+>;
 
-      
+export type SendRosterSuggestionMutationError = ErrorType<unknown>;
 
+export const useSendRosterSuggestion = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof sendRosterSuggestion>>,
+      TError,
+      { suggestionId: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof sendRosterSuggestion>>,
+  TError,
+  { suggestionId: string },
+  TContext
+> => {
+  const mutationOptions = getSendRosterSuggestionMutationOptions(options);
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof sendRosterSuggestion>>, {suggestionId: string}> = (props) => {
-          const {suggestionId} = props ?? {};
-
-          return  sendRosterSuggestion(suggestionId,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type SendRosterSuggestionMutationResult = NonNullable<Awaited<ReturnType<typeof sendRosterSuggestion>>>
-    
-    export type SendRosterSuggestionMutationError = ErrorType<unknown>
-
-    export const useSendRosterSuggestion = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof sendRosterSuggestion>>, TError,{suggestionId: string}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof sendRosterSuggestion>>,
-        TError,
-        {suggestionId: string},
-        TContext
-      > => {
-
-      const mutationOptions = getSendRosterSuggestionMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    export const getGetWorkforceAttentionUrl = (params?: GetWorkforceAttentionParams,) => {
+  return useMutation(mutationOptions, queryClient);
+};
+export const getGetWorkforceAttentionUrl = (params?: GetWorkforceAttentionParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/workforce/attention?${stringifiedParams}` : `/workforce/attention`
-}
+  return stringifiedParams.length > 0 ? `/workforce/attention?${stringifiedParams}` : `/workforce/attention`;
+};
 
-export const getWorkforceAttention = async (params?: GetWorkforceAttentionParams, options?: RequestInit): Promise<AttentionItem[]> => {
-  
-  return apiFetch<AttentionItem[]>(getGetWorkforceAttentionUrl(params),
-  {      
+export const getWorkforceAttention = async (
+  params?: GetWorkforceAttentionParams,
+  options?: RequestInit,
+): Promise<AttentionItem[]> => {
+  return apiFetch<AttentionItem[]>(getGetWorkforceAttentionUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetWorkforceAttentionQueryKey = (params?: GetWorkforceAttentionParams) => {
+  return [`/workforce/attention`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetWorkforceAttentionQueryKey = (params?: GetWorkforceAttentionParams,) => {
-    return [
-    `/workforce/attention`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetWorkforceAttentionQueryOptions = <TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetWorkforceAttentionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWorkforceAttention>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceAttentionParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetWorkforceAttentionQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetWorkforceAttentionQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkforceAttention>>> = ({ signal }) =>
+    getWorkforceAttention(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWorkforceAttention>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getWorkforceAttention>>> = ({ signal }) => getWorkforceAttention(params, { signal, ...requestOptions });
+export type GetWorkforceAttentionQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceAttention>>>;
+export type GetWorkforceAttentionQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetWorkforceAttentionQueryResult = NonNullable<Awaited<ReturnType<typeof getWorkforceAttention>>>
-export type GetWorkforceAttentionQueryError = ErrorType<unknown>
-
-
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
- params: undefined |  GetWorkforceAttentionParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> & Pick<
+export function useGetWorkforceAttention<
+  TData = Awaited<ReturnType<typeof getWorkforceAttention>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetWorkforceAttentionParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceAttention>>,
           TError,
           Awaited<ReturnType<typeof getWorkforceAttention>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWorkforceAttention<
+  TData = Awaited<ReturnType<typeof getWorkforceAttention>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceAttentionParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getWorkforceAttention>>,
           TError,
           Awaited<ReturnType<typeof getWorkforceAttention>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetWorkforceAttention<
+  TData = Awaited<ReturnType<typeof getWorkforceAttention>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceAttentionParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetWorkforceAttention<TData = Awaited<ReturnType<typeof getWorkforceAttention>>, TError = ErrorType<unknown>>(
- params?: GetWorkforceAttentionParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetWorkforceAttention<
+  TData = Awaited<ReturnType<typeof getWorkforceAttention>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetWorkforceAttentionParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getWorkforceAttention>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetWorkforceAttentionQueryOptions(params, options);
 
-  const queryOptions = getGetWorkforceAttentionQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
-

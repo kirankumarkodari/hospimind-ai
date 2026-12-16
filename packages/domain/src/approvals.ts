@@ -12,9 +12,8 @@ export const APPROVAL_POLICY = {
   overtimePatternMonths: 3,
 } as const;
 
-/** What the policy check needs to know about a request. */
+/** What the policy check needs to know about a request. Leave is handled in the attendance system. */
 export type ApprovalFacts =
-  | { type: 'leave'; rosterCovered: boolean; seniorStaff: boolean }
   | { type: 'discount'; discountPct: number }
   | { type: 'purchase'; amountPaise: number; quotes: number; priceChangePct: number }
   | { type: 'refund'; amountPaise: number; verified: boolean }
@@ -31,8 +30,6 @@ export interface PolicyResult {
 export function checkPolicy(facts: ApprovalFacts): PolicyResult {
   const policy = APPROVAL_POLICY;
   switch (facts.type) {
-    case 'leave':
-      return { passesPolicy: facts.rosterCovered, flagged: false, needsOwner: facts.seniorStaff };
     case 'discount': {
       const withinLimit = facts.discountPct <= policy.maxDiscountPct;
       return { passesPolicy: withinLimit, flagged: false, needsOwner: !withinLimit };

@@ -4,7 +4,7 @@ One seeded dataset in `packages/mock`. Every screen number is **derived** from i
 
 ## Time
 The apps run on the real date and time. The story below is written for **Tue 8 Dec 2026, 9:12 AM IST**, the moment in the designs, and the tests run at that moment. At any other time the dates move and the numbers stay:
-- Story times count from when the app was opened (`packages/mock/src/story.ts`). "Wed 2 PM" is tomorrow 2 PM, "Thursday" is the day after tomorrow, "by noon" is about 3 hours from now, and leave dates are a number of days ahead. Refreshing the page starts the story again from now.
+- Story times count from when the app was opened (`packages/mock/src/story.ts`). "Wed 2 PM" is tomorrow 2 PM, "Thursday" is the day after tomorrow, "by noon" is about 3 hours from now, and past dates such as "late surgery on 5 Dec" are a number of days back. Refreshing the page starts the story again from now.
 - The 7-day bed forecast starts today and peaks tomorrow. The ICU chart shows Nizampet full from tomorrow 2 PM, once that is inside its 24 hours.
 - Revenue covers the 1st of this month up to today. Past days use the usual billing for that weekday, so the month total, projection and shortfall change with the date. The target is ₹20.5 Cr for a 31-day month, less for shorter ones.
 - Referral numbers cover the **last 8 days**, not "this month", so 186 referrals and 29% of billing hold on any date.
@@ -34,7 +34,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 
 ## Command dashboard (04)
 - KPIs: Occupancy 81% (583 of 720), Critical now 9 (2 new), ER waiting (sum, avg 16 min to triage), Staff present 94% (1,243 of 1,326), Revenue today ₹62.5 L (91% of ₹68.7 L), Claims at risk ₹1.9 Cr (pending over 30 days).
-- Briefing (7:00 AM): "Good morning, Mohan garu. The group is steady at 81%, but **Nizampet ICU will be full by Wednesday 2 PM**. Three things need you today." Items: 01 Beds (move 2 stable ICU patients Nizampet → Kondapur, 4 free; Review transfer → /beds?branch=nizampet), 02 Money (11 claims, ₹38 L, likely to be rejected, mostly missing documents; Fix before submit → /revenue), 03 Approvals (14 waiting, 9 pass policy; Open approvals → /approvals). Buttons: Listen in Telugu (0:48), Sent on WhatsApp ✓. The headline is the 7:00 AM text; the three items follow live counts.
+- Briefing (7:00 AM): "Good morning, Mohan garu. The group is steady at 81%, but **Nizampet ICU will be full by Wednesday 2 PM**. Three things need you today." Items: 01 Beds (move 2 stable ICU patients Nizampet → Kondapur, 4 free; Review transfer → /beds?branch=nizampet), 02 Money (11 claims, ₹38 L, likely to be rejected, mostly missing documents; Fix before submit → /revenue), 03 Approvals (9 waiting, 4 pass policy; Open approvals → /approvals). Buttons: Listen in Telugu (0:48), Sent on WhatsApp ✓. The headline is the 7:00 AM text; the three items follow live counts.
 - **Design inconsistency:** the briefing blames all 11 claims on Aarogyasri discharge summaries, but screen 06 shows several payers and reasons. Wording changed as above.
 - Bed demand forecast 7 days (group beds occupied): Tue 583, Wed 605 (peak, ±12), Thu 598, Fri 590, Sat 596, Sun 600, Mon 594; safe limit 648 (90%). Note: "Built from 3 years of admissions, today's OP bookings, planned surgeries and the dengue season trend."
 - Smart alerts (2 urgent): Nizampet ICU 92% full (11/12; 2 ER admissions expected by noon, 1 discharge; confidence 91%; Alert desk), Kadapa cath lab delay 35 min (confidence 87%; Call doctor), Kukatpally night roster short (3 nurses on leave, Kondapur float pool has 2 free; confidence High).
@@ -69,26 +69,26 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - AI roster fix: "Cover tonight's ICU gap without agency cost." Steps: 2 float nurses from Kondapur (ICU trained) → ICU-1; move 1 ICU-trained nurse from Ward 3B; ask agency for 1 GDA only. Why: saves ~₹9,600 tonight vs 3 agency nurses; ICU nurse-to-patient ratio stays 1:2. Confidence 90% (not in the design). Send to nursing head → status sent.
 - People to talk to (**factual wording only**): S. Ramesh · GDA, Kukatpally — "3 absences in 5 weeks, all on Mondays." P. Anitha · Staff nurse, Nizampet — "Late 2 days after night shifts. Roster gives her only 9 h rest." Agency: CleanPro Services — "Sent 11 of 15 at Kadapa. Shortfall ₹40,500 auto-added to their bill." (Do not use "burnout or second job risk".)
 - **Design inconsistency:** "3rd absence this month, always Mondays" is impossible, as 1–8 Dec has one Monday. Wording changed as above.
-- The 7 gaps are the shortages in the Kukatpally forecast: 1 + 3 + 1 + 2. The 23 pending leave requests are the pending leave approvals.
+- The 7 gaps are the shortages in the Kukatpally forecast: 1 + 3 + 1 + 2. On leave (52) and the 23 pending leave requests are numbers read from the hospital's attendance system. Nobody approves leave in Hospimind.
 
 ## Approvals (03 mobile, 08 web)
-- 52 pending: Leave 23, Discounts 6, Purchases 9, Refunds 3, Overtime 11. 37 pass policy (one tap), 4 flagged, 14 need the owner. Avg decision time 3 h 20 m (was 2.5 days on paper).
-- Owner queue (mobile): 14 items, 9 pass policy totalling ₹2.3 L ("Approve 9").
-- Designed rows: K. Divya · Staff nurse, Kukatpally · Leave 2 days 14–15 Dec · Approve 96% (roster covered by J. Kavya); Knee package 8% on ₹40,000 · Ortho · Kukatpally · ₹3,200 · Approve 94%; Syringe pumps ×4 · Kadapa ICU · Biomedical, 3 quotes (Dr. Reddy) · ₹1,80,000 · Approve 91% (lowest quote, 4% under last order) · needs owner; ICU-1 nurses · 6 people · Kukatpally · Overtime ₹21,600 · Approve, then fix roster 72% (18 h over cap, 3rd month); Cardiac package 15% · Cardiology · Nizampet · ₹27,000 · Your call 55% (above 10% limit; patient is a staff parent; past 3 similar: you approved 2) · needs owner; Laundry chemicals quarterly · Housekeeping · all · ₹2,40,000 · Hold 18% (only 1 quote, price up 18%) · needs owner; Cancelled MRI · Kondapur · Radiology · Refund ₹6,500 · Approve 97% (scan not done, verified in RIS).
+- **No leave requests** (Kiran, 16 Dec): the hospital handles leave in its own attendance system. The designs on 01, 03, 04 and 08 still show leave, or counts that include it (52 pending, 37 pass, 14 for the owner, 9 of them pass). Use the numbers here.
+- 29 pending: Discounts 6, Purchases 9, Refunds 3, Overtime 11. 20 pass policy (₹5.1 L, approved together after a confirmation), 4 flagged, 9 need the owner. Avg decision time 3 h 20 m (was 2.5 days on paper).
+- Owner queue (mobile): 9 items, 4 pass policy totalling ₹2.3 L ("Approve 4").
+- Designed rows: Knee package 8% on ₹40,000 · Ortho · Kukatpally · ₹3,200 · Approve 94%; Syringe pumps ×4 · Kadapa ICU · Biomedical, 3 quotes (Dr. Reddy) · ₹1,80,000 · Approve 91% (lowest quote, 4% under last order) · needs owner; ICU-1 nurses · 6 people · Kukatpally · Overtime ₹21,600 · Approve, then fix roster 72% (18 h over cap, 3rd month); Cardiac package 15% · Cardiology · Nizampet · ₹27,000 · Your call 55% (above 10% limit; patient is a staff parent; past 3 similar: you approved 2) · needs owner; Laundry chemicals quarterly · Housekeeping · all · ₹2,40,000 · Hold 18% (only 1 quote, price up 18%) · needs owner; Cancelled MRI · Kondapur · Radiology · Refund ₹6,500 · Approve 97% (scan not done, verified in RIS).
 - Generate the remaining items to hit the counts above. Split used:
 
 | | Pass policy | Needs a look | Flagged | Total | Of these, owner |
 |---|---|---|---|---|---|
-| Leave | 17 | 6 | 0 | 23 | 5 |
 | Discounts | 4 | 2 | 0 | 6 | 2 |
 | Purchases | 6 | 0 | 3 | 9 | 4 |
 | Refunds | 3 | 0 | 0 | 3 | 2 |
 | Overtime | 7 | 3 | 1 | 11 | 1 |
-| **Total** | **37** | **11** | **4** | **52** | **14** |
+| **Total** | **20** | **5** | **4** | **29** | **9** |
 
 - "Needs a look" = fails a rule but has no price, pattern or quote problem. It can't be approved in one tap.
-- What reaches the owner: discounts above 10%, purchases above ₹1 lakh, refunds above ₹10,000, leave for senior staff, and group-wide overtime.
-- Rules in force: Discounts above 10% go to the owner; Purchases above ₹1 lakh need three quotes; Leave only when the roster is covered; AI suggests, people decide. Every action is in the audit log.
+- What reaches the owner: discounts above 10%, purchases above ₹1 lakh, refunds above ₹10,000, and group-wide overtime.
+- Rules in force: Discounts above 10% go to the owner; Purchases above ₹1 lakh need three quotes; AI suggests, people decide. Every action is in the audit log.
 - Pattern spotted: "Laundry chemicals: 3 orders in 6 months, each from the same single vendor, prices up 18%." Suggest 3 quotes + rate contract, likely saving ₹1.1 L/year. Confidence 89% (not in the design). Actions: Ask for quotes, See orders.
 - Decisions update counts on both web and mobile and the home tile.
 
@@ -101,8 +101,8 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 
 ## Owner mobile home (01)
 - Header: Hospimind AI, bell with dot. "Good morning, Mohan garu" · "6 branches · live · Tue 8 Dec, 9:12 AM".
-- AI briefing: "Group steady at 81%. **Nizampet ICU full by Wed 2 PM.** 3 things need you." Bullets: Approve ICU transfer to Kondapur · 11 claims (₹38 L) at rejection risk · 9 approvals pass policy, one tap. Telugu audio 0:48.
-- Tiles: Beds 583/720 (81% · peak ~605 Wed), Critical 9 (across 5 branches, warning tone), Revenue today ₹62.5 L (91% of target), Approvals 14 (9 pass AI check).
+- AI briefing: "Group steady at 81%. **Nizampet ICU full by Wed 2 PM.** 3 things need you." Bullets: Approve ICU transfer to Kondapur · 11 claims (₹38 L) at rejection risk · 4 approvals pass policy, one tap. Telugu audio 0:48.
+- Tiles: Beds 583/720 (81% · peak ~605 Wed), Critical 9 (across 5 branches, warning tone), Revenue today ₹62.5 L (91% of target), Approvals 9 (4 pass AI check).
 
 ## Ask AI scripted answers (02)
 1. "Which branch will run out of ICU beds first this week?" → "**Nizampet**, around **Wed 2 PM**. Kadapa follows on Thursday." Bar list "ICU occupancy · forecast Wed 2 PM": Nizampet 100%, Kadapa 96%, Kukatpally 92%, Proddutur 75%, Kondapur 60%. (The design says 88% and 58%; changed to fit the 11/12 forecast and Kondapur's 6 of 10 beds.) Note: "Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have 4 ICU beds free." Actions: Plan transfer to Kondapur (primary), Show patients.

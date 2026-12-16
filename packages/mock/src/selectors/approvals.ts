@@ -63,13 +63,13 @@ export function getApprovalsSummary(world: World): ApprovalsSummary {
   return {
     counts: {
       all: pending.length,
-      leave: countOf('leave'),
       discount: countOf('discount'),
       purchase: countOf('purchase'),
       refund: countOf('refund'),
       overtime: countOf('overtime'),
     },
     passPolicyCount: passing.length,
+    passPolicyAmountPaise: sumBy(passing, (item) => item.amountPaise ?? 0),
     owner: {
       pending: owner.length,
       passPolicy: ownerPassing.length,

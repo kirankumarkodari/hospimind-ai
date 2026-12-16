@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.5.0
+  version: 0.6.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -772,10 +772,11 @@ components:
         severity: { $ref: '#/components/schemas/Severity' }
     ApprovalType:
       type: string
-      enum: [leave, discount, purchase, refund, overtime]
+      enum: [discount, purchase, refund, overtime]
+      description: Leave is not here. The hospital handles it in its own attendance system.
     ApprovalTypeFilter:
       type: string
-      enum: [all, leave, discount, purchase, refund, overtime]
+      enum: [all, discount, purchase, refund, overtime]
       default: all
     Verdict:
       type: string
@@ -811,20 +812,20 @@ components:
         nextCursor: { type: string, nullable: true }
     ApprovalsSummary:
       type: object
-      required: [kpis, counts, owner]
+      required: [kpis, counts, passPolicyCount, passPolicyAmountPaise, owner]
       properties:
         kpis: { type: array, items: { $ref: '#/components/schemas/Kpi' } }
         counts:
           type: object
-          required: [all, leave, discount, purchase, refund, overtime]
+          required: [all, discount, purchase, refund, overtime]
           properties:
             all: { type: integer }
-            leave: { type: integer }
             discount: { type: integer }
             purchase: { type: integer }
             refund: { type: integer }
             overtime: { type: integer }
         passPolicyCount: { type: integer }
+        passPolicyAmountPaise: { $ref: '#/components/schemas/Paise' }
         owner:
           type: object
           required: [pending, passPolicy, passPolicyAmountPaise]

@@ -1,5 +1,5 @@
 /**
- * The times the sample story mentions, such as "full by Wed 2 PM" or "leave 14–15 Dec".
+ * The times the sample story mentions, such as "full by Wed 2 PM" or "late surgery on 5 Dec".
  * All of them are counted from the moment the app was opened, so the text agrees with the charts
  * on any day. Opened on Tue 8 Dec, 9:12 AM, they read exactly as in the designs.
  */
@@ -8,7 +8,6 @@ import {
   addHours,
   atHour,
   formatDayMonth,
-  formatMonth,
   formatTime,
   formatWeekday,
   istCalendar,
@@ -41,14 +40,9 @@ export function nextDeadline(now: Date): string {
   return hour < 20 ? '8 PM' : 'midnight';
 }
 
-/** "14–15 Dec", "16 Dec", or "31 Dec – 1 Jan" for days that start `inDays` from now. */
-export function dateRange(openedAt: Date, inDays: number, days = 1): string {
-  const first = addDays(openedAt, inDays);
-  const last = addDays(first, days - 1);
-  if (days === 1) return formatDayMonth(first);
-  return formatMonth(first) === formatMonth(last)
-    ? `${istCalendar(first).day}–${formatDayMonth(last)}`
-    : `${formatDayMonth(first)} – ${formatDayMonth(last)}`;
+/** "16 Dec", for a day that is `inDays` from now, or before now if below 0. */
+export function dayMonth(openedAt: Date, inDays: number): string {
+  return formatDayMonth(addDays(openedAt, inDays));
 }
 
 /** The last 7 AM, when the briefing goes out. Before 7 AM that was yesterday. */

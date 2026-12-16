@@ -7,12 +7,9 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
-import {
-  useMutation,
-  useQuery
-} from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 import type {
   DataTag,
   DefinedInitialDataOptions,
@@ -25,7 +22,7 @@ import type {
   UseMutationOptions,
   UseMutationResult,
   UseQueryOptions,
-  UseQueryResult
+  UseQueryResult,
 } from '@tanstack/react-query';
 
 import type {
@@ -35,7 +32,7 @@ import type {
   KpiSet,
   LeakageItem,
   ProblemResponse,
-  RevenueProjection
+  RevenueProjection,
 } from '../../model';
 
 import { apiFetch } from '../../../http';
@@ -43,553 +40,639 @@ import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
-
-
-export const getGetRevenueSummaryUrl = (params?: GetRevenueSummaryParams,) => {
+export const getGetRevenueSummaryUrl = (params?: GetRevenueSummaryParams) => {
   const normalizedParams = new URLSearchParams();
 
   Object.entries(params || {}).forEach(([key, value]) => {
-    
     if (value !== undefined) {
-      normalizedParams.append(key, value === null ? 'null' : value.toString())
+      normalizedParams.append(key, value === null ? 'null' : value.toString());
     }
   });
 
   const stringifiedParams = normalizedParams.toString();
 
-  return stringifiedParams.length > 0 ? `/revenue/summary?${stringifiedParams}` : `/revenue/summary`
-}
+  return stringifiedParams.length > 0 ? `/revenue/summary?${stringifiedParams}` : `/revenue/summary`;
+};
 
-export const getRevenueSummary = async (params?: GetRevenueSummaryParams, options?: RequestInit): Promise<KpiSet> => {
-  
-  return apiFetch<KpiSet>(getGetRevenueSummaryUrl(params),
-  {      
+export const getRevenueSummary = async (
+  params?: GetRevenueSummaryParams,
+  options?: RequestInit,
+): Promise<KpiSet> => {
+  return apiFetch<KpiSet>(getGetRevenueSummaryUrl(params), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
+    method: 'GET',
+  });
+};
 
+export const getGetRevenueSummaryQueryKey = (params?: GetRevenueSummaryParams) => {
+  return [`/revenue/summary`, ...(params ? [params] : [])] as const;
+};
 
-
-
-
-export const getGetRevenueSummaryQueryKey = (params?: GetRevenueSummaryParams,) => {
-    return [
-    `/revenue/summary`, ...(params ? [params]: [])
-    ] as const;
-    }
-
-    
-export const getGetRevenueSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getRevenueSummary>>, TError = ErrorType<unknown>>(params?: GetRevenueSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
+export const getGetRevenueSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRevenueSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRevenueSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
 ) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetRevenueSummaryQueryKey(params);
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRevenueSummaryQueryKey(params);
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueSummary>>> = ({ signal }) =>
+    getRevenueSummary(params, { signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRevenueSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueSummary>>> = ({ signal }) => getRevenueSummary(params, { signal, ...requestOptions });
+export type GetRevenueSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueSummary>>>;
+export type GetRevenueSummaryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetRevenueSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueSummary>>>
-export type GetRevenueSummaryQueryError = ErrorType<unknown>
-
-
-export function useGetRevenueSummary<TData = Awaited<ReturnType<typeof getRevenueSummary>>, TError = ErrorType<unknown>>(
- params: undefined |  GetRevenueSummaryParams, options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>> & Pick<
+export function useGetRevenueSummary<
+  TData = Awaited<ReturnType<typeof getRevenueSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetRevenueSummaryParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueSummary>>,
           TError,
           Awaited<ReturnType<typeof getRevenueSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueSummary<TData = Awaited<ReturnType<typeof getRevenueSummary>>, TError = ErrorType<unknown>>(
- params?: GetRevenueSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueSummary<
+  TData = Awaited<ReturnType<typeof getRevenueSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRevenueSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueSummary>>,
           TError,
           Awaited<ReturnType<typeof getRevenueSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueSummary<TData = Awaited<ReturnType<typeof getRevenueSummary>>, TError = ErrorType<unknown>>(
- params?: GetRevenueSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueSummary<
+  TData = Awaited<ReturnType<typeof getRevenueSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRevenueSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetRevenueSummary<TData = Awaited<ReturnType<typeof getRevenueSummary>>, TError = ErrorType<unknown>>(
- params?: GetRevenueSummaryParams, options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetRevenueSummary<
+  TData = Awaited<ReturnType<typeof getRevenueSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetRevenueSummaryParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRevenueSummaryQueryOptions(params, options);
 
-  const queryOptions = getGetRevenueSummaryQueryOptions(params,options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetRevenueProjectionUrl = () => {
+  return `/revenue/projection`;
+};
 
-
-  
-
-  return `/revenue/projection`
-}
-
-export const getRevenueProjection = async ( options?: RequestInit): Promise<RevenueProjection> => {
-  
-  return apiFetch<RevenueProjection>(getGetRevenueProjectionUrl(),
-  {      
+export const getRevenueProjection = async (options?: RequestInit): Promise<RevenueProjection> => {
+  return apiFetch<RevenueProjection>(getGetRevenueProjectionUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetRevenueProjectionQueryKey = () => {
-    return [
-    `/revenue/projection`
-    ] as const;
-    }
+  return [`/revenue/projection`] as const;
+};
 
-    
-export const getGetRevenueProjectionQueryOptions = <TData = Awaited<ReturnType<typeof getRevenueProjection>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetRevenueProjectionQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRevenueProjection>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetRevenueProjectionQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRevenueProjectionQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueProjection>>> = ({ signal }) =>
+    getRevenueProjection({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRevenueProjection>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueProjection>>> = ({ signal }) => getRevenueProjection({ signal, ...requestOptions });
+export type GetRevenueProjectionQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueProjection>>>;
+export type GetRevenueProjectionQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetRevenueProjectionQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueProjection>>>
-export type GetRevenueProjectionQueryError = ErrorType<unknown>
-
-
-export function useGetRevenueProjection<TData = Awaited<ReturnType<typeof getRevenueProjection>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>> & Pick<
+export function useGetRevenueProjection<
+  TData = Awaited<ReturnType<typeof getRevenueProjection>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueProjection>>,
           TError,
           Awaited<ReturnType<typeof getRevenueProjection>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueProjection<TData = Awaited<ReturnType<typeof getRevenueProjection>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueProjection<
+  TData = Awaited<ReturnType<typeof getRevenueProjection>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueProjection>>,
           TError,
           Awaited<ReturnType<typeof getRevenueProjection>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueProjection<TData = Awaited<ReturnType<typeof getRevenueProjection>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueProjection<
+  TData = Awaited<ReturnType<typeof getRevenueProjection>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetRevenueProjection<TData = Awaited<ReturnType<typeof getRevenueProjection>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetRevenueProjection<
+  TData = Awaited<ReturnType<typeof getRevenueProjection>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueProjection>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRevenueProjectionQueryOptions(options);
 
-  const queryOptions = getGetRevenueProjectionQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetRevenueLeakageUrl = () => {
+  return `/revenue/leakage`;
+};
 
-
-  
-
-  return `/revenue/leakage`
-}
-
-export const getRevenueLeakage = async ( options?: RequestInit): Promise<LeakageItem[]> => {
-  
-  return apiFetch<LeakageItem[]>(getGetRevenueLeakageUrl(),
-  {      
+export const getRevenueLeakage = async (options?: RequestInit): Promise<LeakageItem[]> => {
+  return apiFetch<LeakageItem[]>(getGetRevenueLeakageUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetRevenueLeakageQueryKey = () => {
-    return [
-    `/revenue/leakage`
-    ] as const;
-    }
+  return [`/revenue/leakage`] as const;
+};
 
-    
-export const getGetRevenueLeakageQueryOptions = <TData = Awaited<ReturnType<typeof getRevenueLeakage>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetRevenueLeakageQueryOptions = <
+  TData = Awaited<ReturnType<typeof getRevenueLeakage>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetRevenueLeakageQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetRevenueLeakageQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueLeakage>>> = ({ signal }) =>
+    getRevenueLeakage({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getRevenueLeakage>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getRevenueLeakage>>> = ({ signal }) => getRevenueLeakage({ signal, ...requestOptions });
+export type GetRevenueLeakageQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueLeakage>>>;
+export type GetRevenueLeakageQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetRevenueLeakageQueryResult = NonNullable<Awaited<ReturnType<typeof getRevenueLeakage>>>
-export type GetRevenueLeakageQueryError = ErrorType<unknown>
-
-
-export function useGetRevenueLeakage<TData = Awaited<ReturnType<typeof getRevenueLeakage>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>> & Pick<
+export function useGetRevenueLeakage<
+  TData = Awaited<ReturnType<typeof getRevenueLeakage>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueLeakage>>,
           TError,
           Awaited<ReturnType<typeof getRevenueLeakage>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueLeakage<TData = Awaited<ReturnType<typeof getRevenueLeakage>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueLeakage<
+  TData = Awaited<ReturnType<typeof getRevenueLeakage>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getRevenueLeakage>>,
           TError,
           Awaited<ReturnType<typeof getRevenueLeakage>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetRevenueLeakage<TData = Awaited<ReturnType<typeof getRevenueLeakage>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetRevenueLeakage<
+  TData = Awaited<ReturnType<typeof getRevenueLeakage>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetRevenueLeakage<TData = Awaited<ReturnType<typeof getRevenueLeakage>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetRevenueLeakage<
+  TData = Awaited<ReturnType<typeof getRevenueLeakage>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getRevenueLeakage>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetRevenueLeakageQueryOptions(options);
 
-  const queryOptions = getGetRevenueLeakageQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
 
 export const getGetClaimsAtRiskUrl = () => {
+  return `/claims/at-risk`;
+};
 
-
-  
-
-  return `/claims/at-risk`
-}
-
-export const getClaimsAtRisk = async ( options?: RequestInit): Promise<ClaimRisk[]> => {
-  
-  return apiFetch<ClaimRisk[]>(getGetClaimsAtRiskUrl(),
-  {      
+export const getClaimsAtRisk = async (options?: RequestInit): Promise<ClaimRisk[]> => {
+  return apiFetch<ClaimRisk[]>(getGetClaimsAtRiskUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetClaimsAtRiskQueryKey = () => {
-    return [
-    `/claims/at-risk`
-    ] as const;
-    }
+  return [`/claims/at-risk`] as const;
+};
 
-    
-export const getGetClaimsAtRiskQueryOptions = <TData = Awaited<ReturnType<typeof getClaimsAtRisk>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetClaimsAtRiskQueryOptions = <
+  TData = Awaited<ReturnType<typeof getClaimsAtRisk>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetClaimsAtRiskQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetClaimsAtRiskQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getClaimsAtRisk>>> = ({ signal }) =>
+    getClaimsAtRisk({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getClaimsAtRisk>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getClaimsAtRisk>>> = ({ signal }) => getClaimsAtRisk({ signal, ...requestOptions });
+export type GetClaimsAtRiskQueryResult = NonNullable<Awaited<ReturnType<typeof getClaimsAtRisk>>>;
+export type GetClaimsAtRiskQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetClaimsAtRiskQueryResult = NonNullable<Awaited<ReturnType<typeof getClaimsAtRisk>>>
-export type GetClaimsAtRiskQueryError = ErrorType<unknown>
-
-
-export function useGetClaimsAtRisk<TData = Awaited<ReturnType<typeof getClaimsAtRisk>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>> & Pick<
+export function useGetClaimsAtRisk<
+  TData = Awaited<ReturnType<typeof getClaimsAtRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getClaimsAtRisk>>,
           TError,
           Awaited<ReturnType<typeof getClaimsAtRisk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetClaimsAtRisk<TData = Awaited<ReturnType<typeof getClaimsAtRisk>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetClaimsAtRisk<
+  TData = Awaited<ReturnType<typeof getClaimsAtRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getClaimsAtRisk>>,
           TError,
           Awaited<ReturnType<typeof getClaimsAtRisk>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetClaimsAtRisk<TData = Awaited<ReturnType<typeof getClaimsAtRisk>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetClaimsAtRisk<
+  TData = Awaited<ReturnType<typeof getClaimsAtRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetClaimsAtRisk<TData = Awaited<ReturnType<typeof getClaimsAtRisk>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetClaimsAtRisk<
+  TData = Awaited<ReturnType<typeof getClaimsAtRisk>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getClaimsAtRisk>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetClaimsAtRiskQueryOptions(options);
 
-  const queryOptions = getGetClaimsAtRiskQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
 
+export const getApplyClaimActionUrl = (claimId: string) => {
+  return `/claims/${claimId}/actions`;
+};
 
-
-
-export const getApplyClaimActionUrl = (claimId: string,) => {
-
-
-  
-
-  return `/claims/${claimId}/actions`
-}
-
-export const applyClaimAction = async (claimId: string,
-    claimActionRequest: ClaimActionRequest, options?: RequestInit): Promise<ClaimRisk> => {
-  
-  return apiFetch<ClaimRisk>(getApplyClaimActionUrl(claimId),
-  {      
+export const applyClaimAction = async (
+  claimId: string,
+  claimActionRequest: ClaimActionRequest,
+  options?: RequestInit,
+): Promise<ClaimRisk> => {
+  return apiFetch<ClaimRisk>(getApplyClaimActionUrl(claimId), {
     ...options,
     method: 'POST',
     headers: { 'Content-Type': 'application/json', ...options?.headers },
-    body: JSON.stringify(
-      claimActionRequest,)
-  }
-);}
+    body: JSON.stringify(claimActionRequest),
+  });
+};
 
+export const getApplyClaimActionMutationOptions = <
+  TError = ErrorType<ProblemResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof applyClaimAction>>,
+    TError,
+    { claimId: string; data: ClaimActionRequest },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof applyClaimAction>>,
+  TError,
+  { claimId: string; data: ClaimActionRequest },
+  TContext
+> => {
+  const mutationKey = ['applyClaimAction'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof applyClaimAction>>,
+    { claimId: string; data: ClaimActionRequest }
+  > = (props) => {
+    const { claimId, data } = props ?? {};
 
+    return applyClaimAction(claimId, data, requestOptions);
+  };
 
-export const getApplyClaimActionMutationOptions = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyClaimAction>>, TError,{claimId: string;data: ClaimActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof applyClaimAction>>, TError,{claimId: string;data: ClaimActionRequest}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['applyClaimAction'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type ApplyClaimActionMutationResult = NonNullable<Awaited<ReturnType<typeof applyClaimAction>>>;
+export type ApplyClaimActionMutationBody = ClaimActionRequest;
+export type ApplyClaimActionMutationError = ErrorType<ProblemResponse>;
 
-      
+export const useApplyClaimAction = <TError = ErrorType<ProblemResponse>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof applyClaimAction>>,
+      TError,
+      { claimId: string; data: ClaimActionRequest },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof applyClaimAction>>,
+  TError,
+  { claimId: string; data: ClaimActionRequest },
+  TContext
+> => {
+  const mutationOptions = getApplyClaimActionMutationOptions(options);
 
+  return useMutation(mutationOptions, queryClient);
+};
+export const getGetPayerSummaryUrl = () => {
+  return `/claims/payer-summary`;
+};
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof applyClaimAction>>, {claimId: string;data: ClaimActionRequest}> = (props) => {
-          const {claimId,data} = props ?? {};
-
-          return  applyClaimAction(claimId,data,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type ApplyClaimActionMutationResult = NonNullable<Awaited<ReturnType<typeof applyClaimAction>>>
-    export type ApplyClaimActionMutationBody = ClaimActionRequest
-    export type ApplyClaimActionMutationError = ErrorType<ProblemResponse>
-
-    export const useApplyClaimAction = <TError = ErrorType<ProblemResponse>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof applyClaimAction>>, TError,{claimId: string;data: ClaimActionRequest}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof applyClaimAction>>,
-        TError,
-        {claimId: string;data: ClaimActionRequest},
-        TContext
-      > => {
-
-      const mutationOptions = getApplyClaimActionMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    export const getGetPayerSummaryUrl = () => {
-
-
-  
-
-  return `/claims/payer-summary`
-}
-
-export const getPayerSummary = async ( options?: RequestInit): Promise<KpiSet> => {
-  
-  return apiFetch<KpiSet>(getGetPayerSummaryUrl(),
-  {      
+export const getPayerSummary = async (options?: RequestInit): Promise<KpiSet> => {
+  return apiFetch<KpiSet>(getGetPayerSummaryUrl(), {
     ...options,
-    method: 'GET'
-    
-    
-  }
-);}
-
-
-
-
+    method: 'GET',
+  });
+};
 
 export const getGetPayerSummaryQueryKey = () => {
-    return [
-    `/claims/payer-summary`
-    ] as const;
-    }
+  return [`/claims/payer-summary`] as const;
+};
 
-    
-export const getGetPayerSummaryQueryOptions = <TData = Awaited<ReturnType<typeof getPayerSummary>>, TError = ErrorType<unknown>>( options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
-) => {
+export const getGetPayerSummaryQueryOptions = <
+  TData = Awaited<ReturnType<typeof getPayerSummary>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>;
+  request?: SecondParameter<typeof apiFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
 
-const {query: queryOptions, request: requestOptions} = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getGetPayerSummaryQueryKey();
 
-  const queryKey =  queryOptions?.queryKey ?? getGetPayerSummaryQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getPayerSummary>>> = ({ signal }) =>
+    getPayerSummary({ signal, ...requestOptions });
 
-  
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getPayerSummary>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
 
-    const queryFn: QueryFunction<Awaited<ReturnType<typeof getPayerSummary>>> = ({ signal }) => getPayerSummary({ signal, ...requestOptions });
+export type GetPayerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getPayerSummary>>>;
+export type GetPayerSummaryQueryError = ErrorType<unknown>;
 
-      
-
-      
-
-   return  { queryKey, queryFn, ...queryOptions} as UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData> & { queryKey: DataTag<QueryKey, TData, TError> }
-}
-
-export type GetPayerSummaryQueryResult = NonNullable<Awaited<ReturnType<typeof getPayerSummary>>>
-export type GetPayerSummaryQueryError = ErrorType<unknown>
-
-
-export function useGetPayerSummary<TData = Awaited<ReturnType<typeof getPayerSummary>>, TError = ErrorType<unknown>>(
-  options: { query:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>> & Pick<
+export function useGetPayerSummary<
+  TData = Awaited<ReturnType<typeof getPayerSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>> &
+      Pick<
         DefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPayerSummary>>,
           TError,
           Awaited<ReturnType<typeof getPayerSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPayerSummary<TData = Awaited<ReturnType<typeof getPayerSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>> & Pick<
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPayerSummary<
+  TData = Awaited<ReturnType<typeof getPayerSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>> &
+      Pick<
         UndefinedInitialDataOptions<
           Awaited<ReturnType<typeof getPayerSummary>>,
           TError,
           Awaited<ReturnType<typeof getPayerSummary>>
-        > , 'initialData'
-      >, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
-export function useGetPayerSummary<TData = Awaited<ReturnType<typeof getPayerSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient
-  ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> }
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useGetPayerSummary<
+  TData = Awaited<ReturnType<typeof getPayerSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
 
-export function useGetPayerSummary<TData = Awaited<ReturnType<typeof getPayerSummary>>, TError = ErrorType<unknown>>(
-  options?: { query?:Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient 
- ):  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+export function useGetPayerSummary<
+  TData = Awaited<ReturnType<typeof getPayerSummary>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof getPayerSummary>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getGetPayerSummaryQueryOptions(options);
 
-  const queryOptions = getGetPayerSummaryQueryOptions(options)
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
 
-  const query = useQuery(queryOptions, queryClient) as  UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
-
-  query.queryKey = queryOptions.queryKey ;
+  query.queryKey = queryOptions.queryKey;
 
   return query;
 }
-
-
-
-

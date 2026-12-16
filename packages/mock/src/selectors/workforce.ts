@@ -10,11 +10,12 @@ import type {
 } from '@hospimind/contracts';
 import { sum, sumBy } from '../money';
 import { splitByWeight } from '../random';
-import type { BranchId, BranchState } from '../seed/branches';
+import type { BranchState } from '../seed/branches';
 import {
   ATTENDANCE,
   ATTENTION,
   LATE_TODAY,
+  LEAVE_REQUESTS_PENDING,
   ON_LEAVE,
   SHIFTS,
   STAFFING,
@@ -65,13 +66,10 @@ function shortages(branches: readonly BranchState[]): { total: number; caption: 
 
 export function getWorkforceSummary(world: World, branch?: string): KpiSet {
   const branches = branchesFor(world, branch);
-  const ids = new Set<BranchId | null>(branches.map((item) => item.id));
   const staff = attendanceFor(world, branches);
   const present = sumBy(staff, (row) => row.present);
   const rostered = sumBy(staff, (row) => row.rostered);
-  const leaveRequests = world.approvals.filter(
-    (item) => item.type === 'leave' && item.status === 'pending' && ids.has(item.branchId),
-  ).length;
+  const leaveRequests = shareOf(world, branches, LEAVE_REQUESTS_PENDING);
   const gaps = shortages(branches);
   return {
     asOf: toIstIso(world.clock.now()),

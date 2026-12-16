@@ -5,6 +5,7 @@ export * from './BedTile';
 export * from './Button';
 export * from './Card';
 export * from './Chip';
+export * from './ConfirmDialog';
 export * from './DataTable';
 export * from './ProgressBar';
 export * from './SectionHeader';

@@ -19,6 +19,15 @@ export default {
     Object.assign(global, { AbortController, AbortSignal });
     // jsdom does no layout, so it has no ResizeObserver. Recharts only needs it to exist.
     Object.assign(global, { ResizeObserver: NoResize });
+    // jsdom knows <dialog> but not how to open or close it.
+    Object.assign(global.HTMLDialogElement.prototype, {
+      showModal(this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      },
+      close(this: HTMLDialogElement) {
+        this.removeAttribute('open');
+      },
+    });
     return environment;
   },
 } satisfies Environment;

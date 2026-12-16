@@ -141,12 +141,18 @@ export const strings = {
     subtitle: 'One inbox for every request · Hospimind checks policy, price and pattern first',
     rulesButton: 'Approval rules',
     approveAll: (count: string) => `Approve all that pass (${count})`,
+    confirmAll: {
+      title: (count: number) => `Approve ${count} ${count === 1 ? 'request' : 'requests'}?`,
+      body: (amount: string) =>
+        `Worth ${amount} in total. This covers every type of request that passes your policy, not only the ones in the list. It cannot be undone.`,
+      confirm: (count: string) => `Yes, approve ${count}`,
+      cancel: 'Cancel',
+    },
     approvedAllToast: (count: number, amount: string) =>
       `${count} ${count === 1 ? 'request' : 'requests'} approved, ${amount} in total.`,
     typeFilter: 'Type of request',
     filters: {
       all: 'All',
-      leave: 'Leave',
       discount: 'Discounts',
       purchase: 'Purchases',
       refund: 'Refunds',
@@ -163,7 +169,6 @@ export const strings = {
       action: 'Action',
     },
     types: {
-      leave: 'Leave',
       discount: 'Discount',
       purchase: 'Purchase',
       refund: 'Refund',

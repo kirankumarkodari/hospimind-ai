@@ -11,7 +11,7 @@
 |---|---|---|---|
 | 01 | Owner home (AI briefing, 4 tiles, Ask bar) | Mobile | `docs/screens/01_Owner_App_Home.png` |
 | 02 | Ask Hospimind (chat, English + Telugu sample) | Mobile (+ Ctrl K panel on web) | `docs/screens/02_Owner_App_Ask_AI.png` |
-| 03 | Owner approvals (owner queue, "Approve 9") | Mobile | `docs/screens/03_Owner_App_Approvals.png` |
+| 03 | Owner approvals (owner queue, "Approve 4") | Mobile | `docs/screens/03_Owner_App_Approvals.png` |
 | 04 | Command dashboard | Web | `docs/screens/04_Command_Dashboard.png` |
 | 05 | Beds & patient flow | Web | `docs/screens/05_Beds_Patient_Flow.png` |
 | 06 | Revenue & claims | Web | `docs/screens/06_Revenue_Claims.png` |

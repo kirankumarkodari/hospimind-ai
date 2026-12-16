@@ -7,15 +7,17 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
 import type { Kpi } from './kpi';
 import type { ApprovalsSummaryCounts } from './approvalsSummaryCounts';
+import type { Paise } from './paise';
 import type { ApprovalsSummaryOwner } from './approvalsSummaryOwner';
 
 export interface ApprovalsSummary {
   kpis: Kpi[];
   counts: ApprovalsSummaryCounts;
-  passPolicyCount?: number;
+  passPolicyCount: number;
+  passPolicyAmountPaise: Paise;
   owner: ApprovalsSummaryOwner;
 }

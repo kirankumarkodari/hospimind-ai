@@ -59,8 +59,9 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - `BranchSelect` and `KpiRow` in `apps/web/src/shell` are shared with Command. Use them for the next screens.
 - [x] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
   - Shows the first 7 requests, as in the design. "Show all" opens the rest.
-  - The chips filter only the list. "Approve all that pass" always covers every type, because the API has no type filter for it.
-  - The briefing counts only the owner's 14 requests, so a decision on any other request does not change it.
+  - The chips filter only the list. "Approve all that pass" always covers every type, because the API has no type filter for it. It asks for confirmation first (Kiran, 16 Dec), with `ConfirmDialog` from `packages/ui-web`.
+  - No leave requests (Kiran, 16 Dec): the hospital handles leave in its own attendance system. The counts are lower than in the design; see `mock-world.md`. Contract v0.6.0 removes the `leave` type.
+  - The briefing counts only the owner's 9 requests, so a decision on any other request does not change it.
   - The pattern card shows a confidence score, which the design does not have. Contract v0.5.0 adds `Insight.confidencePct`.
   - "Approval rules" jumps to the Rules in force card. There is no screen for editing rules.
 - [ ] 06 Revenue & claims (claim fix actions)
@@ -75,7 +76,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [ ] Tabs: Home, Ask AI, Approvals, Me
 - [ ] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
 - [ ] 02 Ask AI (blocks renderer, suggested chips, mic button)
-- [ ] 03 Owner approvals ("Approve 9", approve / decline)
+- [ ] 03 Owner approvals ("Approve 4", approve / decline; no leave requests)
 - [ ] Me (profile, sign-out placeholder, "Illustrative data" note)
 - [ ] Local alert notification (Nizampet ICU) deep-linking to the app
 - [ ] Voice input on Ask AI (on-device speech-to-text; test English and Telugu on Android and iOS)

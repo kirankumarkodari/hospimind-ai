@@ -7,96 +7,96 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.5.0
+ * OpenAPI spec version: 0.6.0
  */
-import {
-  useMutation
-} from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 import type {
   MutationFunction,
   QueryClient,
   UseMutationOptions,
-  UseMutationResult
+  UseMutationResult,
 } from '@tanstack/react-query';
 
-import type {
-  ExportJob
-} from '../../model';
+import type { ExportJob } from '../../model';
 
 import { apiFetch } from '../../../http';
 import type { ErrorType } from '../../../http';
 
 type AwaitedInput<T> = PromiseLike<T> | T;
 
-      type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
-
+type Awaited<O> = O extends AwaitedInput<infer T> ? T : never;
 
 type SecondParameter<T extends (...args: never) => unknown> = Parameters<T>[1];
 
+export const getRequestExportUrl = (kind: 'board-pack' | 'mis') => {
+  return `/exports/${kind}`;
+};
 
-
-export const getRequestExportUrl = (kind: 'board-pack' | 'mis',) => {
-
-
-  
-
-  return `/exports/${kind}`
-}
-
-export const requestExport = async (kind: 'board-pack' | 'mis', options?: RequestInit): Promise<ExportJob> => {
-  
-  return apiFetch<ExportJob>(getRequestExportUrl(kind),
-  {      
+export const requestExport = async (
+  kind: 'board-pack' | 'mis',
+  options?: RequestInit,
+): Promise<ExportJob> => {
+  return apiFetch<ExportJob>(getRequestExportUrl(kind), {
     ...options,
-    method: 'POST'
-    
-    
-  }
-);}
+    method: 'POST',
+  });
+};
 
+export const getRequestExportMutationOptions = <TError = ErrorType<unknown>, TContext = unknown>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof requestExport>>,
+    TError,
+    { kind: 'board-pack' | 'mis' },
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof requestExport>>,
+  TError,
+  { kind: 'board-pack' | 'mis' },
+  TContext
+> => {
+  const mutationKey = ['requestExport'];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
 
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof requestExport>>,
+    { kind: 'board-pack' | 'mis' }
+  > = (props) => {
+    const { kind } = props ?? {};
 
+    return requestExport(kind, requestOptions);
+  };
 
-export const getRequestExportMutationOptions = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext>, request?: SecondParameter<typeof apiFetch>}
-): UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext> => {
+  return { mutationFn, ...mutationOptions };
+};
 
-const mutationKey = ['requestExport'];
-const {mutation: mutationOptions, request: requestOptions} = options ?
-      options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey ?
-      options
-      : {...options, mutation: {...options.mutation, mutationKey}}
-      : {mutation: { mutationKey, }, request: undefined};
+export type RequestExportMutationResult = NonNullable<Awaited<ReturnType<typeof requestExport>>>;
 
-      
+export type RequestExportMutationError = ErrorType<unknown>;
 
+export const useRequestExport = <TError = ErrorType<unknown>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof requestExport>>,
+      TError,
+      { kind: 'board-pack' | 'mis' },
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof requestExport>>,
+  TError,
+  { kind: 'board-pack' | 'mis' },
+  TContext
+> => {
+  const mutationOptions = getRequestExportMutationOptions(options);
 
-      const mutationFn: MutationFunction<Awaited<ReturnType<typeof requestExport>>, {kind: 'board-pack' | 'mis'}> = (props) => {
-          const {kind} = props ?? {};
-
-          return  requestExport(kind,requestOptions)
-        }
-
-        
-
-
-  return  { mutationFn, ...mutationOptions }}
-
-    export type RequestExportMutationResult = NonNullable<Awaited<ReturnType<typeof requestExport>>>
-    
-    export type RequestExportMutationError = ErrorType<unknown>
-
-    export const useRequestExport = <TError = ErrorType<unknown>,
-    TContext = unknown>(options?: { mutation?:UseMutationOptions<Awaited<ReturnType<typeof requestExport>>, TError,{kind: 'board-pack' | 'mis'}, TContext>, request?: SecondParameter<typeof apiFetch>}
- , queryClient?: QueryClient): UseMutationResult<
-        Awaited<ReturnType<typeof requestExport>>,
-        TError,
-        {kind: 'board-pack' | 'mis'},
-        TContext
-      > => {
-
-      const mutationOptions = getRequestExportMutationOptions(options);
-
-      return useMutation(mutationOptions, queryClient);
-    }
-    
+  return useMutation(mutationOptions, queryClient);
+};

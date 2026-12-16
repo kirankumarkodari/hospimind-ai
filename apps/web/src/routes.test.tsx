@@ -203,7 +203,7 @@ describe('Approvals centre', () => {
   it('shows the key numbers, the type counts and the first seven requests', async () => {
     open('/approvals');
     const text = await tiles();
-    for (const value of ['Waiting52', '14 need the owner', 'Pass policy37', 'Flagged4', '3 h 20 m']) {
+    for (const value of ['Waiting29', '9 need the owner', 'Pass policy20', 'Flagged4', '3 h 20 m']) {
       expect(text).toContain(value);
     }
     const filters = screen.getByRole('group', { name: 'Type of request' });
@@ -211,15 +211,15 @@ describe('Approvals centre', () => {
       within(filters)
         .getAllByRole('button')
         .map((chip) => chip.textContent),
-    ).toEqual(['All 52', 'Leave 23', 'Discounts 6', 'Purchases 9', 'Refunds 3', 'Overtime 11']);
+    ).toEqual(['All 29', 'Discounts 6', 'Purchases 9', 'Refunds 3', 'Overtime 11']);
 
-    const divya = await screen.findByRole('row', { name: /K\. Divya/ });
-    expect(divya.textContent).toContain('2 days · 14–15 Dec—Approve · 96%Roster covered by J. Kavya');
+    const knee = await screen.findByRole('row', { name: /Knee package/ });
+    expect(knee.textContent).toContain('₹3,200Approve · 94%Within 10% limit');
     expect(screen.getByRole('row', { name: /Syringe pumps/ }).textContent).toContain('₹1,80,000');
     expect(rows()).toHaveLength(7);
     fireEvent.click(screen.getByRole('button', { name: 'Show all' }));
-    expect(await screen.findByText('Showing 52 of 52')).toBeTruthy();
-    expect(rows()).toHaveLength(52);
+    expect(await screen.findByText('Showing 29 of 29')).toBeTruthy();
+    expect(rows()).toHaveLength(29);
   });
 
   it('filters by type and keeps the choice in the address', async () => {
@@ -229,7 +229,7 @@ describe('Approvals centre', () => {
     await waitFor(() => expect(rows()).toHaveLength(3));
     expect(screen.getByRole('button', { name: 'Refunds 3', pressed: true })).toBeTruthy();
     // The button covers every type, whatever the filter shows.
-    expect(screen.getByRole('button', { name: 'Approve all that pass (37)' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Approve all that pass (20)' })).toBeTruthy();
   });
 
   it('approves a request from the owner queue, and the briefing follows', async () => {
@@ -238,10 +238,10 @@ describe('Approvals centre', () => {
     expect(await screen.findByText('Approved: Syringe pumps ×4 · Kadapa ICU')).toBeTruthy();
     expect(screen.queryByRole('row', { name: /Syringe pumps/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'Purchases 8' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Approve all that pass (36)' })).toBeTruthy();
-    expect(await tiles()).toContain('13 need the owner');
+    expect(screen.getByRole('button', { name: 'Approve all that pass (19)' })).toBeTruthy();
+    expect(await tiles()).toContain('8 need the owner');
     openBriefing();
-    expect(await screen.findByText(/^13 waiting\. 8 pass policy/)).toBeTruthy();
+    expect(await screen.findByText(/^8 waiting\. 3 pass policy/)).toBeTruthy();
   });
 
   it('declines a flagged request, and the briefing follows', async () => {
@@ -250,25 +250,36 @@ describe('Approvals centre', () => {
     expect(await screen.findByText('Declined: Laundry chemicals · quarterly')).toBeTruthy();
     expect(await tiles()).toContain('Flagged3');
     openBriefing();
-    expect(await screen.findByText(/^13 waiting\. 9 pass policy/)).toBeTruthy();
+    expect(await screen.findByText(/^8 waiting\. 4 pass policy/)).toBeTruthy();
   });
 
   it('ignores the second half of a double click', async () => {
     open('/approvals');
-    const button = await screen.findByRole('button', { name: /^Approve: K\. Divya/ });
+    const button = await screen.findByRole('button', { name: /^Approve: Syringe pumps/ });
     fireEvent.click(button, { detail: 2 });
     // Any wrong request would be sent before this one, and would be counted too.
     fireEvent.click(screen.getByRole('button', { name: /^Approve: Knee package/ }), { detail: 1 });
     expect(await screen.findByText(/^Approved: Knee package/)).toBeTruthy();
-    expect(await tiles()).toContain('Waiting51');
-    expect(screen.getByRole('row', { name: /K\. Divya/ })).toBeTruthy();
+    expect(await tiles()).toContain('Waiting28');
+    expect(screen.getByRole('row', { name: /Syringe pumps/ })).toBeTruthy();
+  });
+
+  it('asks before approving everything, and Cancel changes nothing', async () => {
+    open('/approvals');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve all that pass (20)' }));
+    const dialog = screen.getByRole('dialog', { name: 'Approve 20 requests?' });
+    expect(dialog.textContent).toContain('Worth ₹5.1 L in total.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await tiles()).toContain('Waiting29');
   });
 
   it('approves everything that passes and leaves the rest for a person', async () => {
     open('/approvals');
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve all that pass (37)' }));
-    expect(await screen.findByText(/^37 requests approved, ₹/)).toBeTruthy();
-    expect(await tiles()).toContain('Waiting15');
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve all that pass (20)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, approve 20' }));
+    expect(await screen.findByText(/^20 requests approved, ₹/)).toBeTruthy();
+    expect(await tiles()).toContain('Waiting9');
     const button = screen.getByRole<HTMLButtonElement>('button', { name: 'Approve all that pass (0)' });
     expect(button.disabled).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Refunds 0' }));
@@ -289,7 +300,7 @@ describe('Approvals centre', () => {
   it('jumps to the rules', async () => {
     open('/approvals');
     const rules = await screen.findByRole('region', { name: 'Rules in force' });
-    expect(within(rules).getAllByRole('listitem')).toHaveLength(4);
+    expect(within(rules).getAllByRole('listitem')).toHaveLength(3);
     fireEvent.click(screen.getByRole('button', { name: 'Approval rules' }));
     expect(document.activeElement).toBe(rules);
   });
@@ -302,7 +313,7 @@ describe('Approvals centre', () => {
       }),
     );
     expect(await screen.findByText('Mohan Rao')).toBeTruthy();
-    expect(await screen.findByRole('row', { name: /K\. Divya/ })).toBeTruthy();
+    expect(await screen.findByRole('row', { name: /Knee package/ })).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'See orders' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^(Approve|Decline)(:| all)/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ask for quotes' })).toBeNull();

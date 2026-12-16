@@ -13,7 +13,9 @@ export const ATTENDANCE = [
   { category: 'Admin, laundry, drivers', present: 99, rostered: 126 },
 ];
 export const LATE_TODAY = 38;
+/** Both come from the hospital's attendance system, where leave is asked for and approved. */
 export const ON_LEAVE = 52;
+export const LEAVE_REQUESTS_PENDING = 23;
 
 export const SHIFTS = [
   { id: 'today-eve', label: 'Today eve' },

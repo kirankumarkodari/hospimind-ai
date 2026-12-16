@@ -101,15 +101,6 @@ describe('checkPolicy', () => {
     ).toBe(true);
   });
 
-  it('allows leave only when the roster is covered', () => {
-    expect(checkPolicy({ type: 'leave', rosterCovered: false, seniorStaff: false }).passesPolicy).toBe(false);
-    expect(checkPolicy({ type: 'leave', rosterCovered: true, seniorStaff: true })).toEqual({
-      passesPolicy: true,
-      flagged: false,
-      needsOwner: true,
-    });
-  });
-
   it('flags overtime only when it repeats', () => {
     const base = { type: 'overtime', hoursOverCap: 18, groupWide: false } as const;
     expect(checkPolicy({ ...base, monthsOverCap: 1 })).toMatchObject({ passesPolicy: false, flagged: false });
