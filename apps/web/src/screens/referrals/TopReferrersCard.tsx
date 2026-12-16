@@ -4,8 +4,14 @@ import { Card, DataTable, SectionHeader, type Column } from '@hospimind/ui-web';
 import { keepPreviousData } from '@tanstack/react-query';
 import { CardFallback } from '../../shell/CardFallback';
 import { strings } from '../../strings';
+import { useCan } from '../../useCan';
 
 const { columns, trend: trendText } = strings.referrers;
+
+const REVENUE: Column<Referrer> = {
+  header: columns.revenue,
+  cell: ({ revenuePaise }) => <span className="font-semibold">{formatLakhCrore(revenuePaise)}</span>,
+};
 
 const COLUMNS: readonly Column<Referrer>[] = [
   { header: columns.referrer, cell: ({ name }) => name },
@@ -20,14 +26,13 @@ const COLUMNS: readonly Column<Referrer>[] = [
   },
   { header: columns.referrals, cell: ({ referrals }) => formatCount(referrals) },
   { header: columns.admitted, cell: ({ admitted }) => formatCount(admitted) },
-  {
-    header: columns.revenue,
-    cell: ({ revenuePaise }) => <span className="font-semibold">{formatLakhCrore(revenuePaise)}</span>,
-  },
+  REVENUE,
   { header: columns.trend, cell: ({ trend }) => <Trend trend={trend} /> },
 ];
 
+/** Revenue per referrer is only for people who may see revenue: it can read as tracking payments. */
 export function TopReferrersCard({ branch }: { branch: string }) {
+  const can = useCan();
   const query = useGetTopReferrers({ branch }, { query: { placeholderData: keepPreviousData } });
   if (!query.data) return <CardFallback query={query} className="min-h-96" />;
   return (
@@ -39,7 +44,7 @@ export function TopReferrersCard({ branch }: { branch: string }) {
         <div className="mt-2">
           <DataTable
             caption={strings.referrers.title}
-            columns={COLUMNS}
+            columns={can('revenue.view', branch) ? COLUMNS : COLUMNS.filter((column) => column !== REVENUE)}
             rows={query.data}
             rowKey={({ id }) => id}
           />

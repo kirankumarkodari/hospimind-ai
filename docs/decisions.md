@@ -56,7 +56,7 @@ All designed screens except 10, 11, 12, built as UI with **mock data** (no real 
 - Workforce "People to talk to": factual signals only, no guesses about named staff
 - Attendance face scan / geo-fence: consume present/absent only, never store face data
 - Unbacked AI claims in the designs: show "Illustrative data" in demos
-- Referral CRM revenue per doctor: relationship framing, owner-only or drop the column
+- Referral CRM revenue per doctor: relationship framing. The column shows only with `revenue.view` (decided 16 Dec 2026). The real API must also leave the amount out for everyone else, because hiding a column does not protect the data
 - Tight Phase 0 timeline: freeze contracts and tokens early
 
 ## Open questions

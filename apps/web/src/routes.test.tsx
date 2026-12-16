@@ -456,6 +456,33 @@ describe('Referral CRM', () => {
     ]);
   });
 
+  it('shows revenue per referrer only to someone who may see revenue', async () => {
+    open(
+      '/referrals',
+      withWorld((world) => {
+        world.me.permissions = world.me.permissions.filter((item) => item !== 'revenue.view');
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    const row = await screen.findByRole('row', { name: /Dr\. K\. Srinivas/ });
+    expect(row.textContent).toBe('Dr. K. SrinivasGP clinic · Miyapur147▲Up 22%');
+    expect(screen.queryByRole('columnheader', { name: 'Revenue' })).toBeNull();
+  });
+
+  it('shows revenue per referrer only for the branches a person covers', async () => {
+    open(
+      '/referrals',
+      withWorld((world) => {
+        world.me.branchScope = ['kadapa'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(await screen.findByRole('row', { name: /Dr\. K\. Srinivas/ })).toBeTruthy();
+    expect(screen.queryByRole('columnheader', { name: 'Revenue' })).toBeNull();
+    await choose('kadapa');
+    expect(await screen.findByRole('columnheader', { name: 'Revenue' })).toBeTruthy();
+  });
+
   it('gives a score and a reason for every drift risk, and a number for every week', async () => {
     open('/referrals');
     expect(await listIn('Drift risk · visit first')).toEqual([

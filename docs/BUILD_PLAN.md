@@ -82,6 +82,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - The branch list filters every card. Contract v0.11.0 adds the branch filter to the visit plan, and `VisitPlan.branchIds`: the plan shows only for the branches on its route, and sending it needs access to all of them.
   - The visit plan shows its confidence score, which the design does not have. In the drift card the ring is the score and the note is the reason.
   - Each weekly bar has its number written on it, which the design does not have.
+  - The Revenue column in "Top referrers" shows only with the `revenue.view` permission for the chosen branch (Kiran, 16 Dec). The Group CEO has it, so nothing changes in the demo.
   - "Plan field visits" shows "Coming soon (demo)".
   - Shared pieces: `RingGauge` in `packages/ui-web`; `useBranchFilter` in `apps/web/src/shell`, also used by Command and Workforce. An unknown branch in the address now shows the whole group on all three.
 - [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
