@@ -148,12 +148,13 @@ export function getRosterSuggestions(world: World, branch?: string): RosterSugge
   const ids = new Set(branchesFor(world, branch).map((item) => item.id));
   return world.rosterFixes
     .filter((fix) => ids.has(fix.branchId))
-    .map(({ id, status, title, steps, why, sendToLabel }) => ({
+    .map(({ id, status, title, steps, why, confidencePct, sendToLabel }) => ({
       id,
       status,
       title,
       steps,
       why,
+      confidencePct,
       sendToLabel,
     }));
 }

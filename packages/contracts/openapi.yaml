@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.3.0
+  version: 0.4.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -752,13 +752,14 @@ components:
               rostered: { type: integer }
     RosterSuggestion:
       type: object
-      required: [id, status, title, steps, why, sendToLabel]
+      required: [id, status, title, steps, why, confidencePct, sendToLabel]
       properties:
         id: { type: string }
         status: { type: string, enum: [ready, sent] }
         title: { type: string }
         steps: { type: array, items: { type: string } }
         why: { type: string }
+        confidencePct: { type: number, description: How sure the AI is of this plan }
         sendToLabel: { type: string }
     AttentionItem:
       type: object
@@ -898,13 +899,14 @@ components:
         count: { type: integer }
     VisitPlan:
       type: object
-      required: [id, status, eyebrow, title, stops, sendLabel]
+      required: [id, status, eyebrow, title, stops, confidencePct, sendLabel]
       properties:
         id: { type: string }
         status: { type: string, enum: [ready, sent] }
         eyebrow: { type: string }
         title: { type: string }
         stops: { type: array, items: { type: object, required: [time, text], properties: { time: { type: string }, text: { type: string } } } }
+        confidencePct: { type: number, description: How sure the AI is of this plan }
         sendLabel: { type: string }
     AskRequest:
       type: object

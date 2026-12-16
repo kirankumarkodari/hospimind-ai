@@ -66,6 +66,7 @@ export function seedRosterFixes(): RosterFixState[] {
         'Ask agency for 1 GDA only',
       ],
       why: 'Saves about ₹9,600 tonight vs 3 agency nurses. Nurse-to-patient ratio stays 1:2 in ICU.',
+      confidencePct: 90,
       sendToLabel: 'Send to nursing head',
     },
   ];

@@ -141,6 +141,7 @@ export function seedVisitPlan(openedAt: Date): VisitPlan {
       { time: '2:30', text: 'Dr. K. Srinivas: thank-you, share cardiac camp dates' },
       { time: '4:00', text: 'Lakshmi Diagnostics: new direct-admission line' },
     ],
+    confidencePct: 84,
     sendLabel: "Send to Ravi's phone",
   };
 }

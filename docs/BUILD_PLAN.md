@@ -59,8 +59,8 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - `BranchSelect` and `KpiRow` in `apps/web/src/shell` are shared with Command. Use them for the next screens.
 - [ ] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
 - [ ] 06 Revenue & claims (claim fix actions)
-- [ ] 07 Workforce (send roster fix)
-- [ ] 09 Referral CRM (send visit plan)
+- [ ] 07 Workforce (send roster fix; show its `confidencePct`, which the design does not have)
+- [ ] 09 Referral CRM (send visit plan; show its `confidencePct`, which the design does not have)
 - [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
 - [ ] Export board pack / Download MIS → toast "Queued (demo)"
 
