@@ -81,9 +81,11 @@ export function getRevenueSummary(world: World, period: PeriodParameter = 'month
       value: billed,
       unit: 'paise',
       caption: `${Math.round(percentOf(billed, pace))}% of pace${lastMonthBilled}`,
-      trend: daysSoFar(world).map((_, index, all) =>
-        sumBy(all.slice(0, index + 1), (day) => day.billedPaise),
-      ),
+      // The month so far is a running total. The shorter periods show each of the last 7 days.
+      trend:
+        period === 'month'
+          ? days.map((_, index) => sumBy(days.slice(0, index + 1), (day) => day.billedPaise))
+          : lastDays(world, 7).map((day) => day.billedPaise),
       tone: 'default',
       ai: false,
     },
@@ -146,6 +148,7 @@ export function getRevenueProjection(world: World): RevenueProjection {
   const flagged = flaggedClaims(world).length;
   const unbilled = LEAKAGE.find((item) => item.id === 'unbilled')?.amountPaise ?? 0;
   const firstDay = addDays(now, 1 - days.length);
+  const { daysInMonth } = istCalendar(now);
 
   const lever =
     flagged > 0
@@ -156,15 +159,22 @@ export function getRevenueProjection(world: World): RevenueProjection {
     targetPaise: target,
     projectedPaise: projected,
     rangePaise: REVENUE.forecastRangePaise,
-    points: Array.from({ length: istCalendar(now).daysInMonth }, (_, index) => {
+    points: Array.from({ length: daysInMonth }, (_, index) => {
       const day = index + 1;
       const isPast = day <= days.length;
+      // Today is in both lines, so the dashed line starts where the solid one ends.
+      const daysAhead = day - days.length;
+      const forecast = daysAhead < 0 ? null : Math.round(billed + REVENUE.expectedPerDayPaise * daysAhead);
+      // Nothing is uncertain today. The range grows evenly to its full width on the last day.
+      const range = Math.round(
+        (REVENUE.forecastRangePaise * Math.max(0, daysAhead)) / Math.max(1, daysInMonth - days.length),
+      );
       return {
         label: formatDayMonth(addDays(firstDay, index)),
         actualPaise: isPast ? sumBy(days.slice(0, day), (item) => item.billedPaise) : null,
-        // Today is in both lines, so the dashed line starts where the solid one ends.
-        forecastPaise:
-          day < days.length ? null : Math.round(billed + REVENUE.expectedPerDayPaise * (day - days.length)),
+        forecastPaise: forecast,
+        lowPaise: forecast === null ? null : forecast - range,
+        highPaise: forecast === null ? null : forecast + range,
       };
     }),
     note:

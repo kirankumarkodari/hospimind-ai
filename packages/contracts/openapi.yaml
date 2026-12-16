@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.7.0
+  version: 0.8.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -688,6 +688,8 @@ components:
               label: { type: string }
               actualPaise: { type: integer, format: int64, nullable: true }
               forecastPaise: { type: integer, format: int64, nullable: true }
+              lowPaise: { type: integer, format: int64, nullable: true, description: 'Bottom of the likely range, where there is a forecast' }
+              highPaise: { type: integer, format: int64, nullable: true, description: 'Top of the likely range, where there is a forecast' }
         note: { type: string }
     LeakageItem:
       type: object
@@ -700,11 +702,12 @@ components:
         severity: { $ref: '#/components/schemas/Severity' }
     ClaimRisk:
       type: object
-      required: [id, claimNo, caseLabel, branchName, payer, amountPaise, riskPct, reason, fix, status]
+      required: [id, claimNo, caseLabel, branchId, branchName, payer, amountPaise, riskPct, reason, fix, status]
       properties:
         id: { type: string }
         claimNo: { type: string }
         caseLabel: { type: string }
+        branchId: { type: string }
         branchName: { type: string }
         payer: { type: string }
         amountPaise: { $ref: '#/components/schemas/Paise' }

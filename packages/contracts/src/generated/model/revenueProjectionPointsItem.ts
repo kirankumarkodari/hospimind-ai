@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.7.0
+ * OpenAPI spec version: 0.8.0
  */
 
 export type RevenueProjectionPointsItem = {
@@ -16,4 +16,14 @@ export type RevenueProjectionPointsItem = {
   actualPaise?: number | null;
   /** @nullable */
   forecastPaise?: number | null;
+  /**
+   * Bottom of the likely range, where there is a forecast
+   * @nullable
+   */
+  lowPaise?: number | null;
+  /**
+   * Top of the likely range, where there is a forecast
+   * @nullable
+   */
+  highPaise?: number | null;
 };

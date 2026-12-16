@@ -1,5 +1,6 @@
 import type { ClaimRisk, LeakageItem } from '@hospimind/contracts';
 import { crore, lakh, rupees } from '../money';
+import type { BranchId, BranchState } from './branches';
 
 const FIXES = {
   'attach-summary': 'Attach summary',
@@ -13,7 +14,7 @@ const FIXES = {
 type ClaimRow = [
   no: number,
   caseLabel: string,
-  branch: string,
+  branchId: BranchId,
   payer: string,
   rupees: number,
   riskPct: number,
@@ -26,7 +27,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88412,
     'Knee replacement',
-    'Kukatpally',
+    'kukatpally',
     'Aarogyasri',
     145_000,
     91,
@@ -36,30 +37,30 @@ const CLAIMS: ClaimRow[] = [
   [
     88407,
     'Angioplasty',
-    'Nizampet',
+    'nizampet',
     'Star Health',
     210_000,
     84,
     'Stent invoice missing barcode',
     'request-invoice',
   ],
-  [88398, 'Dengue', 'Kondapur', 'CGHS', 62_000, 73, 'Platelet reports not in file', 'pull-lis'],
-  [88391, 'C-section', 'Kadapa', 'Aarogyasri', 48_000, 66, 'Package code mismatch', 'fix-code'],
+  [88398, 'Dengue', 'kondapur', 'CGHS', 62_000, 73, 'Platelet reports not in file', 'pull-lis'],
+  [88391, 'C-section', 'kadapa', 'Aarogyasri', 48_000, 66, 'Package code mismatch', 'fix-code'],
   [
     88385,
     'Fracture fixation',
-    'Proddutur',
+    'proddutur',
     'Care Health',
     96_000,
     41,
     'Pre-auth amount lower than bill',
     'send-enhancement',
   ],
-  [88380, 'Pneumonia', 'Kukatpally', 'Corporate', 54_000, 12, 'All documents present', 'submit'],
+  [88380, 'Pneumonia', 'kukatpally', 'Corporate', 54_000, 12, 'All documents present', 'submit'],
   [
     88374,
     'Bypass surgery',
-    'Nizampet',
+    'nizampet',
     'Aarogyasri',
     685_000,
     58,
@@ -69,7 +70,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88369,
     'Valve replacement',
-    'Nizampet',
+    'nizampet',
     'Star Health',
     590_000,
     54,
@@ -79,7 +80,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88361,
     'Bilateral knee replacement',
-    'Kondapur',
+    'kondapur',
     'CGHS',
     545_000,
     52,
@@ -89,7 +90,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88355,
     'Spinal fusion',
-    'Kukatpally',
+    'kukatpally',
     'Aarogyasri',
     510_000,
     47,
@@ -99,7 +100,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88342,
     'Polytrauma, 14-day stay',
-    'Kadapa',
+    'kadapa',
     'Aarogyasri',
     480_000,
     45,
@@ -109,7 +110,7 @@ const CLAIMS: ClaimRow[] = [
   [
     88337,
     'Stroke, ICU stay',
-    'Kukatpally',
+    'kukatpally',
     'Star Health',
     429_000,
     43,
@@ -118,12 +119,13 @@ const CLAIMS: ClaimRow[] = [
   ],
 ];
 
-export function seedClaims(): ClaimRisk[] {
-  return CLAIMS.map(([no, caseLabel, branchName, payer, amount, riskPct, reason, key]) => ({
+export function seedClaims(branches: readonly BranchState[]): ClaimRisk[] {
+  return CLAIMS.map(([no, caseLabel, branchId, payer, amount, riskPct, reason, key]) => ({
     id: `CL-${no}`,
     claimNo: `CL-${no}`,
     caseLabel,
-    branchName,
+    branchId,
+    branchName: branches.find((branch) => branch.id === branchId)?.name ?? branchId,
     payer,
     amountPaise: rupees(amount),
     riskPct,

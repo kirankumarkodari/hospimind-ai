@@ -9,7 +9,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "codegen": "orval --config orval.config.ts",
+    "codegen": "orval --config orval.config.ts && prettier --log-level warn --write src/generated",
     "typecheck": "tsc -p tsconfig.json",
     "lint": "eslint src --ignore-pattern src/generated",
     "test": "vitest run"

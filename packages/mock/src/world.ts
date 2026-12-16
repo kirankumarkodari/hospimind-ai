@@ -42,6 +42,7 @@ export interface World {
 
 export function createWorld(clock: Clock = fixedClock()): World {
   const openedAt = clock.now();
+  const branches = seedBranches(openedAt);
   const { units, beds } = seedBeds(openedAt);
   return {
     clock,
@@ -59,11 +60,11 @@ export function createWorld(clock: Clock = fixedClock()): World {
       branchScope: ['*'],
       permissions: [...PERMISSIONS],
     },
-    branches: seedBranches(openedAt),
+    branches,
     units,
     beds,
     bedPlans: seedBedPlans(beds, openedAt),
-    claims: seedClaims(),
+    claims: seedClaims(branches),
     approvals: seedApprovals(),
     rosterFixes: seedRosterFixes(),
     visitPlan: seedVisitPlan(openedAt),

@@ -160,6 +160,8 @@ describe('the snapshot', () => {
       '7.4% → 4.9% | expected after AI checks, 90 days',
     );
     expect(tile(getRevenueSummary(world, 'today').kpis, 'billed')).toBe('₹62.5 L | 91% of pace');
+    const week = getRevenueSummary(world, 'week').kpis[0];
+    expect(sumBy(week?.trend ?? [], (value) => value)).toBe(week?.value);
   });
 
   it('projects the month end (06)', () => {
@@ -178,7 +180,18 @@ describe('the snapshot', () => {
       label: '31 Dec',
       actualPaise: null,
       forecastPaise: projection.projectedPaise,
+      lowPaise: projection.projectedPaise - projection.rangePaise,
+      highPaise: projection.projectedPaise + projection.rangePaise,
     });
+    // No range on days that are already billed, and none today either.
+    expect(projection.points[0]).toMatchObject({ lowPaise: null, highPaise: null });
+    expect(projection.points[7]).toMatchObject({ lowPaise: rupees(4.96e7), highPaise: rupees(4.96e7) });
+  });
+
+  it('names the branch of every claim by its id', () => {
+    for (const claim of world.claims) {
+      expect(world.branches.find((branch) => branch.id === claim.branchId)?.name).toBe(claim.branchName);
+    }
   });
 
   it('keeps the two views of old claims equal', () => {
