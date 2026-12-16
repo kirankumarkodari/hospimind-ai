@@ -4,7 +4,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { SNAPSHOT_ISO } from '@hospimind/domain';
 import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from './queryClient';
 import { routes } from './routes';
 
@@ -33,6 +33,21 @@ async function around(text: string, selector: string): Promise<HTMLElement> {
   return found;
 }
 
+// The app downloads each screen when it is opened. Loading them once here keeps slow machines from
+// running into the one-second limit of `findBy…`.
+beforeAll(
+  () =>
+    Promise.all([
+      import('./screens/command/CommandScreen'),
+      import('./screens/beds/BedsScreen'),
+      import('./screens/revenue/RevenueScreen'),
+      import('./screens/workforce/WorkforceScreen'),
+      import('./screens/approvals/ApprovalsScreen'),
+      import('./screens/referrals/ReferralsScreen'),
+    ]),
+  30_000,
+);
+
 // The time in the designs. Only the date is faked, so the API calls still run normally.
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(SNAPSHOT_ISO) }));
 afterEach(() => {
@@ -43,7 +58,7 @@ afterEach(() => {
 describe('Command dashboard', () => {
   it('opens first and shows the six key numbers from the mock world', async () => {
     open('/');
-    expect(screen.getByRole('heading', { name: 'Command dashboard' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Command dashboard' })).toBeTruthy();
     const tiles = await screen.findByRole('region', { name: 'Key numbers' });
     const text = tiles.textContent;
     for (const value of ['81%', '583 of 720 beds', '94%', '1,243 of 1,326', '₹62.5 L', '₹1.9 Cr']) {
@@ -204,7 +219,9 @@ describe('Revenue & claims', () => {
 
   it('shows the numbers of the design', async () => {
     open('/revenue');
-    expect(screen.getByText('December so far (1–8 Dec) · all branches · from HIS billing')).toBeTruthy();
+    expect(
+      await screen.findByText('December so far (1–8 Dec) · all branches · from HIS billing'),
+    ).toBeTruthy();
     const text = await tiles();
     for (const value of ['₹4.96 Cr', '₹48.6 L', '₹10,520', '412 open claims', 'AI · Rejection risk₹38 L']) {
       expect(text).toContain(value);
@@ -322,7 +339,7 @@ describe('Workforce', () => {
 
   it('shows the numbers of the design', async () => {
     open('/workforce');
-    expect(screen.getByText(/^Every employee, every branch/)).toBeTruthy();
+    expect(await screen.findByText(/^Every employee, every branch/)).toBeTruthy();
     const text = await tiles();
     for (const value of [
       'Total staff1,326',
@@ -428,7 +445,7 @@ describe('Referral CRM', () => {
 
   it('shows the numbers of the design', async () => {
     open('/referrals');
-    expect(screen.getByText('Doctors, clinics and labs who send patients · last 8 days')).toBeTruthy();
+    expect(await screen.findByText('Doctors, clinics and labs who send patients · last 8 days')).toBeTruthy();
     const text = await tiles();
     for (const value of [
       'Referrals186last 8 days',
@@ -664,6 +681,25 @@ describe('Approvals centre', () => {
     expect(await screen.findByRole('button', { name: 'See orders' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: /^(Approve|Decline)(:| all)/ })).toBeNull();
     expect(screen.queryByRole('button', { name: 'Ask for quotes' })).toBeNull();
+  });
+});
+
+describe('A screen that crashes', () => {
+  it('says so and leaves the menu working', async () => {
+    // React writes the crash to the console as well, which is expected here.
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const working = createMockFetch(createWorld());
+    const router = open('/workforce', (input, init) =>
+      String(input).includes('/workforce/attendance-by-category')
+        ? Promise.resolve(Response.json({ broken: true }))
+        : working(input, init),
+    );
+    expect(await screen.findByRole('heading', { name: 'Something went wrong on this page' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Reload page' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('link', { name: 'Approvals' }));
+    expect(await screen.findByRole('heading', { name: 'Approvals centre' })).toBeTruthy();
+    expect(router.state.location.pathname).toBe('/approvals');
+    log.mockRestore();
   });
 });
 

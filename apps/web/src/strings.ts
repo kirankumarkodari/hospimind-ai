@@ -356,5 +356,10 @@ export const strings = {
     sentToast: 'Visit plan sent.',
     none: 'No field visits planned for this branch right now.',
   },
+  crashed: {
+    title: 'Something went wrong on this page',
+    body: 'The rest of the app still works. Reload the page, or choose another one from the menu.',
+    reload: 'Reload page',
+  },
   notFound: { title: 'Page not found', body: 'Choose a page from the menu.' },
 } as const;
