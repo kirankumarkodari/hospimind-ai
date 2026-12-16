@@ -54,7 +54,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [x] 05 Beds & patient flow (branch selector; Accept plan mutation)
   - Opens on the pilot branch when the address names no branch. One branch at a time, so no "All branches".
   - Shows every ward of the branch, not only the four in the design, so the beds on screen add up to the total.
-  - The plan shows its reason but no confidence score: the design and the contract have none. To decide.
+  - The plan shows a confidence score, which the design does not have (Kiran, 16 Dec). Contract v0.3.0 adds `BedPlan.confidencePct`.
   - `BranchSelect` and `KpiRow` in `apps/web/src/shell` are shared with Command. Use them for the next screens.
 - [ ] 08 Approvals centre (type filter chips; approve / decline / approve all that pass)
 - [ ] 06 Revenue & claims (claim fix actions)

@@ -9,6 +9,7 @@ export const strings = {
   branchFilter: 'Branch',
   allBranches: 'All branches',
   keyNumbers: 'Key numbers',
+  confidence: (label: string) => `Confidence ${label}`,
   aiLabel: (label: string) => `AI · ${label}`,
   nav: {
     label: 'Main menu',
@@ -66,7 +67,6 @@ export const strings = {
     urgentCount: (count: number) => `${count} urgent`,
     urgent: 'Urgent',
     why: 'Why:',
-    confidence: (label: string) => `Confidence ${label}`,
     done: 'Done',
     none: 'No alerts for this branch right now.',
   },

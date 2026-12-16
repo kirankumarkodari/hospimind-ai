@@ -90,6 +90,7 @@ function seedBedPlans(beds: BedState[]): BedPlanState[] {
         { order: 3, text: 'Knee replacement at 11:00', target: '2A-09' },
       ],
       why: 'IC-07 vitals stable for 2 days, doctor note says "shift to ward". Keeps 1 ICU bed spare for the evening.',
+      confidencePct: 88,
       changes: [
         { bedId: 'kukatpally:IC-11', to: 'occupied' },
         { bedId: 'kukatpally:IC-07', to: 'cleaning' },
@@ -109,6 +110,7 @@ function seedBedPlans(beds: BedState[]): BedPlanState[] {
         target: `Kondapur ${arriving[index]?.label ?? 'ICU'}`,
       })),
       why: 'Both patients have been stable for 2 days. Kondapur has ICU beds free and the nurses to staff them.',
+      confidencePct: 91,
       changes: [
         ...leaving.map((bed) => ({ bedId: bed.id, to: 'cleaning' as const })),
         ...arriving.map((bed) => ({ bedId: bed.id, to: 'occupied' as const })),

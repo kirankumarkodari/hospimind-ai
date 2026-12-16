@@ -374,8 +374,8 @@ export function getBedPlan(world: World, branchId: string): BedPlanResponse {
   const branch = findBranch(world, branchId);
   const plan = world.bedPlans.find((item) => item.branchId === branch.id);
   if (!plan) return { plan: null };
-  const { id, status, title, steps, why } = plan;
-  return { plan: { id, status, title, steps, why } };
+  const { id, status, title, steps, why, confidencePct } = plan;
+  return { plan: { id, status, title, steps, why, confidencePct } };
 }
 
 export function getIcuForecast(world: World, branchId: string, hours = 24): IcuForecast {

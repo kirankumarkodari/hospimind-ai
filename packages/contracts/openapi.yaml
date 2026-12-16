@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.2.0
+  version: 0.3.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -628,13 +628,14 @@ components:
         target: { type: string }
     BedPlan:
       type: object
-      required: [id, status, title, steps, why]
+      required: [id, status, title, steps, why, confidencePct]
       properties:
         id: { type: string }
         status: { type: string, enum: [suggested, accepted] }
         title: { type: string }
         steps: { type: array, items: { $ref: '#/components/schemas/PlanStep' } }
         why: { type: string }
+        confidencePct: { type: number, description: How sure the AI is of this plan }
     BedPlanResponse:
       type: object
       required: [plan]

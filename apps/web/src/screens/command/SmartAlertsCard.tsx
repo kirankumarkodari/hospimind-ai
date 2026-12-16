@@ -53,7 +53,7 @@ function AlertRow({ alert }: { alert: Alert }) {
           <strong className="font-semibold text-ink-primary">{strings.alerts.why}</strong> {why}
         </p>
         {confidenceLabel && (
-          <p className="mt-1 text-xs text-ink-secondary">{strings.alerts.confidence(confidenceLabel)}</p>
+          <p className="mt-1 text-xs text-ink-secondary">{strings.confidence(confidenceLabel)}</p>
         )}
       </div>
       {status === 'done' ? (

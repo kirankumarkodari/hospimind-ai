@@ -132,6 +132,7 @@ describe('Beds & patient flow', () => {
   it('opens the branch in the address, and changes it from the selector', async () => {
     const router = open('/beds?branch=nizampet');
     expect(await screen.findByText(/Move 2 stable patients to Kondapur/)).toBeTruthy();
+    expect(screen.getByText('Confidence 91%')).toBeTruthy();
     fireEvent.change(screen.getByRole('combobox', { name: 'Branch' }), {
       target: { value: 'sri-sri-prema' },
     });

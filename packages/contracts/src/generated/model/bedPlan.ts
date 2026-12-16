@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.2.0
+ * OpenAPI spec version: 0.3.0
  */
 import type { BedPlanStatus } from './bedPlanStatus';
 import type { PlanStep } from './planStep';
@@ -18,4 +18,6 @@ export interface BedPlan {
   title: string;
   steps: PlanStep[];
   why: string;
+  /** How sure the AI is of this plan */
+  confidencePct: number;
 }

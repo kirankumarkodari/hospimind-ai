@@ -1,4 +1,5 @@
 import { useAcceptBedPlan, useGetBedPlan } from '@hospimind/contracts';
+import { formatPercent } from '@hospimind/domain';
 import { Button, Card, SectionHeader, useToast } from '@hospimind/ui-web';
 import { keepPreviousData } from '@tanstack/react-query';
 import { Check, Sparkle } from 'lucide-react';
@@ -30,7 +31,7 @@ export function BedPlanCard({ branch }: { branch: string }) {
     );
   }
 
-  const { id, status, title, steps, why } = plan;
+  const { id, status, title, steps, why, confidencePct } = plan;
   return (
     <Card variant="ai" className={stale ? 'opacity-60' : ''}>
       <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-orange-300 uppercase">
@@ -54,6 +55,7 @@ export function BedPlanCard({ branch }: { branch: string }) {
       <p className="mt-3 text-xs text-ink-secondary">
         {strings.bedPlan.why} {why}
       </p>
+      <p className="mt-1 text-xs text-ink-secondary">{strings.confidence(formatPercent(confidencePct))}</p>
       {status === 'accepted' ? (
         <p className="mt-3 flex items-center gap-1.5 font-semibold text-teal-300">
           <Check className="size-4" aria-hidden="true" />
