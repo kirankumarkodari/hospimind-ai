@@ -1,5 +1,5 @@
 import { useGetRevenueLeakage } from '@hospimind/contracts';
-import { formatLakhCrore } from '@hospimind/domain';
+import { formatLakhCrore, formatPercent } from '@hospimind/domain';
 import { AiBadge, Card, SectionHeader } from '@hospimind/ui-web';
 import { CardFallback } from '../../shell/CardFallback';
 import { strings } from '../../strings';
@@ -13,7 +13,7 @@ export function LeakageCard() {
       <SectionHeader title={strings.leakage.title} badge={<AiBadge>{strings.leakage.badge}</AiBadge>} />
       {query.data.length === 0 && <p className="mt-4 text-ink-secondary">{strings.leakage.none}</p>}
       <ul className="mt-4 flex flex-1 flex-col gap-2.5">
-        {query.data.map(({ id, title, detail, amountPaise, severity }) => {
+        {query.data.map(({ id, title, detail, amountPaise, severity, confidencePct }) => {
           const urgent = severity === 'urgent';
           return (
             <li
@@ -28,6 +28,11 @@ export function LeakageCard() {
                   {title}
                 </h3>
                 <p className="mt-0.5 text-xs text-ink-secondary">{detail}</p>
+                {confidencePct !== undefined && (
+                  <p className="mt-0.5 text-xs text-ink-secondary">
+                    {strings.confidence(formatPercent(confidencePct))}
+                  </p>
+                )}
               </div>
               <p
                 className={`shrink-0 font-display text-md font-semibold tabular-nums ${urgent ? 'text-orange-300' : ''}`}

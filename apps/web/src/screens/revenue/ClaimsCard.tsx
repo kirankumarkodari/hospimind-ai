@@ -1,9 +1,10 @@
 import { useApplyClaimAction, useGetClaimsAtRisk, type ClaimRisk } from '@hospimind/contracts';
-import { formatInr, formatPercent, riskTone } from '@hospimind/domain';
+import { formatInr, formatPercent, riskTone, SUBMIT_CLAIM } from '@hospimind/domain';
 import {
   AiBadge,
   Button,
   Card,
+  ConfirmDialog,
   DataTable,
   ProgressBar,
   SectionHeader,
@@ -17,7 +18,7 @@ import { ShowAllFooter } from '../../shell/ShowAllFooter';
 import { strings } from '../../strings';
 import { useCan } from '../../useCan';
 
-const { columns } = strings.claims;
+const { columns, confirm } = strings.claims;
 
 /** As many rows as the design shows. The rest open with "Show all". */
 const FIRST_ROWS = 6;
@@ -88,10 +89,14 @@ export function ClaimsCard() {
   );
 }
 
-/** Two steps: the fix first, then the same button becomes "Submit". The API says which step is next. */
+/**
+ * Two steps: the fix first, then the same button becomes "Submit", which asks before it sends.
+ * The API says which step is next.
+ */
 function FixButton({ claim }: { claim: ClaimRisk }) {
   const toast = useToast();
   const can = useCan();
+  const [asking, setAsking] = useState(false);
   // queryClient.ts refreshes every screen after this, so the tiles, projection and briefing all follow.
   const { mutate, isPending } = useApplyClaimAction({
     mutation: {
@@ -104,11 +109,13 @@ function FixButton({ claim }: { claim: ClaimRisk }) {
       onError: () => toast(strings.actionFailed),
     },
   });
-  const { id, claimNo, branchId, fix, status } = claim;
+  const { id, claimNo, caseLabel, branchId, branchName, payer, amountPaise, riskPct, fix, status } = claim;
+  const submits = fix.key === SUBMIT_CLAIM;
+  const run = () => mutate({ claimId: id, data: { fixKey: fix.key } });
 
   if (status === 'submitted') {
     return (
-      <p className="flex items-center gap-1.5 text-xs font-semibold text-teal-300">
+      <p className="flex min-h-8.5 items-center gap-1.5 text-xs font-semibold text-teal-300">
         <Check className="size-3.5" aria-hidden="true" />
         {strings.claims.submitted}
       </p>
@@ -117,16 +124,39 @@ function FixButton({ claim }: { claim: ClaimRisk }) {
   // Still worth reading for someone who may not act on it: it says what the claim needs.
   if (!can('claims.fix', branchId)) return <span className="text-xs text-ink-secondary">{fix.label}</span>;
   return (
-    <Button
-      className="text-xs"
-      aria-label={strings.claims.buttonFor(fix.label, claimNo)}
-      disabled={isPending}
-      onClick={(event) => {
-        // After a fix this button says "Submit", so the second half of a double click must not count.
-        if (event.detail < 2) mutate({ claimId: id, data: { fixKey: fix.key } });
-      }}
-    >
-      {fix.label}
-    </Button>
+    <>
+      <Button
+        className="text-xs"
+        aria-label={strings.claims.buttonFor(fix.label, claimNo)}
+        disabled={isPending}
+        onClick={(event) => {
+          // The second half of a double click belongs to the step before, so it must not start this one.
+          if (event.detail >= 2) return;
+          if (submits) setAsking(true);
+          else run();
+        }}
+      >
+        {fix.label}
+      </Button>
+      {submits && (
+        <ConfirmDialog
+          open={asking}
+          title={confirm.title(claimNo, payer)}
+          confirmLabel={confirm.confirm}
+          cancelLabel={confirm.cancel}
+          onCancel={() => setAsking(false)}
+          onConfirm={() => {
+            setAsking(false);
+            run();
+          }}
+        >
+          {confirm.body(
+            strings.claims.patientCase(caseLabel, branchName),
+            formatInr(amountPaise),
+            formatPercent(riskPct),
+          )}
+        </ConfirmDialog>
+      )}
+    </>
   );
 }

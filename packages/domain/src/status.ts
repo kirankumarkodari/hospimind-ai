@@ -18,6 +18,9 @@ export function isNearlyFull(occupied: number, capacity: number): boolean {
 /** Command target for buttons that are designed but not built in Phase 0: show a toast, call nothing. */
 export const COMING_SOON = 'comingSoon';
 
+/** The claim step that sends it to the payer. It cannot be undone, so the apps ask first. */
+export const SUBMIT_CLAIM = 'submit';
+
 export type BedState = 'occupied' | 'critical' | 'dischargeDue' | 'cleaning' | 'free' | 'reserved';
 
 /** Beds with a patient in them. Reserved and cleaning beds are neither occupied nor free. */

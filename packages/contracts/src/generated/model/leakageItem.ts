@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.8.0
+ * OpenAPI spec version: 0.9.0
  */
 import type { Paise } from './paise';
 import type { Severity } from './severity';
@@ -18,4 +18,6 @@ export interface LeakageItem {
   detail: string;
   amountPaise: Paise;
   severity: Severity;
+  /** Only for items the AI judged. Items counted from billing have none */
+  confidencePct?: number;
 }

@@ -206,6 +206,9 @@ describe('Revenue & claims', () => {
     const leakage = await around('Leakage detected today', 'section');
     expect(within(leakage).getAllByRole('listitem')).toHaveLength(4);
     expect(leakage.textContent).toContain('17 items · ICU consumables, Nizampet₹2.3 L');
+    // Only the item the AI judged has a score. The others are counted from billing.
+    expect(within(leakage).getAllByText(/^Confidence/)).toHaveLength(1);
+    expect(leakage.textContent).toContain('same cashier, same shiftConfidence 82%');
     const payers = await screen.findByRole('region', { name: 'Payers' });
     expect(payers.textContent).toContain('₹2.65 Cr');
     expect(payers.textContent).toContain('7.4% → 4.9%');
@@ -254,6 +257,7 @@ describe('Revenue & claims', () => {
     expect(screen.getByText(/clear the 10 high-risk claims/)).toBeTruthy();
 
     fireEvent.click(screen.getByRole('button', { name: 'Submit: CL-88412' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Yes, submit' }));
     expect(await screen.findByText('CL-88412 submitted to Aarogyasri.')).toBeTruthy();
     const row = await claim('CL-88412');
     expect(within(row).getByText('Submitted')).toBeTruthy();
@@ -263,14 +267,24 @@ describe('Revenue & claims', () => {
     expect(await screen.findByText(/10 claims/)).toBeTruthy();
   });
 
-  it('ignores the second half of a double click, which would submit the claim', async () => {
+  it('asks before submitting a claim, and Cancel sends nothing', async () => {
+    open('/revenue');
+    fireEvent.click(await screen.findByRole('button', { name: 'Submit: CL-88380' }));
+    const dialog = screen.getByRole('dialog', { name: 'Submit CL-88380 to Corporate?' });
+    expect(dialog.textContent).toContain('Pneumonia · Kukatpally, ₹54,000. Rejection risk is 12%.');
+    fireEvent.click(within(dialog).getByRole('button', { name: 'Cancel' }));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // A wrong submission would be sent before this fix, and would be done too.
+    fireEvent.click(screen.getByRole('button', { name: 'Attach summary: CL-88412' }));
+    expect(await screen.findByText(/^CL-88412 is ready to submit/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Submit: CL-88380' })).toBeTruthy();
+  });
+
+  it('ignores the second half of a double click on a fix', async () => {
     open('/revenue');
     fireEvent.click(await screen.findByRole('button', { name: 'Attach summary: CL-88412' }));
     fireEvent.click(await screen.findByRole('button', { name: 'Submit: CL-88412' }), { detail: 2 });
-    // Any wrong submission would be sent before this one, and would be done too.
-    fireEvent.click(screen.getByRole('button', { name: 'Submit: CL-88380' }), { detail: 1 });
-    expect(await screen.findByText('CL-88380 submitted to Corporate.')).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Submit: CL-88412' })).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('queues the MIS file', async () => {

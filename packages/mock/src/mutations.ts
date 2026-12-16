@@ -1,5 +1,5 @@
 /** Every change the mock API can make. Each one mirrors a POST in the contract. */
-import { COMING_SOON, toIstIso } from '@hospimind/domain';
+import { COMING_SOON, SUBMIT_CLAIM, toIstIso } from '@hospimind/domain';
 import type {
   Action,
   Alert,
@@ -72,13 +72,13 @@ export function applyClaimAction(world: World, claimId: string, { fixKey }: Clai
       `The next step for ${claim.claimNo} is "${claim.fix.label}".`,
     );
   }
-  if (fixKey === 'submit') {
+  if (fixKey === SUBMIT_CLAIM) {
     claim.status = 'submitted';
   } else {
     claim.status = 'fixed';
     claim.riskPct = RISK_AFTER_FIX_PCT;
     claim.reason = 'All documents present';
-    claim.fix = { key: 'submit', label: 'Submit' };
+    claim.fix = { key: SUBMIT_CLAIM, label: 'Submit' };
   }
   return { ...claim, fix: { ...claim.fix } };
 }

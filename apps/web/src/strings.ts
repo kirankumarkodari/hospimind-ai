@@ -185,6 +185,13 @@ export const strings = {
     patientCase: (name: string, branch: string) => `${name} · ${branch}`,
     /** Read out by screen readers, because many rows have the same button. */
     buttonFor: (button: string, claim: string) => `${button}: ${claim}`,
+    confirm: {
+      title: (claim: string, payer: string) => `Submit ${claim} to ${payer}?`,
+      body: (patientCase: string, amount: string, risk: string) =>
+        `${patientCase}, ${amount}. Rejection risk is ${risk}. Submitting cannot be undone.`,
+      confirm: 'Yes, submit',
+      cancel: 'Cancel',
+    },
     submitted: 'Submitted',
     fixedToast: (claim: string, risk: string) =>
       `${claim} is ready to submit. Rejection risk is now ${risk}.`,

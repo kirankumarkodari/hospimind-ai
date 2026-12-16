@@ -37,7 +37,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
       aria-labelledby={`${id}-title`}
       aria-describedby={`${id}-text`}
       onCancel={onCancel}
-      className="m-auto w-full max-w-md rounded-xl border border-line-strong bg-surface-raised p-5.5 text-ink-primary backdrop:bg-surface-sidebar/75"
+      className="m-auto w-full max-w-md rounded-xl border border-line-strong bg-surface-raised p-5.5 text-sm whitespace-normal text-ink-primary backdrop:bg-surface-sidebar/75"
     >
       <h2 id={`${id}-title`} className="font-display text-lg font-semibold">
         {title}

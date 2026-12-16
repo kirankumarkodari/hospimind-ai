@@ -234,6 +234,7 @@ export const LEAKAGE: LeakageItem[] = [
     detail: '2 bills, same cashier, same shift',
     amountPaise: rupees(41_000),
     severity: 'watch',
+    confidencePct: 82,
   },
   {
     id: 'packages',

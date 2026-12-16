@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.8.0
+  version: 0.9.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -700,6 +700,7 @@ components:
         detail: { type: string }
         amountPaise: { $ref: '#/components/schemas/Paise' }
         severity: { $ref: '#/components/schemas/Severity' }
+        confidencePct: { type: number, description: 'Only for items the AI judged. Items counted from billing have none' }
     ClaimRisk:
       type: object
       required: [id, claimNo, caseLabel, branchId, branchName, payer, amountPaise, riskPct, reason, fix, status]

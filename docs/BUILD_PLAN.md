@@ -65,11 +65,11 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - The pattern card shows a confidence score, which the design does not have. Contract v0.5.0 adds `Insight.confidencePct`.
   - "Approval rules" jumps to the Rules in force card. There is no screen for editing rules.
 - [x] 06 Revenue & claims (claim fix actions)
-  - Fixing a claim takes two steps: the fix ("Attach summary"), then the same button becomes "Submit". A submitted claim stays in the list, marked "Submitted".
+  - Fixing a claim takes two steps: the fix ("Attach summary"), then the same button becomes "Submit", which asks for confirmation (Kiran, 16 Dec). A submitted claim stays in the list, marked "Submitted".
   - Shows the first 6 claims, as in the design. "Show all" opens all 12.
   - The period list (Today, Last 7 days, This month) changes only the top tiles, mainly Billed and ARPOB. The projection is always the whole month.
   - Contract v0.8.0 adds `ClaimRisk.branchId`, for the permission check, and a low and high value for each day of the projection, for the shaded band.
-  - Leakage shows no confidence score, as in the design: the API does not send one.
+  - In the leakage card only "Discounts above pattern" shows a confidence score, which the design does not have (Kiran, 16 Dec). The other items are counted from billing, not judged by AI. Contract v0.9.0 adds the optional `LeakageItem.confidencePct`.
   - Shared pieces for the next screens: `Select` in `packages/ui-web`; `ExportButton` and `ShowAllFooter` in `apps/web/src/shell`; chart parts in `apps/web/src/charts`.
 - [ ] 07 Workforce (send roster fix; show its `confidencePct`, which the design does not have)
   - Shows attendance data but never changes it. Leave out the design's "Open roster" and roster "Edit" buttons. "Send to nursing head" stays, because it only messages a person.
