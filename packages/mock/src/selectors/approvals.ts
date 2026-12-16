@@ -81,7 +81,7 @@ export function getApprovalsSummary(world: World): ApprovalsSummary {
         label: 'Waiting',
         value: pending.length,
         unit: 'count',
-        caption: `${owner.length} need the owner`,
+        caption: `${owner.length} ${owner.length === 1 ? 'needs' : 'need'} the owner`,
         tone: 'default',
         ai: false,
       },
@@ -125,6 +125,7 @@ export function getApprovalPatterns(world: World): Insight[] {
       eyebrow: 'Pattern spotted',
       title: 'Laundry chemicals: 3 orders in 6 months, each from the same single vendor, prices up 18%.',
       detail: 'Suggest: ask for 3 quotes and a rate contract. Likely saving ₹1.1 L a year.',
+      confidencePct: 89,
       status: world.handled.has(id) ? 'done' : 'open',
       actions: [
         {

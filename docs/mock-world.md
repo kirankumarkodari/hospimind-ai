@@ -89,7 +89,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - "Needs a look" = fails a rule but has no price, pattern or quote problem. It can't be approved in one tap.
 - What reaches the owner: discounts above 10%, purchases above ₹1 lakh, refunds above ₹10,000, leave for senior staff, and group-wide overtime.
 - Rules in force: Discounts above 10% go to the owner; Purchases above ₹1 lakh need three quotes; Leave only when the roster is covered; AI suggests, people decide. Every action is in the audit log.
-- Pattern spotted: "Laundry chemicals: 3 orders in 6 months, each from the same single vendor, prices up 18%." Suggest 3 quotes + rate contract, likely saving ₹1.1 L/year. Actions: Ask for quotes, See orders.
+- Pattern spotted: "Laundry chemicals: 3 orders in 6 months, each from the same single vendor, prices up 18%." Suggest 3 quotes + rate contract, likely saving ₹1.1 L/year. Confidence 89% (not in the design). Actions: Ask for quotes, See orders.
 - Decisions update counts on both web and mobile and the home tile.
 
 ## Referral CRM (09) — last 8 days

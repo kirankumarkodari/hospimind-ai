@@ -7,7 +7,7 @@ and the Phase 1 .NET / Python services.
 Conventions: money is integer paise; times are ISO 8601 with IST offset; every read is
 tenant- and branch-scoped; errors use ProblemDetails (RFC 9457).
 
- * OpenAPI spec version: 0.4.0
+ * OpenAPI spec version: 0.5.0
  */
 import type { ActionStatus } from './actionStatus';
 import type { Action } from './action';
@@ -17,6 +17,8 @@ export interface Insight {
   eyebrow: string;
   title: string;
   detail: string;
+  /** How sure the AI is of this pattern */
+  confidencePct: number;
   status: ActionStatus;
   actions: Action[];
 }
