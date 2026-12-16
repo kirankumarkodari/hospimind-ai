@@ -144,17 +144,7 @@ export function getStaffingForecast(world: World, branch?: string): StaffingFore
 
 export function getRosterSuggestions(world: World, branch?: string): RosterSuggestion[] {
   const ids = new Set(branchesFor(world, branch).map((item) => item.id));
-  return world.rosterFixes
-    .filter((fix) => ids.has(fix.branchId))
-    .map(({ id, status, title, steps, why, confidencePct, sendToLabel }) => ({
-      id,
-      status,
-      title,
-      steps,
-      why,
-      confidencePct,
-      sendToLabel,
-    }));
+  return world.rosterFixes.filter((fix) => ids.has(fix.branchId));
 }
 
 export function getWorkforceAttention(world: World, branch?: string): AttentionItem[] {

@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.9.0
+  version: 0.10.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -757,9 +757,10 @@ components:
               rostered: { type: integer }
     RosterSuggestion:
       type: object
-      required: [id, status, title, steps, why, confidencePct, sendToLabel]
+      required: [id, branchId, status, title, steps, why, confidencePct, sendToLabel]
       properties:
         id: { type: string }
+        branchId: { type: string, description: The branch with the gap }
         status: { type: string, enum: [ready, sent] }
         title: { type: string }
         steps: { type: array, items: { type: string } }
