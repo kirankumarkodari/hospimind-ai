@@ -106,8 +106,8 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - Tiles: Beds 583/720 (81% · peak ~605 Wed), Critical 9 (across 5 branches, warning tone), Revenue today ₹62.5 L (91% of target), Approvals 8 (3 pass AI check).
 
 ## Ask AI scripted answers (02)
-1. "Which branch will run out of ICU beds first this week?" → "**Nizampet**, around **Wed 2 PM**. Kadapa follows on Thursday." Bar list "ICU occupancy · forecast Wed 2 PM": Nizampet 100%, Kadapa 96%, Kukatpally 92%, Proddutur 75%, Kondapur 60%. (The design says 88% and 58%; changed to fit the 11/12 forecast and Kondapur's 6 of 10 beds.) Note: "Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have 4 ICU beds free." Actions: Plan transfer to Kondapur (primary), Show patients.
-2. Telugu: "ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?" → "December likely ends at **₹19.6 Cr**, about ₹0.9 Cr short of target. Fixing 11 risky claims closes ₹38 L of it." (Telugu reply text can be added later.)
+1. "Which branch will run out of ICU beds first this week?" → "**Nizampet**, around **Wed 2 PM**. Kadapa follows on Thursday." Bar list "ICU occupancy · forecast Wed 2 PM": Nizampet 100%, Kadapa 96%, Kukatpally 92%, Proddutur 75%, Kondapur 60%. (The design says 88% and 58%; changed to fit the 11/12 forecast and Kondapur's 6 of 10 beds.) Note: "Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have 4 ICU beds free." Actions: Plan transfer to Kondapur (primary), Show patients. Confidence 91% (not in the design; the same as the ICU alert).
+2. Telugu: "ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?" → "December likely ends at **₹19.6 Cr**, about ₹0.9 Cr short of target. Fixing 11 risky claims closes ₹38 L of it." (Telugu reply text can be added later.) Also shows, not in the design: "Why: billing so far plus the usual amount for the 23 days left. Likely between ₹18.8 Cr and ₹20.4 Cr." and Open revenue.
 3. "Who is absent today?" → attendance summary from the Workforce data.
 4. "Top 5 unpaid claims" → top 5 claims at risk by amount.
 - Short answers also exist for beds, approvals and referrals, so the fallback text is true.

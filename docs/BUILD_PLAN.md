@@ -47,8 +47,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 - [x] Vite + React + Router + TanStack Query + Tailwind (tokens → theme) + MSW worker started only when `VITE_API_MODE=mock`
 - [ ] `packages/ui-web`: Card, StatTile (+ Sparkline), Badge/Pill, Button variants, DataTable, ProgressBar, RiskDot, AiInsightCard (orange glow), BedTile, Ring gauge, SectionHeader, Toast
   - Still to do, when a screen first needs it: AiInsightCard (for now `Card variant="ai"`).
-- [ ] App shell: sidebar (6 live entries + 3 disabled "Coming soon"), "Hospimind is watching" card, user footer; top bar with Ask (Ctrl K → chat panel), Live clock, notifications; "Illustrative data" badge
-  - Still to do: the Ask panel itself. Until session 8 the Ask bar and Ctrl K show "Coming soon (demo)".
+- [x] App shell: sidebar (6 live entries + 3 disabled "Coming soon"), "Hospimind is watching" card, user footer; top bar with Ask (Ctrl K → chat panel), Live clock, notifications; "Illustrative data" badge
 - [x] 04 Command dashboard
   - The branch filter changes the tiles, forecast and alerts. The briefing, network map and table always show the whole group.
   - The tiles' small trend lines have the same shape for every branch, because the mock has one set of trend values.
@@ -85,8 +84,13 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - The Revenue column in "Top referrers" shows only with the `revenue.view` permission for the chosen branch (Kiran, 16 Dec). The Group CEO has it, so nothing changes in the demo.
   - "Plan field visits" shows "Coming soon (demo)".
   - Shared pieces: `RingGauge` in `packages/ui-web`; `useBranchFilter` in `apps/web/src/shell`, also used by Command and Workforce. An unknown branch in the address now shows the whole group on all three.
-- [ ] Ask panel on web (same `/ai/ask` blocks renderer as mobile)
-- [ ] Export board pack / Download MIS → toast "Queued (demo)"
+- [x] Ask panel on web (the same `/ai/ask` blocks as mobile)
+  - Opens from the Ask bar or Ctrl K. The conversation stays while you move between screens; reloading the page clears it.
+  - The ICU answer shows a confidence score, which the design does not have. Contract v0.12.0 adds the optional `AskResponse.confidencePct`, for predictions only. The revenue answer shows its reason and likely range instead.
+  - An answer can only open a screen. It never changes data itself.
+  - An action that only reads passes `meta: { readOnly: true }`, so it does not refresh every screen.
+  - For the live LLM (stretch): send `conversationId`, so a follow-up such as "and Kadapa?" makes sense.
+- [x] Export board pack / Download MIS → toast "Queued (demo)" (built with Command and Revenue)
 
 ## 3. Mobile app (`apps/mobile`)
 - [ ] Expo + Expo Router + NativeWind (tokens → theme) + TanStack Query; MSW via `msw/native` (fallback: `configureApi({ fetchImpl })` mock transport)

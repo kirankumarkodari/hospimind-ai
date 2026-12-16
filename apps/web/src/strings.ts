@@ -44,6 +44,28 @@ export const strings = {
     notifications: 'Notifications',
     unread: (count: number) => `Notifications, ${count} unread`,
   },
+  ask: {
+    title: 'Ask Hospimind',
+    subtitle: 'Live data · English or Telugu',
+    close: 'Close',
+    intro: 'Ask about beds, staff, money, claims, approvals or referrals, or pick a question below.',
+    /** Offered before the first question. After that the API suggests what to ask next. */
+    starters: [
+      'Which branch will run out of ICU beds first this week?',
+      'ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?',
+      'Who is absent today?',
+      'Top 5 unpaid claims',
+    ],
+    suggestions: 'Suggested questions',
+    conversation: 'Questions and answers',
+    /** Read out by screen readers, because the two sides of the chat only differ in looks. */
+    you: 'You asked:',
+    inputLabel: 'Your question',
+    placeholder: 'Ask about beds, staff, money…',
+    send: 'Send',
+    thinking: 'Looking at the live data…',
+    failed: 'Could not get an answer.',
+  },
   command: {
     title: 'Command dashboard',
     subtitle: (scope: string) => `${scope}, live, with what Hospimind expects next`,

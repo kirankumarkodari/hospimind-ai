@@ -682,11 +682,132 @@ describe('Top bar', () => {
     expect(screen.getByText('Live · Tue 8 Dec, 9:12 AM')).toBeTruthy();
     expect(await screen.findByRole('button', { name: 'Notifications, 2 unread' })).toBeTruthy();
   });
+});
 
-  it('answers Ctrl K', async () => {
+describe('Ask panel', () => {
+  const ICU = 'Which branch will run out of ICU beds first this week?';
+  const openPanel = async () => {
+    fireEvent.click(await screen.findByRole('button', { name: /^Ask Hospimind anything/ }));
+    return screen.getByRole('dialog', { name: 'Ask Hospimind' });
+  };
+  const type = (panel: HTMLElement, question: string) => {
+    fireEvent.change(within(panel).getByRole('textbox', { name: 'Your question' }), {
+      target: { value: question },
+    });
+    fireEvent.click(within(panel).getByRole('button', { name: 'Send' }));
+  };
+
+  it('opens and closes with Ctrl K, ready to type', async () => {
     open('/command');
+    await screen.findByRole('button', { name: /^Ask Hospimind anything/ });
+    const press = () => fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
+    press();
+    const panel = screen.getByRole('dialog', { name: 'Ask Hospimind' });
+    expect(document.activeElement).toBe(within(panel).getByRole('textbox', { name: 'Your question' }));
+    expect(within(panel).getByText('Illustrative data')).toBeTruthy();
+    press();
+    expect(screen.queryByRole('dialog')).toBeNull();
+  });
+
+  it('answers a suggested question with bars, a reason and a score', async () => {
+    open('/command');
+    const panel = await openPanel();
+    const suggestion = within(panel).getByRole('button', { name: ICU });
+    suggestion.focus();
+    fireEvent.click(suggestion);
+    expect(document.activeElement).toBe(within(panel).getByRole('textbox'));
+    const log = within(panel).getByRole('log');
+    expect((await within(log).findByText(/^Why: 2 ER admissions expected/)).textContent).toContain(
+      'Kondapur will still have 4 ICU beds free.',
+    );
+    expect(log.textContent).toContain('Nizampet, around Wed 2 PM. Kadapa follows on Thursday.');
+    expect(
+      within(log)
+        .getAllByRole('listitem')
+        .slice(1)
+        .map((bar) => bar.textContent),
+    ).toEqual(['Nizampet100%', 'Kadapa96%', 'Kukatpally92%', 'Proddutur75%', 'Kondapur60%']);
+    expect(within(log).getByText('Confidence 91%')).toBeTruthy();
+    // It has been asked, so it is not suggested again.
+    expect(within(panel).queryByRole('button', { name: ICU })).toBeNull();
+    expect(within(panel).getByRole('button', { name: 'Who is absent today?' })).toBeTruthy();
+  });
+
+  it('opens a screen from an answer, and keeps the conversation', async () => {
+    const router = open('/command');
+    const panel = await openPanel();
+    fireEvent.click(within(panel).getByRole('button', { name: ICU }));
+    fireEvent.click(await within(panel).findByRole('button', { name: 'Plan transfer to Kondapur' }));
+    expect(router.state.location.pathname + router.state.location.search).toBe('/beds?branch=nizampet');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(await screen.findByText(/Move 2 stable patients to Kondapur/)).toBeTruthy();
+    expect((await openPanel()).textContent).toContain('Nizampet, around Wed 2 PM.');
+  });
+
+  it('answers typed questions, also in Telugu, one after the other', async () => {
+    open('/command');
+    const panel = await openPanel();
+    type(panel, '  ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా? ');
+    expect(await within(panel).findByText(/Likely between ₹18.8 Cr and ₹20.4 Cr/)).toBeTruthy();
+    expect(within(panel).getByText('ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?').lang).toBe('te');
+    expect(within(panel).getByRole<HTMLInputElement>('textbox').value).toBe('');
+    type(panel, 'What is the weather?');
+    expect(await within(panel).findByText(/^I can answer questions about beds/)).toBeTruthy();
+    expect(within(panel).getByRole('log').children).toHaveLength(2);
+  });
+
+  it('does not send an empty question', async () => {
+    open('/command');
+    const panel = await openPanel();
+    type(panel, '   ');
+    fireEvent.submit(within(panel).getByRole('textbox'));
+    expect(within(panel).getByRole('log').children).toHaveLength(0);
+  });
+
+  it('offers a retry when an answer fails, in the same place', async () => {
+    const working = createMockFetch(createWorld());
+    let online = false;
+    open('/command', (input, init) => {
+      const asking = String(input).endsWith('/ai/ask');
+      return asking && !online ? Promise.reject(new Error('offline')) : working(input, init);
+    });
+    const panel = await openPanel();
+    type(panel, 'Top 5 unpaid claims');
+    expect(await within(panel).findByText('Could not get an answer.')).toBeTruthy();
+    online = true;
+    fireEvent.click(within(panel).getByRole('button', { name: 'Try again' }));
+    expect(await within(panel).findByText(/^The top 5 unpaid claims add up to/)).toBeTruthy();
+    expect(within(panel).queryByText('Could not get an answer.')).toBeNull();
+    expect(within(panel).getByRole('log').children).toHaveLength(1);
+  });
+
+  it('does not reload the screens behind it, because asking changes nothing', async () => {
+    const working = createMockFetch(createWorld());
+    const calls: string[] = [];
+    open('/command', (input, init) => {
+      calls.push(String(input));
+      return working(input, init);
+    });
+    expect(await screen.findByText('2 urgent')).toBeTruthy();
+    const panel = await openPanel();
+    await waitFor(() => expect(screen.queryAllByRole('status', { name: 'Loading' })).toHaveLength(0));
+    calls.length = 0;
+    type(panel, 'Who is absent today?');
+    expect(await within(panel).findByText(/rostered staff are not in today/)).toBeTruthy();
+    expect(calls).toEqual(['http://mock.test/api/v1/ai/ask']);
+  });
+
+  it('is not offered to someone who may not ask', async () => {
+    open(
+      '/command',
+      withWorld((world) => {
+        world.me.permissions = ['dashboard.view'];
+      }),
+    );
+    expect(await screen.findByText('Mohan Rao')).toBeTruthy();
+    expect(screen.queryByRole('button', { name: /^Ask Hospimind anything/ })).toBeNull();
     fireEvent.keyDown(window, { key: 'k', ctrlKey: true });
-    expect(await screen.findByText('Coming soon (demo)')).toBeTruthy();
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 });
 
