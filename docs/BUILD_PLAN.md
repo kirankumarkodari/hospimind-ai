@@ -103,7 +103,7 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - The native parts for voice input and notifications are already in the app, so sessions 10 and 11 need no new cloud build for them.
 - [x] `packages/ui-native`: same component names/props as web where possible
   - The display font (Sora) has no ₹ sign. Show money in it with `DisplayNumber`.
-- [x] Tabs: Home, Ask AI, Approvals, Me (the last two say "Coming soon" until session 11)
+- [x] Tabs: Home, Ask AI, Approvals, Me
 - [x] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
   - Contract v0.13.0 adds `GET /home/summary` for the four tiles.
   - The briefing lines open sheets (Kiran, 17 Dec), because the phone has no Beds or Claims screen. The ICU transfer can be accepted there. Claims are to read only.
@@ -117,10 +117,22 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - Links can now be more exact: `/revenue#claims` and `/beds?branch=…&unit=icu`. The web app ignores the extra part.
   - A button with no phone screen (Workforce, Referrals) is left out of the answer.
   - Question bubbles are dark teal, as on web. White on the design's bright teal is too faint.
-  - `IconButton` and `Chip` are new in `packages/ui-native`. Use `Chip` for the approvals filters.
-- [ ] 03 Owner approvals ("Approve 3", approve / decline; no leave or overtime requests)
-- [ ] Me (profile, sign-out placeholder, "Illustrative data" note)
+  - `IconButton` and `Chip` are new in `packages/ui-native`.
+  - Works on Kiran's phone (17 Dec).
+- [x] 03 Owner approvals ("Approve 3", approve / decline; no leave or overtime requests)
+  - Shows only the owner's 8 requests. The other 10 are on the web app.
+  - The tab bar is hidden here, as in the design. `BackHeader` is the shared top of this screen and Ask AI.
+  - The type chips are not in the design. They filter only the list; "Approve 3" always covers every type.
+  - "Approve 3" asks for confirmation first, as on web, with the new `ConfirmDialog` in `packages/ui-native`.
+  - Each request shows its exact amount (₹1,80,000), as on web. The design rounds it (₹1.8 L), but ₹3,65,000 would read ₹3.7 L, too rough to decide on.
+  - While one decision is being saved, all the buttons wait, so a double tap cannot decide the next request.
+- [x] Me (profile, sign-out placeholder, "Illustrative data" note). There is no design for it.
 - [ ] Local alert notification (Nizampet ICU) deep-linking to the app
+  - Built in session 11 and tested with a pretend phone. Still to test on a real phone, also with the app closed.
+  - Me has "Send a sample alert". It comes about 10 seconds later, so there is time to lock the phone. The phone asks for permission at that moment, not when the app starts.
+  - The text is the first open urgent item from `GET /notifications`. After the ICU transfer is accepted there is none, so the button is gone.
+  - A tap goes through `routeFor`, like a tap in the notifications list. Real alerts from a server can carry the same `link`.
+  - The small white icon (`assets/notification-icon.png`) needs a new cloud build. The current one shows a plain shape.
 - [ ] Voice input on Ask AI (on-device speech-to-text; test English and Telugu on Android and iOS)
   - Built in session 10 and tested with a pretend microphone. Still to test on a real phone.
   - The recording never leaves the phone, so it needs Android 13 or later. An older phone asks the user to type.

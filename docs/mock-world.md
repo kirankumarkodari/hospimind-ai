@@ -77,7 +77,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 ## Approvals (03 mobile, 08 web)
 - **No leave or overtime requests** (Kiran, 16 Dec): they belong to the hospital's attendance system, which Hospimind reads but cannot update. The designs on 01, 03, 04 and 08 still show them, or counts that include them (52 pending, 37 pass, 14 for the owner, 9 of them pass). Use the numbers here.
 - 18 pending: Discounts 6, Purchases 9, Refunds 3. 13 pass policy (₹4.6 L, approved together after a confirmation), 3 flagged, 8 need the owner. Avg decision time 3 h 20 m (was 2.5 days on paper).
-- Owner queue (mobile): 8 items, 3 pass policy totalling ₹2.1 L ("Approve 3").
+- Owner queue (mobile): 8 items, 3 pass policy totalling ₹2.1 L ("Approve 3"). The phone shows exact amounts, not the rounded ones in the design.
 - Designed rows: Knee package 8% on ₹40,000 · Ortho · Kukatpally · ₹3,200 · Approve 94%; Syringe pumps ×4 · Kadapa ICU · Biomedical, 3 quotes (Dr. Reddy) · ₹1,80,000 · Approve 91% (lowest quote, 4% under last order) · needs owner; Cardiac package 15% · Cardiology · Nizampet · ₹27,000 · Your call 55% (above 10% limit; patient is a staff parent; past 3 similar: you approved 2) · needs owner; Laundry chemicals quarterly · Housekeeping · all · ₹2,40,000 · Hold 18% (only 1 quote, price up 18%) · needs owner; Cancelled MRI · Kondapur · Radiology · Refund ₹6,500 · Approve 97% (scan not done, verified in RIS).
 - Generate the remaining items to hit the counts above. Split used:
 
@@ -108,6 +108,7 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - Tiles: Beds 583/720 (81% · peak ~605 Wed), Critical 9 (across 5 branches, warning tone), Revenue today ₹62.5 L (91% of target), Approvals 8 (3 pass AI check).
 - The tiles restate the Command dashboard's numbers (`getHomeSummary`), so phone and web always agree.
 - Not in the design: the sheets behind the briefing lines and tiles. They show the Nizampet bed plan, the 11 flagged claims, each tile split by branch, and the notifications. All use the same data as the web screens.
+- The sample alert on the Me tab repeats the Nizampet line from the notifications: "Nizampet ICU 92% full", "2 ER admissions expected by noon. Kondapur has ICU beds free." A tap opens the Nizampet bed plan.
 
 ## Ask AI scripted answers (02)
 1. "Which branch will run out of ICU beds first this week?" → "**Nizampet**, around **Wed 2 PM**. Kadapa follows on Thursday." Bar list "ICU occupancy · forecast Wed 2 PM": Nizampet 100%, Kadapa 96%, Kukatpally 92%, Proddutur 75%, Kondapur 60%. (The design says 88% and 58%; changed to fit the 11/12 forecast and Kondapur's 6 of 10 beds.) Note: "Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have 4 ICU beds free." Actions: Plan transfer to Kondapur (primary), Show patients. Confidence 91% (not in the design; the same as the ICU alert).

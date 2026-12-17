@@ -84,7 +84,7 @@ Screen → generated hook (useGetBedBoard) → apiFetch (contracts/src/http.ts) 
 - Telugu: sample content only (one Telugu question + reply, one Telugu briefing audio clip). UI stays English. Strings kept in one place so i18n can be added.
 
 ### 3.6 Mobile native features (Phase 0)
-- **Local alert notifications** (expo-notifications): simulated "Nizampet ICU 92% full" alert that deep-links into the app.
+- **Local alert notifications** (expo-notifications): simulated "Nizampet ICU 92% full" alert that deep-links into the app. The user starts it from the Me tab.
 - **Voice input on Ask AI:** on-device speech-to-text, then sent as a question. English first; Telugu recognition depends on the phone's speech engine, so test on both platforms. The recording never leaves the phone, which needs Android 13 or later.
 - Needs an **EAS development build** (not Expo Go). Biometric unlock and real push deferred to pilot.
 
