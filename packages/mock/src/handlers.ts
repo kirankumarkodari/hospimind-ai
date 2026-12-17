@@ -25,7 +25,7 @@ import {
 import { APPROVAL_RULES } from './seed/approvals';
 import { LEAKAGE } from './seed/revenue';
 import { getApprovalPatterns, getApprovalsSummary, listApprovals } from './selectors/approvals';
-import { getBriefing, getNotifications } from './selectors/home';
+import { getBriefing, getHomeSummary, getNotifications } from './selectors/home';
 import {
   getAlerts,
   getBedBoard,
@@ -114,6 +114,7 @@ export function createHandlers(world: World, { latencyMs = 0 }: HandlerOptions =
     get('/branches', () => getBranches(world)),
     get('/notifications', () => getNotifications(world)),
     get('/briefing', () => getBriefing(world)),
+    get('/home/summary', () => getHomeSummary(world)),
 
     get('/dashboard/summary', ({ query }) => getDashboardSummary(world, optional(query, 'branch'))),
     get('/dashboard/network-health', () => getNetworkHealth(world)),

@@ -82,8 +82,8 @@ export interface KpiNumber {
   prefix?: string;
 }
 
-/** "81%", "₹62.5 L", "+3", "123 / 150", "7.4% → 4.9%". */
-export function formatKpi(kpi: KpiNumber): string {
+/** "81%", "₹62.5 L", "+3", "123 / 150", "7.4% → 4.9%". `compact` writes "123/150", for narrow phone tiles. */
+export function formatKpi(kpi: KpiNumber, { compact = false }: { compact?: boolean } = {}): string {
   const one = (value: number): string => {
     switch (kpi.unit) {
       case 'count':
@@ -98,6 +98,6 @@ export function formatKpi(kpi: KpiNumber): string {
   };
   const main = `${kpi.prefix ?? ''}${one(kpi.value)}`;
   if (kpi.previousValue !== undefined) return `${one(kpi.previousValue)} → ${main}`;
-  if (kpi.total !== undefined) return `${main} / ${one(kpi.total)}`;
+  if (kpi.total !== undefined) return `${main}${compact ? '/' : ' / '}${one(kpi.total)}`;
   return main;
 }

@@ -1,11 +1,20 @@
-/** Morning briefing (01, 04) and notifications. */
-import { addHours, formatLakhCrore, formatWeekdayLong, istCalendar, toIstIso } from '@hospimind/domain';
-import type { Briefing, BriefingItem, NotificationList } from '@hospimind/contracts';
+/** Morning briefing (01, 04), the phone's Home tiles (01) and notifications. */
+import {
+  addHours,
+  formatCount,
+  formatLakhCrore,
+  formatPercent,
+  formatWeekdayLong,
+  istCalendar,
+  percentOf,
+  toIstIso,
+} from '@hospimind/domain';
+import type { Briefing, BriefingItem, Kpi, KpiSet, NotificationList } from '@hospimind/contracts';
 import { sumBy } from '../money';
 import { briefingTime, icuFullAt, icuFullLabel, inHours } from '../story';
-import { countIcu, type World } from '../world';
+import { countBeds, countIcu, type World } from '../world';
 import { getApprovalsSummary } from './approvals';
-import { isTransferAccepted } from './operations';
+import { getBedForecast, getDashboardSummary, isTransferAccepted } from './operations';
 import { flaggedClaims } from './revenue';
 
 /** The headline is the text sent at 7:00 AM. The three items follow the live numbers. */
@@ -124,6 +133,69 @@ function approvalsItem(world: World): BriefingItem {
       style: 'link',
     },
   };
+}
+
+/** The phone's four tiles. They restate the Command dashboard's numbers, so the two always agree. */
+export function getHomeSummary(world: World): KpiSet {
+  const { asOf, scopeLabel, kpis } = getDashboardSummary(world);
+  const trendOf = (id: string): number[] | undefined => kpis.find((kpi) => kpi.id === id)?.trend;
+  const beds = countBeds(world.beds);
+  const peak = getBedForecast(world).points.find((point) => point.isPeak);
+  const criticalBranches = new Set(
+    world.beds.filter((bed) => bed.status === 'critical').map((bed) => bed.branchId),
+  ).size;
+  const revenue = sumBy(world.branches, (branch) => branch.revenueTodayPaise);
+  const target = sumBy(world.branches, (branch) => branch.revenueTargetPaise);
+  const { pending, passPolicy } = getApprovalsSummary(world).owner;
+
+  const tiles: Kpi[] = [
+    {
+      id: 'beds',
+      label: 'Beds',
+      value: beds.occupied,
+      total: beds.total,
+      unit: 'count',
+      caption: [
+        formatPercent(percentOf(beds.occupied, beds.total)),
+        peak && `peak ~${formatCount(peak.value)} ${peak.label}`,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+      trend: trendOf('occupancy'),
+      tone: 'default',
+      ai: false,
+    },
+    {
+      id: 'critical',
+      label: 'Critical',
+      value: beds.critical,
+      unit: 'count',
+      caption: `across ${criticalBranches} ${criticalBranches === 1 ? 'branch' : 'branches'}`,
+      trend: trendOf('critical'),
+      tone: 'warning',
+      ai: false,
+    },
+    {
+      id: 'revenueToday',
+      label: 'Revenue today',
+      value: revenue,
+      unit: 'paise',
+      caption: `${formatPercent(percentOf(revenue, target))} of target`,
+      trend: trendOf('revenueToday'),
+      tone: 'default',
+      ai: false,
+    },
+    {
+      id: 'approvals',
+      label: 'Approvals',
+      value: pending,
+      unit: 'count',
+      caption: `${passPolicy} ${passPolicy === 1 ? 'passes' : 'pass'} AI check`,
+      tone: 'default',
+      ai: false,
+    },
+  ];
+  return { asOf, scopeLabel, kpis: tiles };
 }
 
 export function getNotifications(world: World): NotificationList {

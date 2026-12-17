@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Hospimind API
-  version: 0.12.0
+  version: 0.13.0
   description: |
     Contract between the Hospimind apps and backend. Source of truth for Phase 0 mocks
     and the Phase 1 .NET / Python services.
@@ -46,6 +46,13 @@ paths:
       operationId: getBriefing
       responses:
         '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/Briefing' } } } }
+  /home/summary:
+    get:
+      tags: [dashboard]
+      operationId: getHomeSummary
+      description: The four tiles on the phone's Home screen, for the whole group.
+      responses:
+        '200': { description: OK, content: { application/json: { schema: { $ref: '#/components/schemas/KpiSet' } } } }
   /dashboard/summary:
     get:
       tags: [dashboard]

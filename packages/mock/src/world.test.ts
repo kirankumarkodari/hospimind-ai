@@ -17,7 +17,7 @@ import { createRandom, splitByWeight } from './random';
 import { REFERRALS_BEFORE_W8, WEEKLY_REFERRALS } from './seed/referrals';
 import { PAYERS } from './seed/revenue';
 import { getApprovalsSummary, listApprovals } from './selectors/approvals';
-import { getBriefing, getNotifications } from './selectors/home';
+import { getBriefing, getHomeSummary, getNotifications } from './selectors/home';
 import {
   getAlerts,
   getBedBoard,
@@ -253,6 +253,33 @@ describe('the snapshot', () => {
       'Village health camp',
     ]);
     expect(getDriftRisk(world).map((item) => item.riskPct)).toEqual([86, 74, 61]);
+  });
+
+  it('matches the phone home tiles (01)', () => {
+    expect(getHomeSummary(world).kpis.map((kpi) => [formatKpi(kpi, { compact: true }), kpi.caption])).toEqual(
+      [
+        ['583/720', '81% · peak ~605 Wed'],
+        ['9', 'across 5 branches'],
+        ['₹62.5 L', '91% of target'],
+        ['8', '3 pass AI check'],
+      ],
+    );
+  });
+
+  it('keeps the phone tiles equal to the web dashboard after changes', () => {
+    acceptBedPlan(world, 'plan-nizampet-transfer');
+    acceptBedPlan(world, 'plan-kukatpally-er');
+    bulkApprove(world, { scope: 'owner' });
+    for (let count = 0; count < 20; count += 1) tick(world);
+
+    const { kpis } = getHomeSummary(world);
+    const value = (id: string) => kpis.find((kpi) => kpi.id === id)?.value;
+    const rows = getBranchTable(world);
+    expect(value('beds')).toBe(sumBy(rows, (row) => row.occupied ?? 0));
+    expect(value('critical')).toBe(sumBy(rows, (row) => row.critical));
+    expect(value('revenueToday')).toBe(sumBy(rows, (row) => row.revenueTodayPaise));
+    expect(value('approvals')).toBe(getApprovalsSummary(world).owner.pending);
+    expect(value('approvals')).toBe(5);
   });
 
   it('matches the briefing (01, 04)', () => {

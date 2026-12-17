@@ -109,7 +109,7 @@ const post = (url: string, body?: object, key?: string): Promise<unknown> =>
   });
 
 describe('every operation in the contract', () => {
-  it('covers the whole contract', () => expect(operations).toHaveLength(42));
+  it('covers the whole contract', () => expect(operations).toHaveLength(43));
 
   it.each(operations)('$method $path replies as the contract says', async ({ path, method, operation }) => {
     const { url = path, body } = CALLS[operation.operationId] ?? {};

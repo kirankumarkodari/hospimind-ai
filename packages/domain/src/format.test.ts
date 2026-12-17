@@ -75,6 +75,7 @@ describe('other formats', () => {
   it('formats KPI values the way the designs show them', () => {
     expect(formatKpi({ value: 81, unit: 'percent' })).toBe('81%');
     expect(formatKpi({ value: 123, total: 150, unit: 'count' })).toBe('123 / 150');
+    expect(formatKpi({ value: 583, total: 720, unit: 'count' }, { compact: true })).toBe('583/720');
     expect(formatKpi({ value: 4.9, previousValue: 7.4, unit: 'percent' })).toBe('7.4% → 4.9%');
     expect(formatKpi({ value: 3, prefix: '+', unit: 'count' })).toBe('+3');
     expect(formatKpi({ value: rupees(10520), unit: 'paise' })).toBe('₹10,520');
