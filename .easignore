@@ -1,0 +1,22 @@
+# What is NOT uploaded to Expo's build servers. This file replaces every .gitignore for that upload,
+# so the .gitignore rules are repeated here.
+node_modules
+dist
+.turbo
+.expo
+*.log
+.env*
+!.env.development
+coverage
+ios
+android
+
+# Not needed to build the phone app. The package.json files must stay, because the install
+# checks them against pnpm-lock.yaml.
+/docs
+/.github
+/services
+/apps/web/src
+/apps/web/public
+CLAUDE.md
+.claude

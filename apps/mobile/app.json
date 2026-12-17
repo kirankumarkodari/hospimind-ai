@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "Hospimind AI",
+    "slug": "hospimind",
+    "scheme": "hospimind",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#04151B",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.hospimind.owner",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#0D9488"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.hospimind.owner"
+    },
+    "web": {
+      "output": "single",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/adaptive-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#04151B"
+        }
+      ],
+      "expo-notifications",
+      [
+        "expo-speech-recognition",
+        {
+          "microphonePermission": "Hospimind uses the microphone so you can ask questions by voice.",
+          "speechRecognitionPermission": "Hospimind turns your speech into a question."
+        }
+      ]
+    ]
+  }
+}

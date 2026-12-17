@@ -200,10 +200,10 @@ export function createMockFetch(world: World, options?: HandlerOptions): typeof 
   return async (input, init) => {
     const request = new Request(input, init);
     const response = await getResponse(handlers, request);
-    return (
-      response ??
-      Response.json({ title: 'No mock for this request', status: 404, detail: request.url }, { status: 404 })
-    );
+    if (response) return response;
+    // Not `Response.json()`, which React Native does not have.
+    const problem = { title: 'No mock for this request', status: 404, detail: request.url };
+    return new Response(JSON.stringify(problem), { status: 404 });
   };
 }
 

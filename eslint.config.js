@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default tseslint.config(
-  { ignores: ['**/dist/**', '**/generated/**', '**/node_modules/**', '**/.expo/**', '**/public/mockServiceWorker.js'] },
+  { ignores: ['**/dist/**', '**/generated/**', '**/node_modules/**', '**/.expo/**', '**/public/mockServiceWorker.js', '**/{babel,metro}.config.js'] },
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
