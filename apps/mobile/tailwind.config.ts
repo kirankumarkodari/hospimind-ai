@@ -12,6 +12,8 @@ const px = (values: Record<string, number>): Record<string, string> =>
 export default {
   content: ['./app/**/*.tsx', './src/**/*.tsx', '../../packages/ui-native/src/**/*.tsx'],
   presets: [require('nativewind/preset')],
+  // The app is always dark, whatever the phone is set to. NativeWind's default would follow the phone.
+  darkMode: 'class',
   theme: {
     colors: {
       transparent: 'transparent',

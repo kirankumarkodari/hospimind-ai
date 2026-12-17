@@ -1,0 +1,63 @@
+/** Every fixed piece of text in the phone app. Text that describes data comes from the API instead. */
+export const strings = {
+  startFailed: 'Hospimind could not start. Please close the app and open it again.',
+  screenFailed: 'Something went wrong on this screen.',
+  illustrativeData: 'Illustrative data',
+  comingSoon: 'Coming soon',
+  comingSoonDemo: 'Coming soon (demo)',
+  loading: 'Loading',
+  loadFailed: 'Could not load this.',
+  tryAgain: 'Try again',
+  actionFailed: 'That did not work. Please try again.',
+  close: 'Close',
+  confidence: (label: string) => `Confidence ${label}`,
+  tabs: { home: 'Home', ask: 'Ask AI', approvals: 'Approvals', me: 'Me' },
+  home: {
+    live: (branches: number, time: string) =>
+      `${branches} ${branches === 1 ? 'branch' : 'branches'} · live · ${time}`,
+    ask: 'Ask Hospimind anything…',
+    askByVoice: 'Ask by voice',
+    tileHint: { breakdown: 'Shows each branch', approvals: 'Opens approvals' },
+  },
+  briefing: {
+    eyebrow: 'Your AI briefing',
+    audio: (language: string, length: string) => `${language} · ${length}`,
+    listen: (language: string) => `Listen in ${language}`,
+  },
+  notifications: {
+    title: 'Notifications',
+    unread: (count: number) => `Notifications, ${count} unread`,
+    none: 'No notifications right now.',
+  },
+  breakdown: {
+    titles: {
+      beds: 'Beds by branch',
+      critical: 'Critical patients by branch',
+      revenue: 'Revenue today by branch',
+    },
+    group: 'Whole group',
+    beds: (occupied: string, total: string, pct: string) => `${occupied}/${total} · ${pct}`,
+    icuFree: (count: string) => `${count} ICU free`,
+    noIcu: 'No ICU',
+    erWaiting: (count: string) => `${count} waiting in ER`,
+    noEr: 'No emergency room',
+    share: (pct: string) => `${pct} of the group`,
+  },
+  bedPlan: {
+    title: 'AI bed plan',
+    eyebrow: { suggested: 'Suggested', accepted: 'Accepted' },
+    why: 'Why:',
+    accept: 'Accept plan',
+    accepted: 'Plan accepted',
+    acceptedToast: 'Plan accepted. The bed board is up to date.',
+    none: 'No bed moves suggested for this branch right now.',
+  },
+  claims: {
+    title: 'Claims at rejection risk',
+    total: (count: number, amount: string) => `${count} ${count === 1 ? 'claim' : 'claims'} · ${amount}`,
+    details: (payer: string, patientCase: string, branch: string) => `${payer} · ${patientCase} · ${branch}`,
+    risk: (pct: string) => `${pct} risk`,
+    fixOnWeb: 'AI checks each claim against past rejections. Claims can be fixed in the web app.',
+    none: 'No claims are at risk right now.',
+  },
+} as const;
