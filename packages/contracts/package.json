@@ -20,9 +20,9 @@
   },
   "devDependencies": {
     "orval": "7.21.0",
-    "@tanstack/react-query": "5.90.2",
-    "@types/react": "19.1.13",
-    "react": "19.1.1",
+    "@tanstack/react-query": "catalog:",
+    "@types/react": "catalog:",
+    "react": "catalog:",
     "vitest": "3.2.4"
   }
 }

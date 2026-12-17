@@ -1,6 +1,13 @@
 packages:
   - "apps/*"
   - "packages/*"
+# One version of these for the whole repo ("catalog:" in a package.json means "the version here").
+# Two copies of React in one app make hooks crash. Expo decides which React version we can use.
+catalog:
+  "@tanstack/react-query": 5.90.2
+  "@types/react": 19.3.4
+  react: 19.3.0
+  react-dom: 19.3.0
 onlyBuiltDependencies:
   - esbuild
 ignoredBuiltDependencies:
