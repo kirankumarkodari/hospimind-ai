@@ -1,5 +1,9 @@
-/** MSW handlers: one per operation in openapi.yaml. They only read the request and call a function. */
-import { delay, getResponse, http, HttpResponse, type HttpHandler } from 'msw';
+/**
+ * The mock API: one route per operation in openapi.yaml. A route only reads the request and calls a function.
+ *
+ * Plain code on purpose. MSW needs features that only browsers have and crashes on a phone, so it
+ * may only be imported in browser.ts.
+ */
 import type {
   AskRequest,
   BulkApproveRequest,
@@ -55,7 +59,7 @@ import {
 } from './selectors/workforce';
 import type { World } from './world';
 
-export interface HandlerOptions {
+export interface MockOptions {
   /** Pretend network time, so loading states are visible in the demo. */
   latencyMs?: number;
 }
@@ -67,48 +71,26 @@ interface Call {
   body: () => Promise<unknown>;
 }
 
-const API = '*/api/v1';
+interface Route {
+  method: 'GET' | 'POST';
+  /** The path split at "/". A part that starts with ":" matches anything. */
+  parts: readonly string[];
+  run: (call: Call) => unknown;
+  status: number;
+}
 
-export function createHandlers(world: World, { latencyMs = 0 }: HandlerOptions = {}): HttpHandler[] {
-  /** Replies already given per idempotency key: a retried POST must not act twice. */
-  const replies = new Map<string, { body: unknown; status: number }>();
+const PREFIX = '/api/v1';
 
-  async function reply(
-    request: Request,
-    params: Record<string, unknown>,
-    run: (call: Call) => unknown,
-    status: number,
-  ) {
-    if (latencyMs > 0) await delay(latencyMs);
-    const url = new URL(request.url);
-    const key = request.method === 'POST' ? request.headers.get('Idempotency-Key') : null;
-    const replayKey = key && `${url.pathname} ${key}`;
-    const earlier = replayKey ? replies.get(replayKey) : undefined;
-    if (earlier) return HttpResponse.json(earlier.body as object, { status: earlier.status });
-    try {
-      const result = await run({
-        id: (name) => String(params[name]),
-        query: url.searchParams,
-        body: () => request.json().catch(() => badRequest('The request body is not valid JSON')),
-      });
-      // Copied, so later changes to the world never reach into a stored or sent reply.
-      const body = structuredCloneJson(result);
-      if (replayKey) replies.set(replayKey, { body, status });
-      return HttpResponse.json(body as object, { status });
-    } catch (error) {
-      if (!(error instanceof MockApiError)) throw error;
-      return HttpResponse.json(
-        { title: error.title, status: error.status, detail: error.message },
-        { status: error.status, headers: { 'Content-Type': 'application/problem+json' } },
-      );
-    }
-  }
+const route = (method: Route['method'], path: string, run: Route['run'], status = 200): Route => ({
+  method,
+  parts: path.split('/'),
+  run,
+  status,
+});
+const get = (path: string, run: Route['run']): Route => route('GET', path, run);
+const post = (path: string, run: Route['run'], status?: number): Route => route('POST', path, run, status);
 
-  const get = (path: string, run: (call: Call) => unknown): HttpHandler =>
-    http.get(`${API}${path}`, ({ request, params }) => reply(request, params, run, 200));
-  const post = (path: string, run: (call: Call) => unknown, status = 200): HttpHandler =>
-    http.post(`${API}${path}`, ({ request, params }) => reply(request, params, run, status));
-
+function createRoutes(world: World): Route[] {
   return [
     get('/me', () => world.me),
     get('/branches', () => getBranches(world)),
@@ -192,19 +174,64 @@ export function createHandlers(world: World, { latencyMs = 0 }: HandlerOptions =
 }
 
 /**
- * A fetch that never leaves the app: pass it to `configureApi({ fetchImpl })` where MSW cannot
- * intercept requests (React Native). Needs an absolute `baseUrl`.
+ * A `fetch` that never leaves the app. Pass it to `configureApi({ fetchImpl })`, with a complete
+ * address as the `baseUrl`. The phone and the tests do that. In the browser, MSW calls it.
  */
-export function createMockFetch(world: World, options?: HandlerOptions): typeof fetch {
-  const handlers = createHandlers(world, options);
+export function createMockFetch(world: World, { latencyMs = 0 }: MockOptions = {}): typeof fetch {
+  const routes = createRoutes(world);
+  /** Replies already given per idempotency key: a retried POST must not act twice. */
+  const replies = new Map<string, { body: unknown; status: number }>();
+
   return async (input, init) => {
     const request = new Request(input, init);
-    const response = await getResponse(handlers, request);
-    if (response) return response;
-    // Not `Response.json()`, which React Native does not have.
-    const problem = { title: 'No mock for this request', status: 404, detail: request.url };
-    return new Response(JSON.stringify(problem), { status: 404 });
+    const { pathname, searchParams } = new URL(request.url);
+    if (latencyMs > 0) await new Promise((resolve) => setTimeout(resolve, latencyMs));
+
+    const found = findRoute(routes, request.method, pathname);
+    if (!found) return problem('No mock for this request', 404, request.url);
+
+    const key = request.method === 'POST' ? request.headers.get('Idempotency-Key') : null;
+    const replayKey = key && `${pathname} ${key}`;
+    const earlier = replayKey ? replies.get(replayKey) : undefined;
+    if (earlier) return json(earlier.body, earlier.status);
+    try {
+      const result = await found.route.run({
+        id: found.id,
+        query: searchParams,
+        body: () => request.json().catch(() => badRequest('The request body is not valid JSON')),
+      });
+      // Copied, so later changes to the world never reach into a stored reply.
+      const body = copyJson(result);
+      if (replayKey) replies.set(replayKey, { body, status: found.route.status });
+      return json(body, found.route.status);
+    } catch (error) {
+      if (!(error instanceof MockApiError)) throw error;
+      return problem(error.title, error.status, error.message);
+    }
   };
+}
+
+function findRoute(routes: readonly Route[], method: string, pathname: string) {
+  if (!pathname.startsWith(`${PREFIX}/`)) return undefined;
+  const parts = pathname.slice(PREFIX.length).split('/');
+  const found = routes.find(
+    (item) =>
+      item.method === method &&
+      item.parts.length === parts.length &&
+      item.parts.every((part, index) => part.startsWith(':') || part === parts[index]),
+  );
+  if (!found) return undefined;
+  const id = (name: string): string => decodeURIComponent(parts[found.parts.indexOf(`:${name}`)] ?? '');
+  return { route: found, id };
+}
+
+// Not `Response.json()`, which React Native does not have.
+function json(body: unknown, status: number, type = 'application/json'): Response {
+  return new Response(JSON.stringify(body), { status, headers: { 'Content-Type': type } });
+}
+
+function problem(title: string, status: number, detail: string): Response {
+  return json({ title, status, detail }, status, 'application/problem+json');
 }
 
 // ---- Reading requests ----
@@ -213,7 +240,7 @@ function badRequest(detail: string): never {
   throw new MockApiError(400, 'Bad request', detail);
 }
 
-function structuredCloneJson(value: unknown): unknown {
+function copyJson(value: unknown): unknown {
   return JSON.parse(JSON.stringify(value)) as unknown;
 }
 

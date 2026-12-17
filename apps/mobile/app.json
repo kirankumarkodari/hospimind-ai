@@ -40,6 +40,12 @@
           "speechRecognitionPermission": "Hospimind turns your speech into a question."
         }
       ]
-    ]
+    ],
+    "extra": {
+      "eas": {
+        "projectId": "315a215f-732a-4bc8-b597-175ebddbaf80"
+      }
+    },
+    "owner": "kirankumarkodari"
   }
 }

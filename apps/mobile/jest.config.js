@@ -1,15 +1,10 @@
 const expo = require('jest-expo/jest-preset');
 
-/** Libraries that ship only modern `import` syntax, which Jest cannot read until Babel converts it. */
-const CONVERT = [
-  'nativewind',
-  'msw',
-  '@mswjs',
-  'until-async',
-  'rettime',
-  '@open-draft',
-  'lucide-react-native',
-];
+/**
+ * Libraries that ship only modern `import` syntax, which Jest cannot read until Babel converts it.
+ * MSW is left out on purpose: it crashes on a phone, so a test that loads it must fail.
+ */
+const CONVERT = ['nativewind', 'lucide-react-native'];
 
 const [libraries, ...others] = expo.transformIgnorePatterns;
 const babel = expo.transform['\\.[jt]sx?$'];
