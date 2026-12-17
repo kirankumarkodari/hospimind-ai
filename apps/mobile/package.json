@@ -8,7 +8,7 @@
     "preview": "expo start --web",
     "build": "expo export --platform android --output-dir dist",
     "typecheck": "tsc -p tsconfig.json",
-    "lint": "eslint app src",
+    "lint": "eslint app src __mocks__",
     "test": "jest"
   },
   "dependencies": {

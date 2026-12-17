@@ -55,6 +55,8 @@ export default function TabsLayout() {
         name="approvals"
         options={{
           title: strings.tabs.approvals,
+          // As in the design. The screen has its own back button.
+          tabBarStyle: { display: 'none' },
           tabBarIcon: ({ color }) => <SquareCheckBig size={22} color={color} />,
         }}
       />

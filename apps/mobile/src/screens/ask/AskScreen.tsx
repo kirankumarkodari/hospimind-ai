@@ -1,13 +1,10 @@
 import { colors } from '@hospimind/tokens';
-import { Button, Chip, IconButton } from '@hospimind/ui-native';
+import { Button, Chip } from '@hospimind/ui-native';
 import { router } from 'expo-router';
-import ChevronLeft from 'lucide-react-native/icons/chevron-left';
-import Sparkle from 'lucide-react-native/icons/sparkle';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { KeyboardAvoidingView, ScrollView, Text, View, type LayoutChangeEvent } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { goBack } from '../../shell/goBack';
-import { IllustrativeBadge } from '../../shell/IllustrativeBadge';
+import { BackHeader } from '../../shell/BackHeader';
 import { ScreenBackground } from '../../shell/ScreenBackground';
 import { strings } from '../../strings';
 import { AnswerCard } from './AnswerCard';
@@ -50,7 +47,7 @@ export function AskScreen({ startListening }: AskScreenProps) {
     // Moves the text box up when the keyboard opens.
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1, backgroundColor: colors.bg.base }}>
       <ScreenBackground />
-      <AskHeader />
+      <BackHeader title={text.title} subtitle={text.subtitle} ai />
       <ScrollView
         ref={list}
         className="flex-1"
@@ -83,30 +80,6 @@ export function AskScreen({ startListening }: AskScreenProps) {
         />
       </View>
     </KeyboardAvoidingView>
-  );
-}
-
-function AskHeader() {
-  const { top } = useSafeAreaInsets();
-  return (
-    <View
-      className="flex-row items-center gap-3 border-b border-line-subtle px-4 pb-3"
-      style={{ paddingTop: top + 12 }}
-    >
-      <IconButton label={strings.back} onPress={goBack}>
-        <ChevronLeft size={22} color={colors.text.primary} />
-      </IconButton>
-      <View className="flex-1">
-        <View className="flex-row items-center gap-2">
-          <Sparkle size={16} color={colors.orange[400]} fill={colors.orange[400]} />
-          <Text accessibilityRole="header" className="font-display text-lg text-ink-primary">
-            {text.title}
-          </Text>
-        </View>
-        <Text className="font-sans text-xs text-ink-secondary">{text.subtitle}</Text>
-      </View>
-      <IllustrativeBadge />
-    </View>
   );
 }
 

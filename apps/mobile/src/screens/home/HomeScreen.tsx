@@ -1,13 +1,11 @@
 import { useGetBranches, useGetBriefing } from '@hospimind/contracts';
 import { formatDateTime } from '@hospimind/domain';
-import { colors } from '@hospimind/tokens';
-import { useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { RefreshControl, ScrollView, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNow } from '../../clock';
 import { ScreenBackground } from '../../shell/ScreenBackground';
 import { TAB_BAR_SPACE } from '../../shell/tabBar';
+import { useRefreshControl } from '../../shell/useRefreshControl';
 import { strings } from '../../strings';
 import { AskBar } from './AskBar';
 import { BriefingCard } from './BriefingCard';
@@ -17,14 +15,7 @@ import { HomeTiles } from './HomeTiles';
 /** 01 Owner home. */
 export function HomeScreen() {
   const { top, bottom } = useSafeAreaInsets();
-  const queryClient = useQueryClient();
-  const [refreshing, setRefreshing] = useState(false);
-  const refresh = async () => {
-    setRefreshing(true);
-    await queryClient.invalidateQueries();
-    setRefreshing(false);
-  };
-
+  const refreshControl = useRefreshControl();
   return (
     <View className="flex-1 bg-surface-base">
       <ScreenBackground />
@@ -34,15 +25,7 @@ export function HomeScreen() {
           paddingBottom: bottom + TAB_BAR_SPACE,
           paddingHorizontal: 16,
         }}
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => void refresh()}
-            colors={[colors.teal[400]]}
-            tintColor={colors.teal[400]}
-            progressBackgroundColor={colors.bg.cardHover}
-          />
-        }
+        refreshControl={refreshControl}
       >
         <HomeHeader />
         <Greeting />

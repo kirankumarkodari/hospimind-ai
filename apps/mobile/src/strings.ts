@@ -3,7 +3,6 @@ export const strings = {
   startFailed: 'Hospimind could not start. Please close the app and open it again.',
   screenFailed: 'Something went wrong on this screen.',
   illustrativeData: 'Illustrative data',
-  comingSoon: 'Coming soon',
   comingSoonDemo: 'Coming soon (demo)',
   loading: 'Loading',
   loadFailed: 'Could not load this.',
@@ -76,6 +75,56 @@ export const strings = {
     erWaiting: (count: string) => `${count} waiting in ER`,
     noEr: 'No emergency room',
     share: (pct: string) => `${pct} of the group`,
+  },
+  approvals: {
+    title: (count: string | undefined) => (count === undefined ? 'Approvals' : `Approvals · ${count}`),
+    subtitle: 'Checked by Hospimind before they reach you',
+    /** Follows the number: "3 pass policy · ₹2.1 L total". */
+    passPolicy: (count: number, amount: string) =>
+      `${count === 1 ? 'passes' : 'pass'} policy · ${amount} total`,
+    approveAll: (count: string) => `Approve ${count}`,
+    confirmAll: {
+      title: (count: number) => `Approve ${count} ${count === 1 ? 'request' : 'requests'}?`,
+      body: (amount: string) =>
+        `Worth ${amount} in total. This covers every type of request that passes your policy. It cannot be undone.`,
+      confirm: (count: string) => `Yes, approve ${count}`,
+      cancel: 'Cancel',
+    },
+    approvedAllToast: (count: number, amount: string) =>
+      `${count} ${count === 1 ? 'request' : 'requests'} approved, ${amount} in total.`,
+    typeFilter: 'Type of request',
+    filters: { all: 'All', discount: 'Discounts', purchase: 'Purchases', refund: 'Refunds' },
+    types: { discount: 'Discount', purchase: 'Purchase', refund: 'Refund' },
+    eyebrow: (type: string, branch: string) => `${type} · ${branch}`,
+    verdicts: { approve: 'Approve', your_call: 'Your call', hold: 'Hold' },
+    verdict: (verdict: string, score: string) => `${verdict} · ${score} fit`,
+    approve: 'Approve',
+    decline: 'Decline',
+    /** Read out by screen readers, because every card has the same two buttons. */
+    buttonFor: (button: string, request: string) => `${button}: ${request}`,
+    approvedToast: (request: string) => `Approved: ${request}`,
+    declinedToast: (request: string) => `Declined: ${request}`,
+    none: 'Nothing is waiting for you here.',
+  },
+  me: {
+    hospital: 'Hospital',
+    branches: 'Branches',
+    allBranches: 'All branches',
+    sampleData:
+      'The people, numbers and requests in this app are made up. Nothing here comes from a hospital system.',
+    signOut: 'Sign out',
+  },
+  alerts: {
+    /** The name in the phone's own notification settings. */
+    channel: 'Urgent alerts',
+    title: 'Alerts on this phone',
+    intro: (alert: string) =>
+      `See how an urgent alert reaches you, also when the phone is locked: “${alert}”. Tap it to open the details.`,
+    send: 'Send a sample alert',
+    scheduled: (seconds: number) =>
+      `The alert comes in about ${seconds} seconds. You can lock the phone now.`,
+    notAllowed: 'Please allow notifications for Hospimind in your phone settings.',
+    none: 'No urgent alerts are open right now.',
   },
   bedPlan: {
     title: 'AI bed plan',

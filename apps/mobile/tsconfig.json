@@ -1,5 +1,5 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": { "types": ["expo/types", "nativewind/types", "jest", "node"] },
-  "include": ["app", "src", "tailwind.config.ts", "nativewind-env.d.ts"]
+  "include": ["app", "src", "__mocks__", "tailwind.config.ts", "nativewind-env.d.ts"]
 }

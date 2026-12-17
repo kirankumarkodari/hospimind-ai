@@ -11,9 +11,11 @@ import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect, useState } from 'react';
+import { Platform } from 'react-native';
 import { connectApi } from '../src/apiMode';
 import { queryClient, watchAppState } from '../src/queryClient';
 import { MessageScreen } from '../src/screens/MessageScreen';
+import { AlertTaps } from '../src/shell/AlertTaps';
 import { strings } from '../src/strings';
 
 /** Opening a sheet from a link still puts the tabs under it, so "back" has somewhere to go. */
@@ -74,6 +76,7 @@ export default function RootLayout() {
           <Stack.Screen name="claims" options={SHEET} />
           <Stack.Screen name="notifications" options={SHEET} />
         </Stack>
+        {Platform.OS !== 'web' && <AlertTaps />}
       </ToastProvider>
     </QueryClientProvider>
   );
