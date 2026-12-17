@@ -85,7 +85,7 @@ Screen → generated hook (useGetBedBoard) → apiFetch (contracts/src/http.ts) 
 
 ### 3.6 Mobile native features (Phase 0)
 - **Local alert notifications** (expo-notifications): simulated "Nizampet ICU 92% full" alert that deep-links into the app.
-- **Voice input on Ask AI:** on-device speech-to-text, then sent as a question. English first; Telugu recognition depends on the phone's speech engine, so test on both platforms.
+- **Voice input on Ask AI:** on-device speech-to-text, then sent as a question. English first; Telugu recognition depends on the phone's speech engine, so test on both platforms. The recording never leaves the phone, which needs Android 13 or later.
 - Needs an **EAS development build** (not Expo Go). Biometric unlock and real push deferred to pilot.
 
 ### 3.7 Quality bar

@@ -103,20 +103,31 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
   - The native parts for voice input and notifications are already in the app, so sessions 10 and 11 need no new cloud build for them.
 - [x] `packages/ui-native`: same component names/props as web where possible
   - The display font (Sora) has no ₹ sign. Show money in it with `DisplayNumber`.
-- [x] Tabs: Home, Ask AI, Approvals, Me (the last three say "Coming soon" until sessions 10 and 11)
+- [x] Tabs: Home, Ask AI, Approvals, Me (the last two say "Coming soon" until session 11)
 - [x] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
   - Contract v0.13.0 adds `GET /home/summary` for the four tiles.
   - The briefing lines open sheets (Kiran, 17 Dec), because the phone has no Beds or Claims screen. The ICU transfer can be accepted there. Claims are to read only.
   - `routeFor` turns the API's web addresses into phone screens. Something with no phone screen, such as the Kadapa cath lab alert, is plain text.
   - The Beds, Critical and Revenue tiles open a list by branch.
   - "Illustrative data" sits next to the app name. The design does not have it.
-- [ ] 02 Ask AI (blocks renderer, suggested chips, mic button)
+- [x] 02 Ask AI (blocks renderer, suggested chips, mic button)
+  - The tab bar is hidden here, as in the design. The conversation stays while the app is open.
+  - The round button listens when the text box is empty, and sends when it has text.
+  - "Show patients" opens a list of the branch's ICU beds (`/icu`), from the same bed board as on web.
+  - Links can now be more exact: `/revenue#claims` and `/beds?branch=…&unit=icu`. The web app ignores the extra part.
+  - A button with no phone screen (Workforce, Referrals) is left out of the answer.
+  - Question bubbles are dark teal, as on web. White on the design's bright teal is too faint.
+  - `IconButton` and `Chip` are new in `packages/ui-native`. Use `Chip` for the approvals filters.
 - [ ] 03 Owner approvals ("Approve 3", approve / decline; no leave or overtime requests)
 - [ ] Me (profile, sign-out placeholder, "Illustrative data" note)
 - [ ] Local alert notification (Nizampet ICU) deep-linking to the app
 - [ ] Voice input on Ask AI (on-device speech-to-text; test English and Telugu on Android and iOS)
+  - Built in session 10 and tested with a pretend microphone. Still to test on a real phone.
+  - The recording never leaves the phone, so it needs Android 13 or later. An older phone asks the user to type.
+  - The user picks English or Telugu while listening, because a phone listens for one language at a time.
+  - If the phone has not downloaded the language yet, it is asked to. If it cannot do the language by itself, the app says so. This may happen with Telugu.
 - [x] EAS development build profile (`eas.json`), and `.easignore` for what is not uploaded (docs, web screens)
-- [ ] First development build installed on Kiran's Android phone, and Home checked on it
+- [x] First development build installed on Kiran's Android phone, and Home opens on it (17 Dec)
 
 ## 4. Polish & demo
 Web is done (16 Dec). Do the same for mobile in session 12.
