@@ -17,6 +17,11 @@ export function isNearlyFull(occupied: number, capacity: number): boolean {
   return percentOf(occupied, capacity) >= SAFE_OCCUPANCY_PCT;
 }
 
+/** A claim that still needs work before it is sent, because the payer is likely to reject it. */
+export function isFlaggedClaim(claim: { status: string; riskPct: number }): boolean {
+  return claim.status === 'open' && claim.riskPct >= CLAIM_FLAG_PCT;
+}
+
 /** Command target for buttons that are designed but not built in Phase 0: show a toast, call nothing. */
 export const COMING_SOON = 'comingSoon';
 

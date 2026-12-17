@@ -1,7 +1,7 @@
 /** Revenue & claims (06). */
 import {
   addDays,
-  CLAIM_FLAG_PCT,
+  isFlaggedClaim,
   formatCount,
   formatCrore,
   formatDayMonth,
@@ -50,7 +50,7 @@ export function billedInLastDays(world: World, count: number): number {
 
 /** Open claims that are likely to be rejected. Fixed and submitted claims drop out. */
 export function flaggedClaims(world: World): ClaimRisk[] {
-  return world.claims.filter((claim) => claim.status === 'open' && claim.riskPct >= CLAIM_FLAG_PCT);
+  return world.claims.filter(isFlaggedClaim);
 }
 
 const PERIODS: Record<PeriodParameter, { label: string; days: (world: World) => Day[] }> = {
