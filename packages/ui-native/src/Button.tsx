@@ -21,6 +21,8 @@ export interface ButtonProps {
   onPress: () => void;
   variant?: keyof typeof VARIANTS;
   disabled?: boolean;
+  /** Read out instead of the text, when several buttons on a screen say the same. */
+  label?: string;
   className?: string;
 }
 
@@ -29,6 +31,7 @@ export function Button({
   onPress,
   variant = 'secondary',
   disabled = false,
+  label,
   className = '',
 }: ButtonProps) {
   const { gradient, text, box } = VARIANTS[variant];
@@ -37,6 +40,7 @@ export function Button({
       onPress={onPress}
       disabled={disabled}
       accessibilityRole="button"
+      accessibilityLabel={label}
       // 44 px high: the smallest size that is easy to hit with a thumb.
       className={`min-h-11 items-center justify-center overflow-hidden rounded-md px-4 ${box} ${disabled ? 'opacity-60' : 'active:opacity-70'} ${className}`}
     >

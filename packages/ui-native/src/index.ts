@@ -3,6 +3,7 @@ export * from './AiEyebrow';
 export * from './Button';
 export * from './Card';
 export * from './Chip';
+export * from './ConfirmDialog';
 export * from './DisplayNumber';
 export * from './IconButton';
 export * from './ProgressBar';
