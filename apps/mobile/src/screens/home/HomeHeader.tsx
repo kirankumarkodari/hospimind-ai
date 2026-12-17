@@ -4,7 +4,7 @@ import { StatusDot } from '@hospimind/ui-native';
 import { router } from 'expo-router';
 import Bell from 'lucide-react-native/icons/bell';
 import { Pressable, Text, View } from 'react-native';
-import { isMock } from '../../apiMode';
+import { IllustrativeBadge } from '../../shell/IllustrativeBadge';
 import { Logo } from '../../shell/Logo';
 import { strings } from '../../strings';
 
@@ -18,11 +18,7 @@ export function HomeHeader() {
         {brand.name} <Text className="text-orange-400">{brand.suffix}</Text>
       </Text>
       <View className="flex-1 items-start">
-        {isMock && (
-          <Text className="rounded-pill border border-line-strong bg-surface-inset px-2 py-0.5 font-sans text-xs text-ink-secondary">
-            {strings.illustrativeData}
-          </Text>
-        )}
+        <IllustrativeBadge />
       </View>
       <Pressable
         onPress={() => router.push('/notifications')}

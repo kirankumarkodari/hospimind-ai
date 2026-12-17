@@ -98,7 +98,7 @@ function moneyItem(world: World): BriefingItem {
       id: 'fix-claims',
       label: flagged.length > 0 ? 'Fix before submit' : 'See claims',
       kind: 'navigate',
-      target: '/revenue',
+      target: '/revenue#claims',
       style: 'link',
     },
   };

@@ -1,11 +1,11 @@
 import { colors } from '@hospimind/tokens';
-import { SectionHeader } from '@hospimind/ui-native';
-import { router } from 'expo-router';
+import { IconButton, SectionHeader } from '@hospimind/ui-native';
 import X from 'lucide-react-native/icons/x';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { strings } from '../strings';
+import { goBack } from './goBack';
 
 /** The inside of a panel that slides up. The sliding itself is set in app/_layout.tsx. */
 export function Sheet({ title, aside, children }: { title: string; aside?: string; children: ReactNode }) {
@@ -19,22 +19,11 @@ export function Sheet({ title, aside, children }: { title: string; aside?: strin
         <View className="flex-1 pt-2">
           <SectionHeader title={title} aside={aside} />
         </View>
-        <Pressable
-          onPress={closeSheet}
-          accessibilityRole="button"
-          accessibilityLabel={strings.close}
-          className="h-11 w-11 items-center justify-center rounded-pill bg-surface-cardHover active:opacity-70"
-        >
+        <IconButton label={strings.close} onPress={goBack}>
           <X size={20} color={colors.text.primary} />
-        </Pressable>
+        </IconButton>
       </View>
       {children}
     </ScrollView>
   );
-}
-
-/** Goes back to the screen under the sheet, or to Home when a link opened the sheet directly. */
-export function closeSheet(): void {
-  if (router.canGoBack()) router.back();
-  else router.replace('/');
 }

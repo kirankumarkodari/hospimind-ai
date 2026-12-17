@@ -7,9 +7,11 @@ import UserRound from 'lucide-react-native/icons/user-round';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TAB_BAR_HEIGHT, TAB_BAR_MARGIN } from '../../src/shell/tabBar';
 import { strings } from '../../src/strings';
+import { useMayAsk } from '../../src/useCan';
 
 export default function TabsLayout() {
   const { bottom } = useSafeAreaInsets();
+  const mayAsk = useMayAsk();
   return (
     <Tabs
       screenOptions={{
@@ -42,6 +44,10 @@ export default function TabsLayout() {
         name="ask"
         options={{
           title: strings.tabs.ask,
+          // null takes the tab off the bar.
+          href: mayAsk ? undefined : null,
+          // The chat has its own back button, and needs the room for the text box.
+          tabBarStyle: { display: 'none' },
           tabBarIcon: () => <Sparkle size={22} color={colors.orange[400]} fill={colors.orange[400]} />,
         }}
       />

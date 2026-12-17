@@ -5,11 +5,14 @@ import { routeFor } from './routeFor';
 describe('routeFor', () => {
   it.each([
     ['/beds?branch=nizampet', '/bed-plan?branch=nizampet'],
-    ['/revenue', '/claims'],
+    ['/beds?branch=nizampet&unit=icu', '/icu?branch=nizampet'],
+    ['/beds', '/breakdown/beds'],
+    ['/revenue', '/breakdown/revenue'],
+    ['/revenue#claims', '/claims'],
     ['/approvals', '/approvals'],
     // The phone has no screen for these.
-    ['/beds', undefined],
     ['/command', undefined],
+    ['/workforce', undefined],
     [undefined, undefined],
   ])('turns %s into %s', (target, route) => {
     expect(routeFor(target)).toBe(route);

@@ -128,7 +128,7 @@ function icuAnswer(world: World): AnswerBlock[] {
       ),
       barList,
       note(`Why: the Nizampet transfer is accepted. Kondapur still has ${spare} ICU beds free.`),
-      open(`See ${first.name} beds`, `/beds?branch=${first.id}`),
+      open(`See ${first.name} ICU`, `/beds?branch=${first.id}&unit=icu`),
     ];
   }
   return [
@@ -151,7 +151,7 @@ function icuAnswer(world: World): AnswerBlock[] {
           id: 'show-patients',
           label: 'Show patients',
           kind: 'navigate',
-          target: '/beds?branch=nizampet',
+          target: '/beds?branch=nizampet&unit=icu',
           style: 'secondary',
         },
       ],
@@ -227,7 +227,7 @@ function claimsAnswer(world: World): AnswerBlock[] {
         tone: claim.riskPct >= 70 ? 'warning' : claim.riskPct >= 40 ? 'caution' : 'good',
       })),
     },
-    open('Open claims', '/revenue'),
+    open('Open claims', '/revenue#claims'),
   ];
 }
 

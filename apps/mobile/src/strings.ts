@@ -10,14 +10,48 @@ export const strings = {
   tryAgain: 'Try again',
   actionFailed: 'That did not work. Please try again.',
   close: 'Close',
+  back: 'Back',
   confidence: (label: string) => `Confidence ${label}`,
   tabs: { home: 'Home', ask: 'Ask AI', approvals: 'Approvals', me: 'Me' },
   home: {
     live: (branches: number, time: string) =>
       `${branches} ${branches === 1 ? 'branch' : 'branches'} · live · ${time}`,
     ask: 'Ask Hospimind anything…',
-    askByVoice: 'Ask by voice',
     tileHint: { breakdown: 'Shows each branch', approvals: 'Opens approvals' },
+  },
+  ask: {
+    title: 'Ask Hospimind',
+    subtitle: 'Live data · English or Telugu',
+    intro: 'Ask about beds, staff, money, claims, approvals or referrals, or pick a question below.',
+    /** Offered before the first question. After that the API suggests what to ask next. */
+    starters: [
+      'Which branch will run out of ICU beds first this week?',
+      'ఈ నెల ఆదాయం టార్గెట్ చేరుతుందా?',
+      'Who is absent today?',
+      'Top 5 unpaid claims',
+    ],
+    suggestions: 'Suggested questions',
+    /** Read out by screen readers, because the two sides of the chat only differ in looks. */
+    you: 'You asked:',
+    inputLabel: 'Your question',
+    placeholder: 'Ask about beds, staff, money…',
+    send: 'Send',
+    thinking: 'Looking at the live data…',
+    failed: 'Could not get an answer.',
+    voice: {
+      languages: { en: 'English', te: 'Telugu' },
+      start: 'Ask by voice',
+      stop: 'Stop listening',
+      listening: (language: string) => `Listening in ${language}…`,
+      notAllowed: 'Please allow the microphone for Hospimind in your phone settings.',
+      unavailable: 'This phone cannot turn speech into text by itself. Please type your question.',
+      noLanguage: (language: string) =>
+        `This phone cannot listen in ${language} by itself. Please type your question.`,
+      downloading: (language: string) =>
+        `The phone needs its ${language} voice pack and will download it. Please try again in a few minutes.`,
+      nothingHeard: 'Did not hear a question. Please try again.',
+      failed: 'Voice input did not work. Please try again, or type your question.',
+    },
   },
   briefing: {
     eyebrow: 'Your AI briefing',
@@ -51,6 +85,21 @@ export const strings = {
     accepted: 'Plan accepted',
     acceptedToast: 'Plan accepted. The bed board is up to date.',
     none: 'No bed moves suggested for this branch right now.',
+  },
+  icu: {
+    title: 'ICU beds',
+    total: (branch: string, occupied: number, capacity: number) =>
+      `${branch} · ${occupied} of ${capacity} occupied`,
+    status: {
+      occupied: 'Occupied',
+      critical: 'Critical',
+      dischargeDue: 'Discharge due',
+      cleaning: 'Being cleaned',
+      free: 'Free',
+      reserved: 'Reserved',
+    },
+    chance: (pct: string) => `AI: ${pct} chance of discharge today`,
+    none: 'This branch has no ICU.',
   },
   claims: {
     title: 'Claims at rejection risk',

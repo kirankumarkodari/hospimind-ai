@@ -70,6 +70,7 @@ export default function RootLayout() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="breakdown/[metric]" options={SHEET} />
           <Stack.Screen name="bed-plan" options={SHEET} />
+          <Stack.Screen name="icu" options={SHEET} />
           <Stack.Screen name="claims" options={SHEET} />
           <Stack.Screen name="notifications" options={SHEET} />
         </Stack>

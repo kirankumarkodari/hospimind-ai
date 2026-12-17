@@ -2,11 +2,11 @@ import { useGetBranches, useGetBriefing } from '@hospimind/contracts';
 import { formatDateTime } from '@hospimind/domain';
 import { colors } from '@hospimind/tokens';
 import { useQueryClient } from '@tanstack/react-query';
-import { LinearGradient } from 'expo-linear-gradient';
 import { useState } from 'react';
-import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { RefreshControl, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNow } from '../../clock';
+import { ScreenBackground } from '../../shell/ScreenBackground';
 import { TAB_BAR_SPACE } from '../../shell/tabBar';
 import { strings } from '../../strings';
 import { AskBar } from './AskBar';
@@ -27,11 +27,7 @@ export function HomeScreen() {
 
   return (
     <View className="flex-1 bg-surface-base">
-      <LinearGradient
-        colors={[colors.teal[900], colors.bg.base, colors.bg.base, colors.bg.raised]}
-        locations={[0, 0.35, 0.7, 1]}
-        style={StyleSheet.absoluteFill}
-      />
+      <ScreenBackground />
       <ScrollView
         contentContainerStyle={{
           paddingTop: top + 12,

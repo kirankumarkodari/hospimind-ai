@@ -1,6 +1,7 @@
-import { ComingSoonScreen } from '../../src/screens/ComingSoonScreen';
-import { strings } from '../../src/strings';
+import { useLocalSearchParams } from 'expo-router';
+import { AskScreen } from '../../src/screens/ask/AskScreen';
 
 export default function AskRoute() {
-  return <ComingSoonScreen title={strings.tabs.ask} />;
+  const { voice } = useLocalSearchParams<{ voice?: string }>();
+  return <AskScreen startListening={voice !== undefined} />;
 }

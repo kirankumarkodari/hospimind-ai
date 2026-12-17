@@ -5,7 +5,8 @@ import { AiEyebrow, Button, Card, useToast } from '@hospimind/ui-native';
 import Check from 'lucide-react-native/icons/check';
 import { Text, View } from 'react-native';
 import { CardFallback } from '../../shell/CardFallback';
-import { closeSheet, Sheet } from '../../shell/Sheet';
+import { goBack } from '../../shell/goBack';
+import { Sheet } from '../../shell/Sheet';
 import { strings } from '../../strings';
 import { useCan } from '../../useCan';
 
@@ -32,7 +33,7 @@ function Plan({ plan, branch }: { plan: BedPlan; branch: string }) {
   const { mutate, isPending } = useAcceptBedPlan({
     mutation: {
       onSuccess: () => {
-        closeSheet();
+        goBack();
         toast(strings.bedPlan.acceptedToast);
       },
       onError: () => toast(strings.actionFailed),
