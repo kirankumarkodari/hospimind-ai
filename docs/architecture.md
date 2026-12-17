@@ -64,7 +64,7 @@ Screen → generated hook (useGetBedBoard) → apiFetch (contracts/src/http.ts) 
                                                                              └─ mode=live → YARP gateway → services
 ```
 
-- **Web:** MSW intercepts fetch with a service worker. **Mobile:** a phone has no service worker, so the app passes a mock `fetchImpl` to `configureApi()`. Both use the same handlers.
+- **Web:** MSW intercepts fetch with a service worker. **Mobile:** a phone has no service worker, so the app passes a mock `fetchImpl` to `configureApi()`. Both call the same plain routes in `handlers.ts`; only the browser loads MSW.
 - **Mutations** (approve, decline, accept bed plan, claim fix, send roster fix, send visit plan) change the in-memory world; TanStack Query invalidates; every screen updates. Same flow as with a real backend.
 - **Live feel:** Phase 0 uses query refetch + tick simulator (ER waiting, revenue today, last sync). Live mode later: SignalR pushes "changed" events → same query invalidation. Screens use one `useLiveUpdates()` hook either way.
 - Switch: `VITE_API_MODE` / `EXPO_PUBLIC_API_MODE` = `mock | live`.

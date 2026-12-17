@@ -96,7 +96,8 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 ## 3. Mobile app (`apps/mobile`)
 - Orange buttons use dark text (`text-ink-inverse`), as on web (Kiran, 16 Dec). The designs show white, which is too faint on orange.
 - [x] Expo SDK 58 + Expo Router + NativeWind (tokens → theme) + TanStack Query, with the mock passed to `configureApi({ fetchImpl })`
-  - The mock does not use `msw/native`, so it needs no extra polyfills.
+  - The phone never loads MSW, because MSW needs features that only browsers have (it crashed on the first run, 17 Dec). The routes in `handlers.ts` are plain code, and only `browser.ts` may import MSW.
+  - A build without `EXPO_PUBLIC_API_MODE=mock` leaves the sample data out, so set it for the demo APK in session 12.
   - React is pinned once for the whole repo, in `pnpm-workspace.yaml` (`catalog:`). Expo decides the version. When Expo is upgraded, change it there.
   - Import icons one at a time (`lucide-react-native/icons/bell`). A lint rule checks this, because the phone's bundler would otherwise load the whole library.
   - The native parts for voice input and notifications are already in the app, so sessions 10 and 11 need no new cloud build for them.
