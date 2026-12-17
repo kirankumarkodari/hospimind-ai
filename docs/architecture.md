@@ -64,7 +64,7 @@ Screen → generated hook (useGetBedBoard) → apiFetch (contracts/src/http.ts) 
                                                                              └─ mode=live → YARP gateway → services
 ```
 
-- **MSW** intercepts fetch on web (service worker) and mobile (msw/native + polyfills). Fallback if RN polyfills misbehave: pass a mock `fetchImpl` to `configureApi()` that routes to the same handlers.
+- **Web:** MSW intercepts fetch with a service worker. **Mobile:** a phone has no service worker, so the app passes a mock `fetchImpl` to `configureApi()`. Both use the same handlers.
 - **Mutations** (approve, decline, accept bed plan, claim fix, send roster fix, send visit plan) change the in-memory world; TanStack Query invalidates; every screen updates. Same flow as with a real backend.
 - **Live feel:** Phase 0 uses query refetch + tick simulator (ER waiting, revenue today, last sync). Live mode later: SignalR pushes "changed" events → same query invalidation. Screens use one `useLiveUpdates()` hook either way.
 - Switch: `VITE_API_MODE` / `EXPO_PUBLIC_API_MODE` = `mock | live`.
@@ -90,7 +90,7 @@ Screen → generated hook (useGetBedBoard) → apiFetch (contracts/src/http.ts) 
 
 ### 3.7 Quality bar
 - TypeScript strict, ESLint, Prettier.
-- Vitest unit tests: domain package (formatters, policy rules), mock world invariants (totals match), key components.
+- Vitest unit tests: domain package (formatters, policy rules), mock world invariants (totals match), key components. The phone app uses Jest (`jest-expo`), because Vitest does not run React Native components.
 - GitHub Actions: install → codegen check → typecheck → lint → test → web build.
 - Accessibility basics: colour contrast on dark theme, focus states, labels on icon buttons.
 - "Illustrative data" badge visible in mock mode.

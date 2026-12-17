@@ -19,8 +19,8 @@ Tick items as they're done. Definition of done for every screen: matches its PNG
 - [x] ADRs in `docs/adr/`
 
 Notes for the screens:
-- Start mocks with `startMockApi(onTick)` from `@hospimind/mock/browser`. It also starts the small live changes every 45 seconds. On mobile, use `createMockFetch` if `msw/native` misbehaves. The browser version works in Chrome (16 Dec). The phone version has not been run yet.
-- The app runs on the real date and time (Kiran, 16 Dec). On mobile, start the mock with `createWorld(systemClock)`, as `browser.ts` does. Open screens refresh every minute.
+- Start mocks with `startMockApi(onTick)` from `@hospimind/mock/browser`. It also starts the small live changes every 45 seconds. The phone uses `createMockFetch` and `startTicks` instead (`apps/mobile/src/apiMode.ts`).
+- Both apps run on the real date and time (Kiran, 16 Dec). Open screens refresh every minute.
 - After any mutation or tick, invalidate all queries: one action changes several screens. On web, `queryClient.ts` does this for every mutation.
 - Buttons with no behaviour yet show a "Coming soon (demo)" toast: Assign a bed, Edit (bed plan), Plan field visits. "See orders" has the action target `comingSoon`.
 - The Telugu briefing clip (0:48) does not exist yet. The mock points to `/audio/briefing-te.mp3`.
@@ -95,16 +95,27 @@ One fresh Claude Code session per row, working on the `main` branch. Each ends w
 
 ## 3. Mobile app (`apps/mobile`)
 - Orange buttons use dark text (`text-ink-inverse`), as on web (Kiran, 16 Dec). The designs show white, which is too faint on orange.
-- [ ] Expo + Expo Router + NativeWind (tokens → theme) + TanStack Query; MSW via `msw/native` (fallback: `configureApi({ fetchImpl })` mock transport)
-- [ ] `packages/ui-native`: same component names/props as web where possible
-- [ ] Tabs: Home, Ask AI, Approvals, Me
-- [ ] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
+- [x] Expo SDK 58 + Expo Router + NativeWind (tokens → theme) + TanStack Query, with the mock passed to `configureApi({ fetchImpl })`
+  - The mock does not use `msw/native`, so it needs no extra polyfills.
+  - React is pinned once for the whole repo, in `pnpm-workspace.yaml` (`catalog:`). Expo decides the version. When Expo is upgraded, change it there.
+  - Import icons one at a time (`lucide-react-native/icons/bell`). A lint rule checks this, because the phone's bundler would otherwise load the whole library.
+  - The native parts for voice input and notifications are already in the app, so sessions 10 and 11 need no new cloud build for them.
+- [x] `packages/ui-native`: same component names/props as web where possible
+  - The display font (Sora) has no ₹ sign. Show money in it with `DisplayNumber`.
+- [x] Tabs: Home, Ask AI, Approvals, Me (the last three say "Coming soon" until sessions 10 and 11)
+- [x] 01 Home (briefing, Telugu audio button, 4 tiles, Ask bar)
+  - Contract v0.13.0 adds `GET /home/summary` for the four tiles.
+  - The briefing lines open sheets (Kiran, 17 Dec), because the phone has no Beds or Claims screen. The ICU transfer can be accepted there. Claims are to read only.
+  - `routeFor` turns the API's web addresses into phone screens. Something with no phone screen, such as the Kadapa cath lab alert, is plain text.
+  - The Beds, Critical and Revenue tiles open a list by branch.
+  - "Illustrative data" sits next to the app name. The design does not have it.
 - [ ] 02 Ask AI (blocks renderer, suggested chips, mic button)
 - [ ] 03 Owner approvals ("Approve 3", approve / decline; no leave or overtime requests)
 - [ ] Me (profile, sign-out placeholder, "Illustrative data" note)
 - [ ] Local alert notification (Nizampet ICU) deep-linking to the app
 - [ ] Voice input on Ask AI (on-device speech-to-text; test English and Telugu on Android and iOS)
-- [ ] EAS development build profile (`eas.json`)
+- [x] EAS development build profile (`eas.json`), and `.easignore` for what is not uploaded (docs, web screens)
+- [ ] First development build installed on Kiran's Android phone, and Home checked on it
 
 ## 4. Polish & demo
 Web is done (16 Dec). Do the same for mobile in session 12.

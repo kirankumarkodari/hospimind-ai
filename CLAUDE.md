@@ -32,9 +32,9 @@ Owner/developer: **Kiran** (lead full-stack engineer: React/Angular, .NET Web AP
 ## Tech stack (pinned majors)
 - pnpm 10 workspaces + Turborepo, Node 22, TypeScript 5.9
 - `apps/web`: Vite 7, React 19, React Router 7, TanStack Query 5, Tailwind 4, Recharts 2, MSW 2 (browser worker)
-- `apps/mobile`: Expo (current SDK) + Expo Router, NativeWind 4 (Tailwind 3), TanStack Query 5, expo-notifications, on-device speech-to-text; **EAS development build** (not Expo Go)
+- `apps/mobile`: Expo SDK 58 (it decides the React version for the whole repo) + Expo Router, NativeWind 4 (Tailwind 3), TanStack Query 5, expo-notifications, on-device speech-to-text; **EAS development build** (not Expo Go)
 - `packages/contracts`: OpenAPI 3.0 + orval 7 (react-query + fetch client, mutator `src/http.ts`)
-- Tests: Vitest 3. CI: GitHub Actions.
+- Tests: Vitest 3, and Jest (`jest-expo`) in `apps/mobile` only. CI: GitHub Actions.
 - Backend is **not built in Phase 0**; `services/` has README stubs only. Its design is in `docs/architecture.md` §4 (.NET 10 modular monolith + Python FastAPI AI service + .NET ingestion worker behind a YARP gateway; PostgreSQL; Azure Central India).
 
 ## Commands
@@ -43,6 +43,7 @@ pnpm install
 pnpm codegen          # regenerate types + hooks from openapi.yaml
 pnpm dev:web          # web app with MSW mocks
 pnpm dev:mobile       # Expo dev server (needs a dev build on the phone)
+pnpm --filter @hospimind/mobile preview   # the phone app in a browser, for a quick look only
 pnpm typecheck && pnpm lint && pnpm test
 ```
 

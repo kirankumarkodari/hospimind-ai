@@ -106,6 +106,8 @@ Derived checks: beds 720, occupied 583 (81%), critical 9 across 5 branches, reve
 - Header: Hospimind AI, bell with dot. "Good morning, Mohan garu" · "6 branches · live · Tue 8 Dec, 9:12 AM".
 - AI briefing: "Group steady at 81%. **Nizampet ICU full by Wed 2 PM.** 3 things need you." Bullets: Approve ICU transfer to Kondapur · 11 claims (₹38 L) at rejection risk · 3 approvals pass policy, one tap. Telugu audio 0:48.
 - Tiles: Beds 583/720 (81% · peak ~605 Wed), Critical 9 (across 5 branches, warning tone), Revenue today ₹62.5 L (91% of target), Approvals 8 (3 pass AI check).
+- The tiles restate the Command dashboard's numbers (`getHomeSummary`), so phone and web always agree.
+- Not in the design: the sheets behind the briefing lines and tiles. They show the Nizampet bed plan, the 11 flagged claims, each tile split by branch, and the notifications. All use the same data as the web screens.
 
 ## Ask AI scripted answers (02)
 1. "Which branch will run out of ICU beds first this week?" → "**Nizampet**, around **Wed 2 PM**. Kadapa follows on Thursday." Bar list "ICU occupancy · forecast Wed 2 PM": Nizampet 100%, Kadapa 96%, Kukatpally 92%, Proddutur 75%, Kondapur 60%. (The design says 88% and 58%; changed to fit the 11/12 forecast and Kondapur's 6 of 10 beds.) Note: "Why: 2 ER admissions expected, only 1 likely discharge. Kondapur will still have 4 ICU beds free." Actions: Plan transfer to Kondapur (primary), Show patients. Confidence 91% (not in the design; the same as the ICU alert).

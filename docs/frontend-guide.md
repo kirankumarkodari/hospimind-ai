@@ -50,6 +50,37 @@ Instead of writing CSS files, we put small class names on the element: `p-8` is 
 ### Vitest: runs the tests
 Like xUnit. `pnpm test` runs all of them.
 
+## The phone app's tools
+
+The phone app uses the same contract, hooks, mock data and rules as the web app. Only the drawing is different.
+
+### React Native: draws real phone controls
+A browser has `<div>` and `<button>`. A phone does not. React Native gives us `<View>`, `<Text>` and `<Pressable>`, and turns them into real Android or iPhone controls. All text must be inside a `<Text>`.
+
+### Expo: everything around React Native
+Expo builds the app, and gives us fonts, notifications and the microphone without writing Android or iPhone code.
+
+### Expo Router: which screen to show
+The files in [app/](../apps/mobile/app) are the addresses. `app/claims.tsx` is `/claims`. There is no list of routes to keep up to date. A file named `_layout.tsx` wraps the screens beside it, like a layout page in ASP.NET.
+
+### NativeWind: Tailwind for the phone
+The same class names, such as `p-4` and `text-ink-secondary`. Gradients are the exception: they are a component, `<LinearGradient>`.
+
+### The development build: our own app on the phone
+Think of the app in two parts.
+
+- **The shell (an APK):** the Android part. Expo's servers build it, and you install it once.
+- **Our code:** the screens. The PC sends it to the shell over Wi-Fi, so a saved change shows in seconds.
+
+A new shell is needed only when we add a library with Android code in it, or change the app's name, icon or permissions in `app.json`.
+
+| To | Do this |
+|---|---|
+| Run the app | `pnpm dev:mobile`, then open Hospimind on the phone and scan the code. Phone and PC must be on the same Wi-Fi |
+| Connect when the Wi-Fi blocks it | `pnpm dev:mobile --tunnel` |
+| Build a new shell | In `apps/mobile`: `npx eas-cli@latest build --platform android --profile development` |
+| Look at it without a phone | `pnpm --filter @hospimind/mobile preview`. Sheets fill the whole page there, so the phone is the real test |
+
 ## What happens when a screen loads
 
 Example: the dashboard tile "Occupancy 81%, 583 of 720 beds".
@@ -104,6 +135,8 @@ When the app starts, it checks `VITE_API_MODE`. With `mock` it starts MSW. With 
 | A time in the sample text, such as "full by Wed 2 PM" | `packages/mock/src/story.ts` |
 | How money or dates look | `packages/domain/src/format.ts` and `clock.ts` |
 | Fixed text in the web app, such as a menu name | `apps/web/src/strings.ts` |
+| Fixed text in the phone app | `apps/mobile/src/strings.ts` |
+| Which phone screen a link opens | `apps/mobile/src/routeFor.ts` |
 | The menu | `apps/web/src/shell/navItems.ts`, and `routes.tsx` for the page it opens |
 | A colour or spacing | `packages/tokens/src/index.ts` |
 | What an API call returns | `openapi.yaml` first, then `pnpm codegen`, then the mock, then the screen |
